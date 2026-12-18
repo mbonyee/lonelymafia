@@ -51,7 +51,7 @@ export default {
 │ Number: ${number}\n│ Code: *${formattedCode}*\n│ \n│ Copy the code and paste it\n│ in your WhatsApp linked\n│ devices section.\n│ \n│ The code expires quickly so\n│ move your slow ass.\n╰───────────────\n> `
                                 },
                                 footer: {
-                                    text: '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 Pairing System'
+                                    text: '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 Pairing System'
                                 },
                                 nativeFlowMessage: {
                                     messageVersion: 1,
@@ -104,7 +104,7 @@ export default {
                     try {
                         await client.sendMessage(userJid, {
                             text: `╭─❏ 「 Sᴇssɪᴏɴ Cᴏɴɴᴇᴄᴛᴇᴅ」
-│ The long code above is your\n│ Session ID. Copy and store it\n│ safely, you'll need it to\n│ deploy your 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 bot!\n│ This ID does not expire.\n│ \n│ Repo: https://github.com/GuruhTech/ULTRA-GURU\n│ Channel: https://whatsapp.com/channel/0029VbCWYqLL2ATzi4QP901q\n╰───────────────\n> `
+│ The long code above is your\n│ Session ID. Copy and store it\n│ safely, you'll need it to\n│ deploy your 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 bot!\n│ This ID does not expire.\n│ \n│ Repo: https://github.com/GuruhTech/ULTRA-GURU\n│ Channel: https://whatsapp.com/channel/0029VbCWYqLL2ATzi4QP901q\n╰───────────────\n> `
                         }, quotedMsg ? { quoted: quotedMsg } : {});
                     } catch {}
 

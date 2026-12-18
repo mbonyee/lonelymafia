@@ -281,7 +281,7 @@ async function getSettings() {
     if (isCacheValid(cache.settings)) return cache.settings.data;
     const rows = await qAll('SELECT key, value FROM settings');
     const defaults = {
-        prefix: '.', mode: 'public', botname: '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝', startmessage: true,
+        prefix: '.', mode: 'public', botname: '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖', startmessage: true,
         chatbotpm: false, autoview: true, autolike: true, autolikeemoji: 'random', autoread: false, antidelete: false, stealth: false,
         autoai: false, toxicagent: false, anticall: false, antiviewonce: true, autoreact: 'channel'
     };

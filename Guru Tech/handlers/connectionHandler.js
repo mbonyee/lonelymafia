@@ -10,7 +10,7 @@ import { getBotThumbnail } from '../lib/avatarThumbnail.js';
 import { buildMenuProductHeader } from '../lib/menuNavigation.js';
 import { CHANNEL_JID, OFFICIAL_WEBSITE, REPOSITORY_URL } from '../config/settings.js';
 
-const botName = process.env.BOTNAME || "𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝";
+const botName = process.env.BOTNAME || "𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖";
 let hasSentStartMessage = false;
 
 const RECHECK_INTERVAL_MS = 20 * 60 * 1000;
@@ -66,7 +66,7 @@ async function runTrialCheck(socket, userId, botJid) {
             '',
             '💳 Renew at *hosting.nyxtech.web.id* to keep using the bot.',
             '',
-            '_𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 Hosting_'
+            '_𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 Hosting_'
           ].join('\n')
         });
     } catch {}
@@ -139,13 +139,13 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
             text: [
               '*Bot Subscription Expired*',
               '',
-              'Your 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 bot subscription has expired!',
+              'Your 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 bot subscription has expired!',
               '',
               'This bot will be permanently deleted in 24 hours unless you renew.',
               '',
               'Renew now at: hosting.nyxtech.web.id',
               '',
-              '- 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 Hosting'
+              '- 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 Hosting'
             ].join('\n')
           });
         } catch {}
@@ -163,7 +163,7 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
       }
 
       const firstMessage = [
-        `╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · CONNECTED* ⛓─•╮`,
+        `╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · CONNECTED* ⛓─•╮`,
         `⛓ ▣ 👋 ${isNewUser ? `Welcome to *${botName}*!` : `Welcome back to *${botName}*!`}`,
         `⛓ ▣ ✨ Status · *Connected*`,
         `⛓ ▣ 🔧 Mode · *${settings.mode || 'public'}*`,

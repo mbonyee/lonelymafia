@@ -25,7 +25,7 @@ test('text responses receive the configured channel button without raw attributi
 
 test('formatted response tables use the requested brand', () => {
   const result = formatOutgoingText('Ready');
-  assert.match(result, /𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · RESPONSE/u);
+  assert.match(result, /𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · RESPONSE/u);
 });
 
 test('media responses preserve media and receive one channel button', () => {
@@ -80,7 +80,7 @@ test('new branded connected native-flow table keeps its existing buttons', () =>
   const existing = { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: 'Menu', id: '.menu' }) };
   const payload = {
     interactiveMessage: {
-      body: { text: '╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · CONNECTED* ⛓─•╮' },
+      body: { text: '╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · CONNECTED* ⛓─•╮' },
       nativeFlowMessage: { buttons: [existing] }
     }
   };
@@ -105,9 +105,9 @@ test('insulting response wording is neutralized', () => {
 });
 
 test('legacy and current brand-only lines do not duplicate the response heading', () => {
-  for (const footer of ['ULTRA GURU', '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝']) {
+  for (const footer of ['ULTRA GURU', '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖']) {
     const result = formatOutgoingText(`${footer}\nReady`);
-    assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · RESPONSE/gu) || []).length, 1);
+    assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · RESPONSE/gu) || []).length, 1);
     assert.doesNotMatch(result, /ULTRA GURU/u);
   }
 });
@@ -120,14 +120,14 @@ test('all visible response lines use WhatsApp quote styling', () => {
 });
 
 test('quoted ZIP chain tables are not wrapped in a second response table', () => {
-  const table = '> ╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · DASHBOARD* ⛓─•╮\n> ⛓ ▣ Status · *Ready*\n> ╰•─⛓━━━━━━━━━━⛓─•╯';
+  const table = '> ╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · DASHBOARD* ⛓─•╮\n> ⛓ ▣ Status · *Ready*\n> ╰•─⛓━━━━━━━━━━⛓─•╯';
   const result = formatOutgoingText(table);
-  assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · RESPONSE/gu) || []).length, 0);
-  assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · DASHBOARD/gu) || []).length, 1);
+  assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · RESPONSE/gu) || []).length, 0);
+  assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · DASHBOARD/gu) || []).length, 1);
 });
 
 test('standalone chain separator is removed while the lower footer remains', () => {
-  const result = formatOutgoingText('> ╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · STATUS* ⛓─•╮\n> ⛓ _⛓_\n> ⛓ ▣ Status · *Ready*\n> ╰•─⛓━━━━━━━━━━⛓─•╯');
+  const result = formatOutgoingText('> ╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · STATUS* ⛓─•╮\n> ⛓ _⛓_\n> ⛓ ▣ Status · *Ready*\n> ╰•─⛓━━━━━━━━━━⛓─•╯');
   assert.doesNotMatch(result, /_⛓_/u);
   assert.match(result, /━━━━━━━━━━⛓─•╯/u);
   assert.match(result, /Status/u);

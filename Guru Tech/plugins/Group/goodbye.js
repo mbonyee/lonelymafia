@@ -60,7 +60,7 @@ export default async (context) => {
             }
         } catch (error) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            console.error('𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝: Error in goodbye.js:', error);
+            console.error('𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖: Error in goodbye.js:', error);
             await client.sendMessage(m.chat, { text: fmt(`Something crashed. Error: ${error.message}`) });
         }
     });

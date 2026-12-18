@@ -602,7 +602,7 @@ async function startToxic() {
 
     let settingss = await getCachedSettings();
     if (!settingss) {
-      console.log('❌ 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 FAILED TO CONNECT - Settings not found');
+      console.log('❌ 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 FAILED TO CONNECT - Settings not found');
       global._toxicIsStarting = false;
       return;
     }

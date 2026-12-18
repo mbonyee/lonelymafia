@@ -12,7 +12,7 @@ export default {
       const { client, m, prefix } = context;
       await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-      const bName = botname || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝';
+      const bName = botname || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖';
 
       const settings = await getSettings();
       const sudoUsers = await getSudoUsers();
@@ -120,7 +120,7 @@ export default {
         fmt(
           'Sticker Pack Name',
           'Sets the pack name shown on stickers created by the bot.',
-          settings.packname || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝',
+          settings.packname || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖',
           `${prefix}stickerwm <name>`,
           `${prefix}stickerwm MyPack`
         ) +

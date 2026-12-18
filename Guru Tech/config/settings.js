@@ -1,6 +1,6 @@
 const session = process.env.SESSION_ID || process.env.SESSION || '';
 const mycode = process.env.CODE || "254";
-const botname = process.env.BOTNAME || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝';
+const botname = process.env.BOTNAME || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖';
 const OWNER_NUMBER = String(process.env.OWNER_NUMBER || '').replace(/\D/g, '');
 const CHANNEL_URL = process.env.CHANNEL_URL || 'https://whatsapp.com/channel/0029VbCWYqLL2ATzi4QP901q';
 const CHANNEL_JID = process.env.CHANNEL_JID || '120363408668355773@newsletter';

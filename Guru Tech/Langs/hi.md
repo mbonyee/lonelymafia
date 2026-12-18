@@ -1,8 +1,8 @@
-# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 — Hindi (हिन्दी)
+# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 — Hindi (हिन्दी)
 
 [⬅ Back to main README](../README.md)
 
-**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝** Baileys Multi-Device पर बना एक आधुनिक WhatsApp बॉट है। यह समूह प्रबंधन, ऑटोमेशन, चैट सुरक्षा और मजेदार/उपयोगी कमांड में मदद करता है।
+**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖** Baileys Multi-Device पर बना एक आधुनिक WhatsApp बॉट है। यह समूह प्रबंधन, ऑटोमेशन, चैट सुरक्षा और मजेदार/उपयोगी कमांड में मदद करता है।
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

@@ -23,7 +23,7 @@ export default async (context) => {
         const cont = './contacts.vcf';
 
         await sendInteractive(client, m, `╭─❏ 「 VCF」
-│ A moment, 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 is compiling\n│ ${gcdata.participants.length} contacts into a VCF...\n╰───────────────\n> `);
+│ A moment, 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 is compiling\n│ ${gcdata.participants.length} contacts into a VCF...\n╰───────────────\n> `);
 
         await fs.promises.writeFile(cont, vcard);
         await sendInteractive(client, m, `╭─❏ 「 VCF」

@@ -20,7 +20,7 @@ export default {
             const latency = Date.now() - startTime;
             const responseSpeed = (toxicspeed || latency / 1000 || 0.0094).toFixed(4);
             const text = [
-                '╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · PING* ⛓─•╮',
+                '╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · PING* ⛓─•╮',
                 `⛓ ▣ ⚡ Latency · *${responseSpeed}ms*`,
                 `⛓ ▣ ⏱ Uptime · *${formatUptime(process.uptime())}*`,
                 '╰•─⛓━━━━━━━━━━⛓─•╯'
@@ -28,7 +28,7 @@ export default {
             await sendInteractive(client, m, text);
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         } catch {
-            await m.reply('╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · PING* ⛓─•╮\n⛓ ▣ Ping unavailable\n╰•─⛓━━━━━━━━━━⛓─•╯');
+            await m.reply('╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · PING* ⛓─•╮\n⛓ ▣ Ping unavailable\n╰•─⛓━━━━━━━━━━⛓─•╯');
         }
     }
 };

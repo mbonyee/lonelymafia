@@ -82,7 +82,7 @@ async function enhanceImage(imageUrl) {
 }
 
 async function makeCanvas(imgUrl, title, type, text, watermark) {
-  const res = await fetch(`https://apiii-xrina.my.id/canvas/fakedev?name=${encodeURIComponent(title || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝')}&avatar=${encodeURIComponent(imgUrl)}`, {
+  const res = await fetch(`https://apiii-xrina.my.id/canvas/fakedev?name=${encodeURIComponent(title || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖')}&avatar=${encodeURIComponent(imgUrl)}`, {
     headers: { 'User-Agent': UA },
     timeout: 60000
   });

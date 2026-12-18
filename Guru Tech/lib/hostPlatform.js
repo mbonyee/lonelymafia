@@ -21,5 +21,5 @@ export async function isToxicHosting() {
 
 export async function detectHostingPlatform(fallbackLabel) {
     const hosted = await isToxicHosting();
-    return hosted ? '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 Hosting 🟣' : fallbackLabel;
+    return hosted ? '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 Hosting 🟣' : fallbackLabel;
 }

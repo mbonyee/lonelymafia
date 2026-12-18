@@ -25,7 +25,7 @@ export default async (context) => {
 
   try {
     const replyText = `╭─❏ 「 Cʀᴇᴅɪᴛs」
-│ All hail *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝*, the badass who\n│ built this bot from the ground up.\n│ Nobody else gets credit—fuck 'em.\n│ This is my empire, and I run this\n│ shit solo.\n│ \n│ Bow down to *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝*\n╰───────────────\n> `;
+│ All hail *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖*, the badass who\n│ built this bot from the ground up.\n│ Nobody else gets credit—fuck 'em.\n│ This is my empire, and I run this\n│ shit solo.\n│ \n│ Bow down to *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖*\n╰───────────────\n> `;
 
     await client.sendMessage(m.chat, {
       text: replyText,

@@ -1,6 +1,6 @@
-# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 MD
+# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 MD
 
-𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 is a WhatsApp multi-device bot with group administration, automation, AI chat, media tools, and utility commands.
+𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 is a WhatsApp multi-device bot with group administration, automation, AI chat, media tools, and utility commands.
 
 ## Project layout
 
