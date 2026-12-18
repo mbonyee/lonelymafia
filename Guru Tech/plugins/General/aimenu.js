@@ -9,7 +9,7 @@ export default {
   run: async (context) => {
     const { client, m, pict } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
-    const botname = '𝐓𝐨𝐱𝐢𝐜-𝐌𝐃';
+    const botname = '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖';
 
     const settings = await getSettings();
     const effectivePrefix = settings.prefix || '';

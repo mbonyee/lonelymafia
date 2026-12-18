@@ -10,7 +10,7 @@ import { getBotThumbnail } from '../lib/avatarThumbnail.js';
 import { buildMenuProductHeader } from '../lib/menuNavigation.js';
 import { CHANNEL_JID, OFFICIAL_WEBSITE, REPOSITORY_URL } from '../config/settings.js';
 
-const botName = process.env.BOTNAME || "𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖";
+const botName = "𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖";
 let hasSentStartMessage = false;
 
 const RECHECK_INTERVAL_MS = 20 * 60 * 1000;
