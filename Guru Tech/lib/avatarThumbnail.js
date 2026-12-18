@@ -4,8 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const LIB_DIR = path.dirname(fileURLToPath(import.meta.url));
 const BOT_IMAGE_PATHS = [
-  path.resolve(LIB_DIR, '..', 'lonelymafia.jpg'),
-  path.resolve(LIB_DIR, '..', 'menu-images', 'gurutechlab.png')
+  path.resolve(LIB_DIR, '..', 'lonelymafia.jpg')
 ];
 let cachedBotImages;
 let botImagesLoaded = false;

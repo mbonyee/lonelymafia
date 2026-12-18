@@ -5,11 +5,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getBotThumbnail } from '../Guru Tech/lib/avatarThumbnail.js';
 
-test('menu thumbnails alternate between bot artwork without requesting user photos', async () => {
+test('menu thumbnails use the configured bot logo without requesting user photos', async () => {
   const testDir = path.dirname(fileURLToPath(import.meta.url));
   const expectedImages = [
-    path.resolve(testDir, '../Guru Tech/lonelymafia.jpg'),
-    path.resolve(testDir, '../Guru Tech/menu-images/gurutechlab.png')
+    path.resolve(testDir, '../Guru Tech/lonelymafia.jpg')
   ];
   const requestedJids = [];
   const client = {
@@ -25,7 +24,7 @@ test('menu thumbnails alternate between bot artwork without requesting user phot
 
   assert.ok(expectedImages.includes(first.path));
   assert.ok(expectedImages.includes(second.path));
-  assert.notEqual(first.path, second.path);
+  assert.equal(first.path, second.path);
   assert.deepEqual(requestedJids, []);
   assert.deepEqual(first.buffer, fs.readFileSync(first.path));
   assert.deepEqual(second.buffer, fs.readFileSync(second.path));
