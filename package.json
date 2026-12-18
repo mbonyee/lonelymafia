@@ -1,7 +1,7 @@
 {
   "name": "ultra-guru-root",
   "version": "1.2.32",
-  "description": "ULTRA GURU WhatsApp multi-device bot based on ULTRA GURU",
+  "description": "𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 WhatsApp multi-device bot built on Baileys",
   "main": "index.js",
   "type": "module",
   "scripts": {

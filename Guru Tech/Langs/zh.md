@@ -1,8 +1,8 @@
-# ULTRA GURU — Chinese (中文)
+# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 — Chinese (中文)
 
 [⬅ Back to main README](../README.md)
 
-**ULTRA GURU** 是基于 Baileys Multi-Device 的现代 WhatsApp 机器人。帮助管理群组、自动化任务、保护聊天并享受有趣和实用的命令。
+**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝** 是基于 Baileys Multi-Device 的现代 WhatsApp 机器人。帮助管理群组、自动化任务、保护聊天并享受有趣和实用的命令。
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

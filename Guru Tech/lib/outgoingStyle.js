@@ -19,7 +19,7 @@ const MODE_WORD_REPLACEMENTS = [
     [/\b(?:stupid|stupidity|dumb|pathetic|forgetful|blind|cringe|savage|roast|sarcastic(?:ally)?|grumpy|smug|incompetent|dense|illiterate|twit|weakling|shocker|badass|disaster|menace|foolish|ridiculous)\b/giu, ''],
     [/\byou broke it\b/giu, 'the operation failed'],
     [/\b(?:what am i, a mind reader|typical)\b/giu, 'Please provide the requested details'],
-    [/\bTOXIC(?:-AI|AGENT)\b/giu, 'ULTRA GURU AI'],
+    [/\bTOXIC(?:-AI|AGENT)\b/giu, '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 AI'],
     [/Manyoya wewe[^\n]*/giu, ''],
     [/usikue nyan'ganya mkuu[^\n]*/giu, '']
 ];
@@ -29,7 +29,7 @@ function stripPoweredBy(text) {
         .split(/\r?\n/u)
         .filter((line) => !OLD_FOOTER.test(line.trim()))
         .join('\n')
-        .replace(/>\s*(?:powered\s+by|©).*?(?:ultra\s+guru|ultra guru)/giu, '')
+        .replace(/>\s*(?:powered\s+by|©).*?(?:ultra\s+guru|ultra guru|𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝)/giu, '')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 }
@@ -49,7 +49,7 @@ function neutralize(text) {
 
 function isUltraGuruFooter(line) {
     const normalized = String(line || '').replace(/^⛓(?:\s*▣)?\s*/u, '').replace(/^>\s*/u, '').replace(/[*_~`©]/gu, '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/gu, ' ').trim().toLowerCase();
-    return /^(?:(?:powered\s+by)\s+)?ultra\s+guru(?:\s+(?:bot|auto\s+report|poll\s+vote))?$/u.test(normalized);
+    return /^(?:(?:powered\s+by)\s+)?(?:ultra\s+guru|lonelymafiatech)(?:\s+(?:bot|auto\s+report|poll\s+vote))?$/u.test(normalized);
 }
 
 function getResponseLines(text) {
@@ -99,7 +99,7 @@ export function formatResponseTable(value, commandName = '') {
         return `⛓${compact ? ' ▣' : ''} ${content}`;
     });
     return [
-        compact ? `╭•─⛓ *ULTRA GURU · ${label}* ⛓─•╮` : `╭─⛓ *ULTRA GURU · ${label}* ⛓─╮`,
+        compact ? `╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · ${label}* ⛓─•╮` : `╭─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · ${label}* ⛓─╮`,
         compact ? `⛓ ▣ *✨ ${label}*` : `⛓ *✨ ${label}*`,
         ...rows,
         compact ? '╰•─⛓━━━━━━━━━━⛓─•╯' : '╰─⛓──────────────⛓─╯'
@@ -198,7 +198,7 @@ export function attachChannelButtonToRelayPayload(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value) || Buffer.isBuffer(value)) return value;
     if (value.interactiveMessage?.nativeFlowMessage?.buttons) {
         const bodyText = value.interactiveMessage?.body?.text || '';
-        if (/ULTRA\s+GURU\s*[·•]\s*CONNECTED/iu.test(bodyText)) return value;
+        if (bodyText.includes('𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · CONNECTED') || /ULTRA\s+GURU\s*[·•]\s*CONNECTED/iu.test(bodyText)) return value;
         const buttons = [...value.interactiveMessage.nativeFlowMessage.buttons];
         if (!buttons.some((button) => buttonUrl(button) === CHANNEL_URL)) {
             buttons.push(createChannelButton());

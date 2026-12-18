@@ -126,7 +126,7 @@ async function performZipUpdate(client, m, opts, root) {
 export default {
     name: 'update',
     aliases: ['botupdate', 'selfupdate', 'checkupdate', 'upd'],
-    description: 'Update ULTRA GURU and Baileys — checks versions first and only updates what is outdated (.update check / .update force)',
+    description: 'Update 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 and Baileys — checks versions first and only updates what is outdated (.update check / .update force)',
     run: async (context) => {
         await ownerMiddleware(context, async () => {
             const { client, m, args } = context;
@@ -150,7 +150,7 @@ export default {
                 const bailsOutdated = !bailsLocal || (bailsLatest ? cmpVer(bailsLatest, bailsLocal) > 0 : false);
 
                 const statusLines = [
-                    'ULTRA GURU: ' + (botLocal || 'unknown') + ' → ' + (botLatest || 'unknown') + (botOutdated ? ' ⬆️' : ' ✅'),
+                    '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝: ' + (botLocal || 'unknown') + ' → ' + (botLatest || 'unknown') + (botOutdated ? ' ⬆️' : ' ✅'),
                     'Baileys: ' + (bailsLocal || 'not installed') + ' → ' + (bailsLatest || 'unknown') + (bailsOutdated ? ' ⬆️' : ' ✅')
                 ];
 
@@ -191,10 +191,10 @@ export default {
                     try { await execAsync('git rev-parse --is-inside-work-tree', opts); isGit = true; } catch {}
                     if (isGit) {
                         const r = await performGitUpdate(client, m, opts);
-                        notes.push('ULTRA GURU updated to ' + r.head + ' (' + r.depNote + ')');
+                        notes.push('𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 updated to ' + r.head + ' (' + r.depNote + ')');
                     } else {
                         const r = await performZipUpdate(client, m, opts, root);
-                        notes.push('ULTRA GURU updated from zip (' + r.depNote + ')');
+                        notes.push('𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 updated from zip (' + r.depNote + ')');
                     }
                 }
 

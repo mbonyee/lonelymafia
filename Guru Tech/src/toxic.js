@@ -827,7 +827,7 @@ export default async (client, m, chatUpdate, store) => {
             try {
                 return await client.sendMessage(chatId, {
                     text: String(textMsg ?? ''),
-                    title: 'ULTRA GURU',
+                    title: '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝',
                     subtitle: '',
                     footer: '',
                     interactiveButtons: [{ name: 'inapp_signup', buttonParamsJson: '{}' }],

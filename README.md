@@ -1,6 +1,6 @@
-# ULTRA GURU MD
+# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 MD
 
-ULTRA GURU is a WhatsApp multi-device bot with group administration, automation, AI chat, media tools, and utility commands.
+𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 is a WhatsApp multi-device bot with group administration, automation, AI chat, media tools, and utility commands.
 
 ## Project layout
 

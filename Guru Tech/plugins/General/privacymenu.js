@@ -45,7 +45,7 @@ export default {
       contextInfo: {
         externalAdReply: {
           showAdAttribution: false,
-          title: `ULTRA GURU WA bot`,
+          title: `𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 WA bot`,
           body: ``,
           thumbnail: pict,
           sourceUrl: `https://github.com/GuruhTech/ULTRA-GURU`,

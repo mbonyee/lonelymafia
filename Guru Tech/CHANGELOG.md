@@ -58,7 +58,7 @@
 
 ## 1.2.24
 
-- New fancy `.menu` for Android: product-image header, limited-time-offer card, bottom sheet with Browse Categories (auto-loads every plugin folder with command counts — new folders show up by themselves) and a Hosting Site button (hosting.nyxtechs.net). Styled in ULTRA GURU's own box format. iOS keeps the plain text menu.
+- New fancy `.menu` for Android: product-image header, limited-time-offer card, bottom sheet with Browse Categories (auto-loads every plugin folder with command counts — new folders show up by themselves) and a Hosting Site button (hosting.nyxtechs.net). Styled in 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝's own box format. iOS keeps the plain text menu.
 - New `.menu2`: full command list with a link-preview header, every category in its own box.
 - New `.menu3`: numbered category menu — reply with a number (or just send the number) to see that category's commands.
 - Plugin folders reorganised: Downloads → Downloader, Groups → Group, Utils → Tools, Effects → Logos, plus new Games (chess, coinflip, dice, games, runner, ttt) and Dev (eval, shell, getfunc, devpanel, getcmd, addcmd, delcmd, dev) folders. New `.gamesmenu` and `.devmenu` commands.
@@ -100,7 +100,7 @@
 
 ## 1.2.19
 
-- `.update` now checks versions first: it compares your ULTRA GURU and Baileys versions against GitHub and only updates what is outdated. If everything is current it says so and changes nothing. `.update check` reports versions without updating, `.update force` updates everything regardless.
+- `.update` now checks versions first: it compares your 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 and Baileys versions against GitHub and only updates what is outdated. If everything is current it says so and changes nothing. `.update check` reports versions without updating, `.update force` updates everything regardless.
 - Fixed `.update` / `.updatebails` Baileys reinstalls silently reverting on the next start: the reinstall now updates package-lock.json too, so npm cannot restore the old Baileys commit afterwards.
 - `.update` restart no longer needs pm2: if pm2 is not available, the bot relaunches itself after updating.
 

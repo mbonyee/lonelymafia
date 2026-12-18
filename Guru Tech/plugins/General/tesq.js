@@ -8,8 +8,8 @@ export default {
     run: async (context) => {
         const { client, m, text, sendJson } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
-        const msgText = text || 'HACKED BY ULTRA GURU 💀';
-        const intro = `*ULTRA GURU AI*\nHere's what I found:\n\n`;
+        const msgText = text || 'HACKED BY 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 💀';
+        const intro = `*𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 AI*\nHere's what I found:\n\n`;
         const unifiedData = Buffer.from(JSON.stringify({
             response_id: randomUUID(),
             sections: [

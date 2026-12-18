@@ -15,7 +15,7 @@
     "toxic-md"
   ],
   "scripts": {
-    "postdeploy": "echo 'ULTRA GURU has been successfully deployed✅'"
+    "postdeploy": "echo '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 has been successfully deployed✅'"
   },
   "build": {
     "languages": [

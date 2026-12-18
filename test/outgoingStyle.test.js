@@ -23,6 +23,11 @@ test('text responses receive the configured channel button without raw attributi
   assert.equal(channelButtons(result).length, 1);
 });
 
+test('formatted response tables use the requested brand', () => {
+  const result = formatOutgoingText('Ready');
+  assert.match(result, /𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · RESPONSE/u);
+});
+
 test('media responses preserve media and receive one channel button', () => {
   const image = Buffer.from('image');
   const result = formatOutgoingContent({ image, caption: 'Preview' });
@@ -59,7 +64,7 @@ test('native-flow relay payloads preserve existing buttons and gain one channel 
   assert.equal(channelButtons({ interactiveButtons: result.interactiveMessage.nativeFlowMessage.buttons }).length, 1);
 });
 
-test('connected native-flow table keeps its existing buttons', () => {
+test('legacy connected native-flow table keeps its existing buttons', () => {
   const existing = { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: 'Menu', id: '.menu' }) };
   const payload = {
     interactiveMessage: {
@@ -69,6 +74,17 @@ test('connected native-flow table keeps its existing buttons', () => {
   };
   const result = attachChannelButtonToRelayPayload(payload);
   assert.deepEqual(result, payload);
+});
+
+test('new branded connected native-flow table keeps its existing buttons', () => {
+  const existing = { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: 'Menu', id: '.menu' }) };
+  const payload = {
+    interactiveMessage: {
+      body: { text: '╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · CONNECTED* ⛓─•╮' },
+      nativeFlowMessage: { buttons: [existing] }
+    }
+  };
+  assert.deepEqual(attachChannelButtonToRelayPayload(payload), payload);
 });
 
 test('plain relay text receives the native-flow channel button style', () => {
@@ -88,6 +104,14 @@ test('insulting response wording is neutralized', () => {
   assert.doesNotMatch(result.text, /idiot|genius/i);
 });
 
+test('legacy and current brand-only lines do not duplicate the response heading', () => {
+  for (const footer of ['ULTRA GURU', '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝']) {
+    const result = formatOutgoingText(`${footer}\nReady`);
+    assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · RESPONSE/gu) || []).length, 1);
+    assert.doesNotMatch(result, /ULTRA GURU/u);
+  }
+});
+
 test('all visible response lines use WhatsApp quote styling', () => {
   const text = formatOutgoingContent({ text: 'First line\nSecond line' }).text;
   assert.ok(text.split('\n').every((line) => line.startsWith('>')));
@@ -96,14 +120,14 @@ test('all visible response lines use WhatsApp quote styling', () => {
 });
 
 test('quoted ZIP chain tables are not wrapped in a second response table', () => {
-  const table = '> ╭•─⛓ *ULTRA GURU · DASHBOARD* ⛓─•╮\n> ⛓ ▣ Status · *Ready*\n> ╰•─⛓━━━━━━━━━━⛓─•╯';
+  const table = '> ╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · DASHBOARD* ⛓─•╮\n> ⛓ ▣ Status · *Ready*\n> ╰•─⛓━━━━━━━━━━⛓─•╯';
   const result = formatOutgoingText(table);
-  assert.equal((result.match(/ULTRA GURU · RESPONSE/gu) || []).length, 0);
-  assert.equal((result.match(/ULTRA GURU · DASHBOARD/gu) || []).length, 1);
+  assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · RESPONSE/gu) || []).length, 0);
+  assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · DASHBOARD/gu) || []).length, 1);
 });
 
 test('standalone chain separator is removed while the lower footer remains', () => {
-  const result = formatOutgoingText('> ╭•─⛓ *ULTRA GURU · STATUS* ⛓─•╮\n> ⛓ _⛓_\n> ⛓ ▣ Status · *Ready*\n> ╰•─⛓━━━━━━━━━━⛓─•╯');
+  const result = formatOutgoingText('> ╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · STATUS* ⛓─•╮\n> ⛓ _⛓_\n> ⛓ ▣ Status · *Ready*\n> ╰•─⛓━━━━━━━━━━⛓─•╯');
   assert.doesNotMatch(result, /_⛓_/u);
   assert.match(result, /━━━━━━━━━━⛓─•╯/u);
   assert.match(result, /Status/u);

@@ -1,8 +1,8 @@
-# ULTRA GURU — Russian (Русский)
+# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 — Russian (Русский)
 
 [⬅ Back to main README](../README.md)
 
-**ULTRA GURU** — современный WhatsApp-бот на базе Baileys Multi-Device. Помогает управлять группами, автоматизировать задачи, защищать чаты и использовать полезные команды.
+**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝** — современный WhatsApp-бот на базе Baileys Multi-Device. Помогает управлять группами, автоматизировать задачи, защищать чаты и использовать полезные команды.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

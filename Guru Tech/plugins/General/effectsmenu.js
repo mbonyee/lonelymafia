@@ -37,7 +37,7 @@ export default {
             text: menuText,
             contextInfo: {
                 externalAdReply: {
-                    title: 'ULTRA GURU — Text Effects',
+                    title: '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 — Text Effects',
                     body: '30 text effects. Go make something ugly.',
                     mediaType: 1,
                     thumbnail: pict,

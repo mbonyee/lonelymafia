@@ -1,8 +1,8 @@
-# ULTRA GURU — Hausa
+# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 — Hausa
 
 [⬅ Back to main README](../README.md)
 
-**ULTRA GURU** shine sabon bot na WhatsApp wanda aka gina akan Baileys Multi-Device. Yana taimakawa wajen sarrafa kungiyoyi, aiki ta atomatik, kare tattaunawa da amfani da umarni masu amfani.
+**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝** shine sabon bot na WhatsApp wanda aka gina akan Baileys Multi-Device. Yana taimakawa wajen sarrafa kungiyoyi, aiki ta atomatik, kare tattaunawa da amfani da umarni masu amfani.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

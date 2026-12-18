@@ -1,8 +1,8 @@
-# ULTRA GURU — Arabic (العربية)
+# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 — Arabic (العربية)
 
 [⬅ Back to main README](../README.md)
 
-**ULTRA GURU** بوت واتساب حديث مبني على Baileys Multi-Device. يساعدك في إدارة المجموعات وأتمتة المهام وحماية الدردشات والاستمتاع بأوامر ممتعة ومفيدة.
+**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝** بوت واتساب حديث مبني على Baileys Multi-Device. يساعدك في إدارة المجموعات وأتمتة المهام وحماية الدردشات والاستمتاع بأوامر ممتعة ومفيدة.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

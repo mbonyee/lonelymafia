@@ -1,7 +1,7 @@
 import { resolveYoutubeAudio, mediaBuffer } from '../../lib/downloaderChain.js';
 
 function progressText(stage) {
-  return `╭•─⛓ *ULTRA GURU · PLAY* ⛓─•╮\n⛓ ▣ ⏳ *${stage}*\n╰•─⛓━━━━━━━━━━⛓─•╯`;
+  return `╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · PLAY* ⛓─•╮\n⛓ ▣ ⏳ *${stage}*\n╰•─⛓━━━━━━━━━━⛓─•╯`;
 }
 
 async function startProgress(client, m) {

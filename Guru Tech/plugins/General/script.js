@@ -4,7 +4,7 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
 export default {
   name: 'script',
   aliases: ['repo', 'source', 'git', 'gh', 'src', 'code', 'sourcecode'],
-  description: 'Show GitHub repository info for ULTRA GURU',
+  description: 'Show GitHub repository info for 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝',
   run: async (context) => {
     const { client, m, botname, prefix = '' } = context;
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
@@ -57,7 +57,7 @@ export default {
               externalAdReply: {
                 showAdAttribution: false,
                 title: `${botname}`,
-                body: `ULTRA-GURU Hosting🟩`,
+                body: `𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 Hosting🟩`,
                 sourceUrl: `https://github.com/GuruhTech/ULTRA-GURU`,
                 mediaType: 1,
                 renderLargerThumbnail: true
@@ -76,7 +76,7 @@ export default {
                 {
                   name: 'cta_url',
                   buttonParamsJson: JSON.stringify({
-                    display_text: 'Open-ULTRA-GURU Hosting',
+                    display_text: 'Open-𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 Hosting',
                     url: 'https://github.com/GuruhTech/ULTRA-GURU',
                     merchant_url: 'https://github.com/GuruhTech/ULTRA-GURU'
                   })
@@ -94,7 +94,7 @@ export default {
             externalAdReply: {
               showAdAttribution: false,
               title: `${botname}`,
-              body: `ULTRA-GURU Hosting`,
+              body: `𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 Hosting`,
               sourceUrl: `https://github.com/GuruhTech/ULTRA-GURU`,
               mediaType: 1,
               renderLargerThumbnail: true

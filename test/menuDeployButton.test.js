@@ -29,12 +29,12 @@ test('category menu keeps only its existing Main menu control', () => {
 
 test('main menu image product card opens the configured official website', () => {
   const imageMessage = { jpegThumbnail: Buffer.from('menu-image') };
-  const header = buildMenuProductHeader(imageMessage, 'ULTRA GURU');
+  const header = buildMenuProductHeader(imageMessage, '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝');
 
   assert.equal(header.hasMediaAttachment, true);
   assert.equal(header.productMessage.product.productImage, imageMessage);
-  assert.equal(header.productMessage.product.title, 'ULTRA GURU');
-  assert.equal(header.productMessage.product.description, 'Open the official ULTRA GURU website');
+  assert.equal(header.productMessage.product.title, '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝');
+  assert.equal(header.productMessage.product.description, 'Open the official 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 website');
   assert.equal(header.productMessage.product.url, 'https://official.gurutechlab.co.ke');
   assert.equal(header.productMessage.product.url, MENU_LINKS.website);
 });

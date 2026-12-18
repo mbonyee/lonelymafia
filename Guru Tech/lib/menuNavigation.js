@@ -29,7 +29,7 @@ export const MENU_LINKS = Object.freeze({
   channel: CHANNEL_URL
 });
 export const MENU_DEPLOY_URL = 'https://cheap.bothosting.gurutech.top';
-export function buildMenuProductHeader(imageMessage, title = 'ULTRA GURU') {
+export function buildMenuProductHeader(imageMessage, title = '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝') {
   if (!imageMessage) return { hasMediaAttachment: false };
   return {
     title,
@@ -39,7 +39,7 @@ export function buildMenuProductHeader(imageMessage, title = 'ULTRA GURU') {
       product: {
         productImage: imageMessage,
         title,
-        description: 'Open the official ULTRA GURU website',
+        description: 'Open the official 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 website',
         currencyCode: '',
         retailerId: '',
         url: MENU_LINKS.website,
@@ -72,7 +72,7 @@ export function buildRepositoryInfoText(repoInfo = {}) {
   const forks = Number.isFinite(Number(repoInfo.forks)) ? Number(repoInfo.forks) : 0;
   const owner = String(repoInfo.owner || 'GuruhTech').replace(/[\r\n]/g, ' ').trim() || 'GuruhTech';
   return [
-    '╭─⛓ *ULTRA GURU · 𝗿𝗲𝗽𝗼* ⛓─╮',
+    '╭─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · 𝗿𝗲𝗽𝗼* ⛓─╮',
     '⛓ ▣ ✨ *Repository*',
     `⛓ ▣ ⭐ Stars · *${stars}*`,
     `⛓ ▣ 🍴 Forks · *${forks}*`,
@@ -147,8 +147,8 @@ function menuPreviewContext(thumbnail) {
     contextInfo: {
       externalAdReply: {
         showAdAttribution: false,
-        title: 'ULTRA GURU',
-        body: 'Open the official ULTRA GURU website',
+        title: '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝',
+        body: 'Open the official 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 website',
         sourceUrl: MENU_LINKS.website,
         thumbnail: image,
         mediaType: 1,
@@ -211,7 +211,7 @@ async function sendMenuTable(context, text, { mainMenu = false } = {}) {
           ? await prepareWAMessageMedia({ image }, { upload: client.waUploadToServer })
           : {};
         const header = mainMenu && media.imageMessage
-          ? buildMenuProductHeader(media.imageMessage, context.botname || 'ULTRA GURU')
+          ? buildMenuProductHeader(media.imageMessage, context.botname || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝')
           : { hasMediaAttachment: Boolean(media.imageMessage), ...media };
         const message = generateWAMessageFromContent(m.chat, proto.Message.fromObject({
           interactiveMessage: {
@@ -255,7 +255,7 @@ async function sendLinkButtonCard(client, chatId, body, buttons, { previewBody, 
   } catch {}
   const preview = {
     showAdAttribution: false,
-    title: 'ULTRA GURU',
+    title: '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝',
     body: previewBody,
     sourceUrl,
     ...(thumbnail ? { thumbnail } : {}),
@@ -356,7 +356,7 @@ export function renderCategoryMenu(category, commands = [], prefix = '.') {
   rows.push(`⛓ ▣ *${commands.length} COMMAND${commands.length === 1 ? '' : 'S'}*`);
 
   return [
-    `╭•─⛓ *ULTRA GURU · ${label}* ⛓─•╮`,
+    `╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · ${label}* ⛓─•╮`,
     `⛓ ▣ ${emoji} *${label}*`,
     `⛓ ▣ 📡 Channel · *${CHANNEL_JID}*`,
     ...rows,
@@ -489,7 +489,7 @@ function renderCategorySelector(prefix = '.') {
     `⛓ ▣ ${String(index + 1).padStart(2, '0')}  ${category.emoji} *${category.label}*`
   ).join('\n');
   return [
-    '╭•─⛓ *ULTRA GURU · CATEGORIES* ⛓─•╮',
+    '╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · CATEGORIES* ⛓─•╮',
     '⛓ ▣ Choose a category from the list below.',
     `⛓ ▣ If the list does not open, reply *01–${MENU_CATEGORIES.length}* or type *${prefix || '.'}all menu*.`,
     '⛓',
@@ -515,7 +515,7 @@ export async function sendCategorySelector(context = {}) {
   try {
     message = await client.sendMessage(m.chat, {
       text: renderCategorySelector(prefix),
-      title: 'ULTRA GURU',
+      title: '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝',
       footer: 'Tap a category to view its commands',
       buttonText: 'Choose Category',
       sections,
@@ -550,7 +550,7 @@ export async function sendAllCategorizedMenu(context = {}) {
     }
   }
   const text = [
-    '╭•─⛓ *ULTRA GURU · FULL MENU* ⛓─•╮',
+    '╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · FULL MENU* ⛓─•╮',
     `⛓ _${MENU_CATEGORIES.length} categories · all commands listed by category_`,
     `⛓ ▣ 📡 Channel · *${CHANNEL_JID}*`,
     ...sections,
@@ -598,7 +598,7 @@ export async function handleCategoryMenuReply({ client, m, body, prefix = '.' } 
 
   const category = resolveCategorySelection(selectionText);
   if (!category) {
-    const text = `╭•─⛓ *ULTRA GURU · MENU* ⛓─•╮
+    const text = `╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · MENU* ⛓─•╮
 ⛓ ▣ Reply with a number from *01–${MENU_CATEGORIES.length}*.
 ╰•─⛓━━━━━━━━━━⛓─•╯`;
     await client.sendMessage(m.chat, { text: formatOutgoingText(text) }, m.key ? { quoted: m } : {});

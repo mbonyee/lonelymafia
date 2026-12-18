@@ -48,7 +48,7 @@ export default {
             `│ \n` +
             `│ ${greeting}, @${m.sender.split('@')[0].split(':')[0]}\n` +
             `│ \n` +
-            `│ Bot: ULTRA GURU\n` +
+            `│ Bot: 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝\n` +
             `│ Prefix: ${prefix}\n` +
             `│ Mode: ${mode}\n` +
             `│ Total Commands: ${total}\n` +

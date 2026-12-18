@@ -10,7 +10,7 @@ import { getBotThumbnail } from '../lib/avatarThumbnail.js';
 import { buildMenuProductHeader } from '../lib/menuNavigation.js';
 import { CHANNEL_JID, OFFICIAL_WEBSITE, REPOSITORY_URL } from '../config/settings.js';
 
-const botName = process.env.BOTNAME || "ULTRA GURU";
+const botName = process.env.BOTNAME || "𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝";
 let hasSentStartMessage = false;
 
 const RECHECK_INTERVAL_MS = 20 * 60 * 1000;
@@ -66,7 +66,7 @@ async function runTrialCheck(socket, userId, botJid) {
             '',
             '💳 Renew at *hosting.nyxtech.web.id* to keep using the bot.',
             '',
-            '_ULTRA-GURU Hosting_'
+            '_𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 Hosting_'
           ].join('\n')
         });
     } catch {}
@@ -139,13 +139,13 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
             text: [
               '*Bot Subscription Expired*',
               '',
-              'Your ULTRA GURU bot subscription has expired!',
+              'Your 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 bot subscription has expired!',
               '',
               'This bot will be permanently deleted in 24 hours unless you renew.',
               '',
               'Renew now at: hosting.nyxtech.web.id',
               '',
-              '- ULTRA GURU Hosting'
+              '- 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 Hosting'
             ].join('\n')
           });
         } catch {}
@@ -163,7 +163,7 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
       }
 
       const firstMessage = [
-        `╭•─⛓ *ULTRA GURU · CONNECTED* ⛓─•╮`,
+        `╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 · CONNECTED* ⛓─•╮`,
         `⛓ ▣ 👋 ${isNewUser ? `Welcome to *${botName}*!` : `Welcome back to *${botName}*!`}`,
         `⛓ ▣ ✨ Status · *Connected*`,
         `⛓ ▣ 🔧 Mode · *${settings.mode || 'public'}*`,

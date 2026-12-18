@@ -1,8 +1,8 @@
-# ULTRA GURU — Portuguese (Português)
+# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 — Portuguese (Português)
 
 [⬅ Back to main README](../README.md)
 
-**ULTRA GURU** é um bot moderno do WhatsApp construído no Baileys Multi-Device. Ajuda a gerenciar grupos, automatizar tarefas, proteger chats e aproveitar comandos divertidos e úteis.
+**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝** é um bot moderno do WhatsApp construído no Baileys Multi-Device. Ajuda a gerenciar grupos, automatizar tarefas, proteger chats e aproveitar comandos divertidos e úteis.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

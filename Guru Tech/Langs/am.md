@@ -1,8 +1,8 @@
-# ULTRA GURU — Amharic (አማርኛ)
+# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 — Amharic (አማርኛ)
 
 [⬅ Back to main README](../README.md)
 
-**ULTRA GURU** በ Baileys Multi-Device ላይ የተገነባ ዘመናዊ የ WhatsApp ቦት ነው። ቡድኖችን ለማስተዳደር፣ ስራዎችን ለመሞከር፣ ቻቶችን ለመጠበቅ እና አስደሳች/ጠቃሚ ትዕዛዞችን ለመጠቀም ይረዳል።
+**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝** በ Baileys Multi-Device ላይ የተገነባ ዘመናዊ የ WhatsApp ቦት ነው። ቡድኖችን ለማስተዳደር፣ ስራዎችን ለመሞከር፣ ቻቶችን ለመጠበቅ እና አስደሳች/ጠቃሚ ትዕዛዞችን ለመጠቀም ይረዳል።
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

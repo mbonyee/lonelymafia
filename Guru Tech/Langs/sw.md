@@ -1,8 +1,8 @@
-# ULTRA GURU — Swahili (Kiswahili)
+# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝 — Swahili (Kiswahili)
 
 [⬅ Back to main README](../README.md)
 
-**ULTRA GURU** ni bot ya WhatsApp iliyojengwa kwa kutumia Baileys Multi-Device. Inasaidia kudhibiti vikundi, kufanya kazi kiotomatiki, kulinda mazungumzo, na kufurahia amri mbalimbali za burudani na zana.
+**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝** ni bot ya WhatsApp iliyojengwa kwa kutumia Baileys Multi-Device. Inasaidia kudhibiti vikundi, kufanya kazi kiotomatiki, kulinda mazungumzo, na kufurahia amri mbalimbali za burudani na zana.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

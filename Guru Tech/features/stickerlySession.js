@@ -216,8 +216,8 @@ export default async (client, m) => {
         const settings = await getCachedSettings();
         await sendStickerPack(client, m, urls, {
             name: pick.name,
-            publisher: settings?.packname || 'ULTRA GURU',
-            description: settings?.author || 'ULTRA GURU'
+            publisher: settings?.packname || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝',
+            description: settings?.author || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖𝙩𝙚𝙘𝙝'
         });
     } catch (e) {
         console.log('[STICKERLY] error:', e.message);
