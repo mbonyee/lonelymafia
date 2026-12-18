@@ -96,6 +96,16 @@ Then set your session ID:
 SESSION=YOUR_SESSION_ID
 ```
 
+**Or deploy directly to Heroku**
+
+<div align="center">
+
+[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/mbonyee/ultra-guru-md)
+
+</div>
+
+Tap the button, authorize Heroku to access the private GitHub repository, enter your `SESSION` ID, and tap **Deploy app**.
+
 ---
 
 ## Features
