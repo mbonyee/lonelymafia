@@ -43,7 +43,7 @@ function baileysInfo(root) {
 async function fetchLatestVersion(repo, branch) {
     const res = await axios.get('https://raw.githubusercontent.com/' + repo + '/' + branch + '/package.json', {
         timeout: 20000,
-        headers: { 'User-Agent': 'ULTRA GURU' }
+        headers: { 'User-Agent': 'Lonelymafia Bot' }
     });
     return res.data?.version || null;
 }
@@ -93,7 +93,7 @@ async function performZipUpdate(client, m, opts, root) {
     const exRoot  = path.join(root, '.toxic_update');
     const res = await axios.get('https://github.com/' + REPO + '/archive/refs/heads/main.zip', {
         responseType: 'arraybuffer', timeout: 120000, maxContentLength: Infinity, maxBodyLength: Infinity,
-        headers: { 'User-Agent': 'ULTRA GURU' }
+        headers: { 'User-Agent': 'Lonelymafia Bot' }
     });
     fs.writeFileSync(zipPath, Buffer.from(res.data));
     fs.rmSync(exRoot, { recursive: true, force: true });

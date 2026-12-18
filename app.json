@@ -1,5 +1,5 @@
 {
-  "name": "ULTRA-GURU-MD",
+  "name": "lonelymafia-md",
   "description": "⚡ A lightning-fast WhatsApp bot with multi-device support, built on Node.js & Baileys.",
   "website": "https://github.com/cleanplata/ULTRA-GURU-MD#readme",
   "repository": "https://github.com/cleanplata/ULTRA-GURU-MD.git",
@@ -12,7 +12,7 @@
     "heroku",
     "whatsapp bot",
     "wa bot",
-    "ultra-guru"
+    "lonelymafia"
   ],
   "scripts": {
     "postdeploy": "echo '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 has been successfully deployed✅'"

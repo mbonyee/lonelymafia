@@ -9,7 +9,7 @@ import { CHANNEL_JID, CHANNEL_URL } from '../../config/settings.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_MENU_IMAGE = (() => {
-    try { return fs.readFileSync(path.resolve(__dirname, '../../ultra-guru.jpg')); } catch { return Buffer.alloc(0); }
+    try { return fs.readFileSync(path.resolve(__dirname, '../../lonelymafia.jpg')); } catch { return Buffer.alloc(0); }
 })();
 
 const toFancyFont = (text) => {

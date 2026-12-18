@@ -47,5 +47,5 @@ test('dashboard omits the category list and keeps the category selector', () => 
   const selector = JSON.parse(buildCategorySelectorButton().buttonParamsJson);
   const rows = selector.sections[0].rows;
   assert.equal(rows.length, 15);
-  assert.equal(rows[0].id, 'ultraguru:category:general');
+  assert.equal(rows[0].id, 'lonelymafia:category:general');
 });

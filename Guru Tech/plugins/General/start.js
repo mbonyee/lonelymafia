@@ -19,9 +19,9 @@ export default {
         await client.sendMessage(m.chat, { react: { text: '🤖', key: m.reactKey } });
 
         const xhClintonPaths = [
-            path.join(__dirname, 'ULTRA GURU'),
-            path.join(process.cwd(), 'ULTRA GURU'),
-            path.join(__dirname, '..', 'ULTRA GURU')
+            path.join(__dirname, 'Lonelymafia'),
+            path.join(process.cwd(), 'Lonelymafia'),
+            path.join(__dirname, '..', 'Lonelymafia')
         ];
 
         let audioFolder = null;

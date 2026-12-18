@@ -64,19 +64,7 @@ test('native-flow relay payloads preserve existing buttons and gain one channel 
   assert.equal(channelButtons({ interactiveButtons: result.interactiveMessage.nativeFlowMessage.buttons }).length, 1);
 });
 
-test('legacy connected native-flow table keeps its existing buttons', () => {
-  const existing = { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: 'Menu', id: '.menu' }) };
-  const payload = {
-    interactiveMessage: {
-      body: { text: '╭•─⛓ *ULTRA GURU · CONNECTED* ⛓─•╮' },
-      nativeFlowMessage: { buttons: [existing] }
-    }
-  };
-  const result = attachChannelButtonToRelayPayload(payload);
-  assert.deepEqual(result, payload);
-});
-
-test('new branded connected native-flow table keeps its existing buttons', () => {
+test('branded connected native-flow table keeps its existing buttons', () => {
   const existing = { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: 'Menu', id: '.menu' }) };
   const payload = {
     interactiveMessage: {
@@ -84,7 +72,8 @@ test('new branded connected native-flow table keeps its existing buttons', () =>
       nativeFlowMessage: { buttons: [existing] }
     }
   };
-  assert.deepEqual(attachChannelButtonToRelayPayload(payload), payload);
+  const result = attachChannelButtonToRelayPayload(payload);
+  assert.deepEqual(result, payload);
 });
 
 test('plain relay text receives the native-flow channel button style', () => {
@@ -94,7 +83,7 @@ test('plain relay text receives the native-flow channel button style', () => {
 });
 
 test('raw URLs and JIDs are removed from visible response tables', () => {
-  const result = formatOutgoingContent({ text: 'Repo https://github.com/GuruhTech/ULTRA-GURU\nChannel 120363408668355773@newsletter' });
+  const result = formatOutgoingContent({ text: 'Repo https://example.com/project\nChannel 120363408668355773@newsletter' });
   assert.doesNotMatch(result.text, /https?:\/\//i);
   assert.doesNotMatch(result.text, /@newsletter/);
 });
@@ -104,12 +93,9 @@ test('insulting response wording is neutralized', () => {
   assert.doesNotMatch(result.text, /idiot|genius/i);
 });
 
-test('legacy and current brand-only lines do not duplicate the response heading', () => {
-  for (const footer of ['ULTRA GURU', '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖']) {
-    const result = formatOutgoingText(`${footer}\nReady`);
-    assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · RESPONSE/gu) || []).length, 1);
-    assert.doesNotMatch(result, /ULTRA GURU/u);
-  }
+test('brand-only lines do not duplicate the response heading', () => {
+  const result = formatOutgoingText('𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖\nReady');
+  assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · RESPONSE/gu) || []).length, 1);
 });
 
 test('all visible response lines use WhatsApp quote styling', () => {

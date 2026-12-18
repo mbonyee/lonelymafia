@@ -61,7 +61,7 @@ async function zipUpdate(client, m, opts, root) {
     const extractRoot = path.join(root, '.toxic_update');
 
     const res = await axios.get(`https://github.com/${GITHUB_REPO}/archive/refs/heads/main.zip`, {
-        responseType: 'arraybuffer', timeout: 120000, maxContentLength: Infinity, maxBodyLength: Infinity, headers: { 'User-Agent': 'ULTRA GURU' }
+        responseType: 'arraybuffer', timeout: 120000, maxContentLength: Infinity, maxBodyLength: Infinity, headers: { 'User-Agent': 'Lonelymafia Bot' }
     });
     fs.writeFileSync(zipPath, Buffer.from(res.data));
     fs.rmSync(extractRoot, { recursive: true, force: true });

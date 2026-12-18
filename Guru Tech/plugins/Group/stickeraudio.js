@@ -237,7 +237,7 @@ export default {
                 imageIsVideo = true;
             }
             if (!imageInput || !imageInput.length) {
-                const fallbackPath = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'ultra-guru.jpg');
+                const fallbackPath = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'lonelymafia.jpg');
                 try {
                     imageInput = await readFile(fallbackPath);
                 } catch (e) {

@@ -2,7 +2,7 @@ import fetch from 'node-fetch';
 import { ephoto360Buffer } from './ephoto360.js';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
-const NB_UA = 'ULTRA GURU/1.2 (WhatsApp Bot)';
+const NB_UA = 'Lonelymafia/1.2 (WhatsApp Bot)';
 
 function _cleanErr(e) {
   return new Error(e.type || e.code || e.name || 'request failed');

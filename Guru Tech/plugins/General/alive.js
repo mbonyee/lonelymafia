@@ -78,9 +78,9 @@ export default {
       }
       client.sendMessage(m.chat, { react: { text: '🤖', key: m.reactKey } }).catch(() => {});
       const possibleAudioPaths = [
-        path.join(__dirname, '..', 'ULTRA GURU', 'test.mp3'),
-        path.join(process.cwd(), 'ULTRA GURU', 'test.mp3'),
-        path.join(__dirname, 'ULTRA GURU', 'test.mp3'),
+        path.join(__dirname, '..', 'Lonelymafia', 'test.mp3'),
+        path.join(process.cwd(), 'Lonelymafia', 'test.mp3'),
+        path.join(__dirname, 'Lonelymafia', 'test.mp3'),
       ];
 
       for (const audioPath of possibleAudioPaths) {
@@ -90,7 +90,7 @@ export default {
               audio: { url: audioPath },
               ptt: true,
               mimetype: 'audio/mpeg',
-              fileName: 'ultra-guru-alive.mp3'
+              fileName: 'lonelymafia-alive.mp3'
             });
             break;
           }

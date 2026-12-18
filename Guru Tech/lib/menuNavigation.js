@@ -13,14 +13,14 @@ const ACTIVE_MENU_BY_CHAT = new Map();
 const MENU_PROMPT_TTL_MS = 30 * 60 * 1000;
 const MAX_MENU_PROMPTS = 300;
 const MENU_PROMPT_MARKER = /CATEGORIES[\s\S]{0,90}reply\s*0?1\s*[–-]\s*15/i;
-export const MENU_CATEGORY_BUTTON_ID = 'ultraguru:categories';
-const MENU_CATEGORY_ROW_PREFIX = 'ultraguru:category:';
+export const MENU_CATEGORY_BUTTON_ID = 'lonelymafia:categories';
+const MENU_CATEGORY_ROW_PREFIX = 'lonelymafia:category:';
 
 export function isMenuNavigationReply(value) {
   const reply = String(value ?? '').trim();
   return /^\d{1,2}$/.test(reply)
     || reply === MENU_CATEGORY_BUTTON_ID
-    || /^ultraguru:category:[a-z0-9-]+$/i.test(reply);
+    || /^lonelymafia:category:[a-z0-9-]+$/i.test(reply);
 }
 
 export const MENU_LINKS = Object.freeze({

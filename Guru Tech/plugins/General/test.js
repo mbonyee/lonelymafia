@@ -21,9 +21,9 @@ export default {
 
     try {
       const possibleAudioPaths = [
-        path.join(__dirname, 'ULTRA GURU', 'test.mp3'),
-        path.join(process.cwd(), 'ULTRA GURU', 'test.mp3'),
-        path.join(__dirname, '..', 'ULTRA GURU', 'test.mp3'),
+        path.join(__dirname, 'Lonelymafia', 'test.mp3'),
+        path.join(process.cwd(), 'Lonelymafia', 'test.mp3'),
+        path.join(__dirname, '..', 'Lonelymafia', 'test.mp3'),
       ];
 
       let audioPath = null;
@@ -45,7 +45,7 @@ export default {
       } else {
         console.error('❌ Audio file not found at any of the following paths:', possibleAudioPaths);
         await sendInteractive(client, m, `╭─❏ 「 Fᴀɪʟᴇᴅ」
-│ Shit, couldn't find test.mp3 in\n│ ULTRA GURU/. Fix your files, you slacker.\n╰───────────────\n> `);
+│ Shit, couldn't find test.mp3 in\n│ 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖/. Fix your files.\n╰───────────────\n> `);
       }
     } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});

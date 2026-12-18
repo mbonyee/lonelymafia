@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 import path from 'path';
 
-const filePath = path.resolve(__dirname, "../ultra-guru.jpg");
+const filePath = path.resolve(__dirname, "../lonelymafia.jpg");
 let kali = Buffer.alloc(0);
 try { kali = readFileSync(filePath); } catch { kali = Buffer.alloc(0); }
 

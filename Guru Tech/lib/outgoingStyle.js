@@ -29,7 +29,7 @@ function stripPoweredBy(text) {
         .split(/\r?\n/u)
         .filter((line) => !OLD_FOOTER.test(line.trim()))
         .join('\n')
-        .replace(/>\s*(?:powered\s+by|©).*?(?:ultra\s+guru|ultra guru|𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖)/giu, '')
+        .replace(/>\s*(?:powered\s+by|©).*?𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖/giu, '')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 }
@@ -47,9 +47,9 @@ function neutralize(text) {
         .trim();
 }
 
-function isUltraGuruFooter(line) {
+function isBrandFooter(line) {
     const normalized = String(line || '').replace(/^⛓(?:\s*▣)?\s*/u, '').replace(/^>\s*/u, '').replace(/[*_~`©]/gu, '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/gu, ' ').trim().toLowerCase();
-    return /^(?:(?:powered\s+by)\s+)?(?:ultra\s+guru|lonelymafia)(?:\s+(?:bot|auto\s+report|poll\s+vote))?$/u.test(normalized);
+    return /^(?:(?:powered\s+by)\s+)?lonelymafia(?:\s+(?:bot|auto\s+report|poll\s+vote))?$/u.test(normalized);
 }
 
 function getResponseLines(text) {
@@ -62,7 +62,7 @@ function getResponseLines(text) {
             if (title) output.push(`*${title}*`);
             continue;
         }
-        if (/^(?:>\s*)?(?:╰|╯)[─━═]+/u.test(trimmed) || /^◈[━─]+$/u.test(trimmed) || isUltraGuruFooter(trimmed)) continue;
+        if (/^(?:>\s*)?(?:╰|╯)[─━═]+/u.test(trimmed) || /^◈[━─]+$/u.test(trimmed) || isBrandFooter(trimmed)) continue;
         const content = trimmed.replace(/^>\s*/u, '').replace(/^\*?│(?:❒|✾(?:├|└|│))[^*]*\*?\s*/u, '').replace(/^│\s*/u, '').trim();
         if (content) output.push(content);
     }
@@ -198,7 +198,7 @@ export function attachChannelButtonToRelayPayload(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value) || Buffer.isBuffer(value)) return value;
     if (value.interactiveMessage?.nativeFlowMessage?.buttons) {
         const bodyText = value.interactiveMessage?.body?.text || '';
-        if (bodyText.includes('𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · CONNECTED') || /ULTRA\s+GURU\s*[·•]\s*CONNECTED/iu.test(bodyText)) return value;
+        if (bodyText.includes('𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · CONNECTED')) return value;
         const buttons = [...value.interactiveMessage.nativeFlowMessage.buttons];
         if (!buttons.some((button) => buttonUrl(button) === CHANNEL_URL)) {
             buttons.push(createChannelButton());

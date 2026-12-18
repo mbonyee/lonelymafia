@@ -22,7 +22,7 @@ async function ghApiPut(token, path, body) {
             headers: {
                 'Authorization': `token ${token}`,
                 'Content-Type': 'application/json',
-                'User-Agent': 'ULTRA GURU-Bot',
+                'User-Agent': 'Lonelymafia Bot',
                 'Content-Length': Buffer.byteLength(data)
             }
         }, (res) => {
@@ -45,7 +45,7 @@ async function ghApiGet(token, path) {
             hostname: 'api.github.com',
             path: `/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`,
             method: 'GET',
-            headers: { 'Authorization': `token ${token}`, 'User-Agent': 'ULTRA GURU-Bot' }
+            headers: { 'Authorization': `token ${token}`, 'User-Agent': 'Lonelymafia Bot' }
         }, (res) => {
             let raw = '';
             res.on('data', c => raw += c);

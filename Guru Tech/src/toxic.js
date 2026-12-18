@@ -63,7 +63,7 @@ cleanupOldMessages();
 
 let _toxicPict = Buffer.alloc(0);
 try {
-    _toxicPict = fs.readFileSync(path.resolve(__dirname, '../ultra-guru.jpg'));
+    _toxicPict = fs.readFileSync(path.resolve(__dirname, '../lonelymafia.jpg'));
 } catch (e) {
     _toxicPict = Buffer.alloc(0);
 }

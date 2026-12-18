@@ -8,7 +8,7 @@ import { getBotThumbnail } from '../Guru Tech/lib/avatarThumbnail.js';
 test('menu thumbnails alternate between bot artwork without requesting user photos', async () => {
   const testDir = path.dirname(fileURLToPath(import.meta.url));
   const expectedImages = [
-    path.resolve(testDir, '../Guru Tech/ultra-guru.jpg'),
+    path.resolve(testDir, '../Guru Tech/lonelymafia.jpg'),
     path.resolve(testDir, '../Guru Tech/menu-images/gurutechlab.png')
   ];
   const requestedJids = [];

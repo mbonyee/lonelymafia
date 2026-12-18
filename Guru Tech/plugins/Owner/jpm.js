@@ -7,7 +7,7 @@ import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const MENU_IMG = path.resolve(__dirname, '../../ultra-guru.jpg');
+const MENU_IMG = path.resolve(__dirname, '../../lonelymafia.jpg');
 
 async function makeThumb(buf) {
   if (!buf?.length) return null;
@@ -83,7 +83,7 @@ export default {
       } catch {}
       if (!imgBuf?.length) {
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-        return sendInteractive(client, m, `╭─❏ 「 JPM」\n│ Menu image missing (ultra-guru.jpg).\n╰───────────────`);
+        return sendInteractive(client, m, `╭─❏ 「 JPM」\n│ Menu image missing (lonelymafia.jpg).\n╰───────────────`);
       }
 
       const jpgthumb = await makeThumb(imgBuf);
