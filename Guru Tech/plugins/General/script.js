@@ -23,17 +23,13 @@ export default {
         forks: repoData.forks_count,
         lastUpdate: repoData.updated_at,
         owner: repoData.owner.login,
-        createdAt: repoData.created_at,
-        htmlUrl: repoData.html_url
+        createdAt: repoData.created_at
       };
 
       const createdDate = new Date(repoInfo.createdAt).toLocaleDateString('en-GB');
       const lastUpdateDate = new Date(repoInfo.lastUpdate).toLocaleDateString('en-GB');
 
       const replyText = `╭─❏ 「 Repository」
-│ 🔗 GitHub:
-│ https://github.com/GuruhTech/ULTRA-GURU
-│
 │ 🌐 MainBot Site:
 │ https://hosting.nyxtech.web.id
 │
@@ -58,7 +54,7 @@ export default {
                 showAdAttribution: false,
                 title: `${botname}`,
                 body: `🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 Hosting🟩`,
-                sourceUrl: `https://github.com/GuruhTech/ULTRA-GURU`,
+                sourceUrl: 'https://hosting.nyxtech.web.id',
                 mediaType: 1,
                 renderLargerThumbnail: true
               }
@@ -68,17 +64,9 @@ export default {
                 {
                   name: 'cta_url',
                   buttonParamsJson: JSON.stringify({
-                    display_text: 'GitHub Repo',
-                    url: repoInfo.htmlUrl,
-                    merchant_url: repoInfo.htmlUrl
-                  })
-                },
-                {
-                  name: 'cta_url',
-                  buttonParamsJson: JSON.stringify({
                     display_text: 'Open-🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 Hosting',
-                    url: 'https://github.com/GuruhTech/ULTRA-GURU',
-                    merchant_url: 'https://github.com/GuruhTech/ULTRA-GURU'
+                    url: 'https://hosting.nyxtech.web.id',
+                    merchant_url: 'https://hosting.nyxtech.web.id'
                   })
                 }
               ]
@@ -95,7 +83,7 @@ export default {
               showAdAttribution: false,
               title: `${botname}`,
               body: `🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 Hosting`,
-              sourceUrl: `https://github.com/GuruhTech/ULTRA-GURU`,
+              sourceUrl: 'https://hosting.nyxtech.web.id',
               mediaType: 1,
               renderLargerThumbnail: true
             }

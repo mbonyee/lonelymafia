@@ -25,14 +25,14 @@ test('category menu keeps only its existing Main menu control', () => {
   });
 });
 
-test('general link buttons do not include the WhatsApp Channel', () => {
-  assert.equal(MENU_LINK_BUTTONS.length, 2);
+test('general link buttons omit GitHub and WhatsApp Channel outside Connected messages', () => {
+  assert.equal(MENU_LINK_BUTTONS.length, 1);
   assert.deepEqual(MENU_LINK_BUTTONS.map((button) => JSON.parse(button.buttonParamsJson).display_text), [
-    'GitHub Repository',
     'Official Website'
   ]);
-  assert.ok(MENU_LINK_BUTTONS.every((button) => !button.buttonParamsJson.includes('whatsapp.com/channel')));
+  assert.ok(MENU_LINK_BUTTONS.every((button) => !/github\.com|whatsapp\.com\/channel/i.test(button.buttonParamsJson)));
   assert.equal(Object.hasOwn(MENU_LINKS, 'channel'), false);
+  assert.equal(Object.hasOwn(MENU_LINKS, 'repository'), false);
 });
 
 test('main menu image product card opens the configured official website', () => {

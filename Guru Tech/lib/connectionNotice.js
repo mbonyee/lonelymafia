@@ -1,4 +1,4 @@
-import { CHANNEL_URL } from '../config/settings.js';
+import { CHANNEL_URL, REPOSITORY_URL } from '../config/settings.js';
 
 const POWERED_BY = '⫸⫸█║꧂꧂𝓛𝓸𝓷𝓮𝓵𝔂𝓶𝓪𝓯𝓲𝓪 ꧁⫷⫷█║';
 export const CONNECTION_CHANNEL_URL = CHANNEL_URL;
@@ -8,6 +8,15 @@ export const CONNECTION_CHANNEL_BUTTON = Object.freeze({
     display_text: '📡 WhatsApp Channel',
     url: CONNECTION_CHANNEL_URL,
     merchant_url: CONNECTION_CHANNEL_URL
+  })
+});
+export const CONNECTION_GITHUB_URL = REPOSITORY_URL;
+export const CONNECTION_GITHUB_BUTTON = Object.freeze({
+  name: 'cta_url',
+  buttonParamsJson: JSON.stringify({
+    display_text: 'GitHub Repository',
+    url: CONNECTION_GITHUB_URL,
+    merchant_url: CONNECTION_GITHUB_URL
   })
 });
 

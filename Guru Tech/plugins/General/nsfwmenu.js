@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import fs from 'fs';
 import { getSettings } from '../../database/config.js';
+import { OFFICIAL_WEBSITE } from '../../config/settings.js';
 
 export default {
   name: 'nsfwmenu',
@@ -49,7 +50,7 @@ export default {
           title: `🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 WA bot`,
           body: ``,
           thumbnail: pict,
-          sourceUrl: `https://github.com/GuruhTech/ULTRA-GURU`,
+          sourceUrl: OFFICIAL_WEBSITE,
           mediaType: 1,
           renderLargerThumbnail: true
         }

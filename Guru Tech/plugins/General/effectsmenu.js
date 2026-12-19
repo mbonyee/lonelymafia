@@ -1,4 +1,5 @@
 import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
+import { OFFICIAL_WEBSITE } from '../../config/settings.js';
 
 const EFFECT_CMDS = [
     'glossysilver','glitchtext','advancedglow','neonglitch','gradienttext','glowingtext',
@@ -41,7 +42,7 @@ export default {
                     body: '30 text effects. Go make something ugly.',
                     mediaType: 1,
                     thumbnail: pict,
-                    sourceUrl: 'https://github.com/GuruhTech/ULTRA-GURU',
+                    sourceUrl: OFFICIAL_WEBSITE,
                     showAdAttribution: false,
                     renderLargerThumbnail: false }
             }

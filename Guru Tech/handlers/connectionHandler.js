@@ -7,7 +7,7 @@ import { commands, totalCommands } from '../handlers/commandHandler.js';
 import { getDeviceMode } from '../lib/deviceMode.js';
 import { isToxicHosting } from '../lib/hostPlatform.js';
 import { getBotThumbnail } from '../lib/avatarThumbnail.js';
-import { buildConnectionNotice, CONNECTION_CHANNEL_BUTTON, CONNECTION_CHANNEL_URL } from '../lib/connectionNotice.js';
+import { buildConnectionNotice, CONNECTION_CHANNEL_BUTTON, CONNECTION_CHANNEL_URL, CONNECTION_GITHUB_BUTTON, CONNECTION_GITHUB_URL } from '../lib/connectionNotice.js';
 
 const botName = "🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰";
 let hasSentStartMessage = false;
@@ -169,9 +169,10 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
         commandCount: totalCommands,
         time: getCurrentTime()
       });
-      const connectedMessageWithChannel = [
+      const connectedMessageWithLinks = [
         firstMessage,
         '',
+        `GitHub Repository: ${CONNECTION_GITHUB_URL}`,
         `WhatsApp Channel: ${CONNECTION_CHANNEL_URL}`
       ].join('\n');
 
@@ -181,9 +182,9 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
         if (device === 'ios') {
           const artwork = await getBotThumbnail(socket).catch(() => null);
           if (artwork?.buffer?.length) {
-            await socket.sendMessage(botJid, { image: artwork.buffer, caption: connectedMessageWithChannel, skipOutgoingFormatting: true });
+            await socket.sendMessage(botJid, { image: artwork.buffer, caption: connectedMessageWithLinks, skipOutgoingFormatting: true });
           } else {
-            await socket.sendMessage(botJid, { text: connectedMessageWithChannel, skipOutgoingFormatting: true });
+            await socket.sendMessage(botJid, { text: connectedMessageWithLinks, skipOutgoingFormatting: true });
           }
         } else {
             try {
@@ -204,14 +205,14 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
               interactiveMessage: {
                 ...(header ? { header } : {}),
                 body: { text: firstMessage },
-                nativeFlowMessage: { buttons: [CONNECTION_CHANNEL_BUTTON] }
+                nativeFlowMessage: { buttons: [CONNECTION_GITHUB_BUTTON, CONNECTION_CHANNEL_BUTTON] }
               }
             }), { userJid: socket.user?.id || '' });
             await socket.relayMessage(botJid, message.message, { messageId: message.key.id });
           } catch {
             await socket.sendMessage(botJid, artworkBuffer?.length
-              ? { image: artworkBuffer, caption: connectedMessageWithChannel, skipOutgoingFormatting: true }
-              : { text: connectedMessageWithChannel, skipOutgoingFormatting: true });
+              ? { image: artworkBuffer, caption: connectedMessageWithLinks, skipOutgoingFormatting: true }
+              : { text: connectedMessageWithLinks, skipOutgoingFormatting: true });
           }
         }
       } catch (error) {}

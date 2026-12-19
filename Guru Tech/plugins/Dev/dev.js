@@ -12,7 +12,6 @@ export default {
     const devPhone = String(process.env.OWNER_NUMBER || '').replace(/\D/g, '');
     const devName = '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰';
     const devOrg = '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 Bot';
-    const githubUrl = 'https://github.com/GuruhTech/ULTRA-GURU';
     const waUrl = `https://wa.me/${devPhone}`;
 
     try {

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { formatOutgoingText } from './outgoingStyle.js';
-import { OFFICIAL_WEBSITE, REPOSITORY_URL } from '../config/settings.js';
+import { OFFICIAL_WEBSITE } from '../config/settings.js';
 import { getBotThumbnail, getUserOrBotThumbnail } from './avatarThumbnail.js';
 
 const LIB_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -24,7 +24,6 @@ export function isMenuNavigationReply(value) {
 }
 
 export const MENU_LINKS = Object.freeze({
-  repository: REPOSITORY_URL,
   website: OFFICIAL_WEBSITE
 });
 export const MENU_DEPLOY_URL = 'https://cheap.bothosting.gurutech.top';
@@ -50,14 +49,11 @@ export function buildMenuProductHeader(imageMessage, title = '🅻🅾🅽🅴�
   };
 }
 export const MENU_LINK_BUTTONS = Object.freeze([
-  ['GitHub Repository', MENU_LINKS.repository],
   ['Official Website', MENU_LINKS.website]
 ].map(([label, url]) => Object.freeze({
   name: 'cta_url',
   buttonParamsJson: JSON.stringify({ display_text: label, url, merchant_url: url })
 })));
-export const MENU_REPOSITORY_BUTTON = MENU_LINK_BUTTONS[0];
-
 function formatRepositoryDate(value) {
   const date = new Date(value || '');
   if (!Number.isFinite(date.getTime())) return 'Unknown';
@@ -293,28 +289,12 @@ export async function sendOfficialLinkButtons(client, chatId, body = '🌐 *OFFI
 
 export async function sendRepositoryLinkButton(client, chatId, body) {
   const title = stripRawUrlLines(body || '⚡ *PING*');
-  return sendLinkButtonCard(client, chatId, title, [MENU_REPOSITORY_BUTTON], {
-    previewBody: 'GitHub Repository',
-    sourceUrl: MENU_LINKS.repository,
-    fallbackText: title
-  });
+  return client.sendMessage(chatId, { text: title });
 }
 
 export async function sendRepositoryInfoCard(client, chatId, body) {
   const title = stripRawUrlLines(body);
-  const repositoryButton = {
-    name: 'cta_url',
-    buttonParamsJson: JSON.stringify({
-      display_text: 'GitHub Repo',
-      url: MENU_LINKS.repository,
-      merchant_url: MENU_LINKS.repository
-    })
-  };
-  return sendLinkButtonCard(client, chatId, title, [repositoryButton], {
-    previewBody: 'GitHub Repository',
-    sourceUrl: MENU_LINKS.repository,
-    fallbackText: title
-  });
+  return client.sendMessage(chatId, { text: title });
 }
 
 export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0) {
