@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { formatOutgoingText } from './outgoingStyle.js';
@@ -141,6 +142,33 @@ function formatUptime(seconds) {
   const hours = Math.floor((totalSeconds % 86400) / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   return `${days}d ${hours}h ${minutes}m`;
+}
+
+function getMemoryLimitBytes() {
+  const hostTotal = os.totalmem();
+  try {
+    const constrained = Number(process.constrainedMemory?.());
+    if (Number.isFinite(constrained) && constrained > 0) return Math.min(constrained, hostTotal);
+  } catch {}
+
+  for (const file of ['/sys/fs/cgroup/memory.max', '/sys/fs/cgroup/memory/memory.limit_in_bytes']) {
+    try {
+      const raw = fs.readFileSync(file, 'utf8').trim();
+      const limit = Number(raw);
+      if (raw && raw !== 'max' && Number.isFinite(limit) && limit > 0) return Math.min(limit, hostTotal);
+    } catch {}
+  }
+  return hostTotal;
+}
+
+function formatRamUsage() {
+  const used = process.memoryUsage().rss;
+  const total = getMemoryLimitBytes();
+  if (!Number.isFinite(used) || !Number.isFinite(total) || total <= 0) return 'Unknown';
+  const usedMb = (used / (1024 * 1024)).toFixed(1);
+  const totalMb = (total / (1024 * 1024)).toFixed(1);
+  const percent = ((used / total) * 100).toFixed(1);
+  return `${usedMb} MB / ${totalMb} MB (${percent}%)`;
 }
 
 async function getMenuThumbnails(client, m = {}) {
@@ -318,9 +346,7 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
   const commandCount = Number.isFinite(Number(totalCommands)) ? Math.max(0, Number(totalCommands)) : 0;
   const { timeText } = getTimeParts(now);
   let ramUsage = 'Unknown';
-  try {
-    ramUsage = `${(process.memoryUsage().rss / (1024 * 1024)).toFixed(1)} MB`;
-  } catch {}
+  try { ramUsage = formatRamUsage(); } catch {}
   let uptimeText = 'Unknown';
   try { uptimeText = formatUptime(process.uptime()); } catch {}
   const modeValue = String(mode || 'PUBLIC').replace(/[\r\n]/g, ' ').trim().toLowerCase() || 'public';

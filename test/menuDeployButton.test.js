@@ -54,7 +54,7 @@ test('main menu header uses the Cypher-style metadata box with no selection prom
   assert.match(text, /┃ \*ʜᴏsᴛ\* : \*Heroku\*/);
   assert.match(text, /┃ \*ᴛɪᴍᴇ\* : \*1:03 PM\*/);
   assert.match(text, /┃ \*ᴛɪᴍᴇᴢᴏɴᴇ\* : \*Africa\/Nairobi \(EAT, UTC\+3\)\*/);
-  assert.match(text, /┃ \*ʀᴀᴍ\* : \*[\d.]+ MB\*/);
+  assert.match(text, /┃ \*ʀᴀᴍ\* : \*[\d.]+ MB \/ [\d.]+ MB \([\d.]+%\)\*/);
   assert.match(text, /┃ \*ᴜᴘᴛɪᴍᴇ\* : \*\d+d \d+h \d+m\*/);
   assert.match(text, /┃ \*ᴘʟᴜɢɪɴs\* : \*42\*/);
   assert.match(text, /┃ \*ᴍᴏᴅᴇ\* : \*Private\*/);
