@@ -186,14 +186,27 @@ export function buildMenuButtons({ mainMenu = false, prefix = '.' } = {}) {
     })
   }];
 
-  return [{
-    name: 'cta_url',
-    buttonParamsJson: JSON.stringify({
-      display_text: 'Tap here to deploy',
-      url: MENU_DEPLOY_URL,
-      merchant_url: MENU_DEPLOY_URL
-    })
-  }];
+  return [
+    ...[
+      ['GitHub', MENU_LINKS.github],
+      ['WhatsApp Channel', MENU_LINKS.channel]
+    ].map(([displayText, url]) => ({
+      name: 'cta_url',
+      buttonParamsJson: JSON.stringify({
+        display_text: displayText,
+        url,
+        merchant_url: url
+      })
+    })),
+    {
+      name: 'cta_url',
+      buttonParamsJson: JSON.stringify({
+        display_text: 'Tap here to deploy',
+        url: MENU_DEPLOY_URL,
+        merchant_url: MENU_DEPLOY_URL
+      })
+    }
+  ];
 }
 
 async function sendMenuTable(context, text, { mainMenu = false } = {}) {
