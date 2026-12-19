@@ -98,23 +98,36 @@ test('brand-only lines do not duplicate the response heading', () => {
   assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · RESPONSE/gu) || []).length, 1);
 });
 
-test('all visible response lines use WhatsApp quote styling', () => {
+test('text replies and captions use the Cypher-style box-and-arrow frame', () => {
   const text = formatOutgoingContent({ text: 'First line\nSecond line' }).text;
-  assert.ok(text.split('\n').every((line) => line.startsWith('>')));
+  assert.match(text, /^┏▣ ◈ \*𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · RESPONSE\* ◈/u);
+  assert.match(text, /│➽ First line\n│➽ Second line/u);
+  assert.ok(text.endsWith('┗▣'));
+  assert.ok(!text.split('\n').some((line) => line.startsWith('>')));
   const caption = formatOutgoingContent({ image: Buffer.from('image'), caption: 'Caption' }).caption;
-  assert.ok(caption.split('\n').every((line) => line.startsWith('>')));
+  assert.match(caption, /│➽ Caption/u);
+  assert.ok(caption.endsWith('┗▣'));
 });
 
-test('quoted ZIP chain tables are not wrapped in a second response table', () => {
+test('legacy chain responses convert to one Cypher-style frame', () => {
   const table = '> ╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · DASHBOARD* ⛓─•╮\n> ⛓ ▣ Status · *Ready*\n> ╰•─⛓━━━━━━━━━━⛓─•╯';
   const result = formatOutgoingText(table);
-  assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · RESPONSE/gu) || []).length, 0);
+  assert.match(result, /^┏▣ ◈ \*𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · DASHBOARD\* ◈/u);
   assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · DASHBOARD/gu) || []).length, 1);
+  assert.match(result, /│➽ Status · \*Ready\*/u);
+  assert.ok(result.endsWith('┗▣'));
+  assert.doesNotMatch(result, /╭•─⛓|╰•─⛓/u);
 });
 
-test('standalone chain separator is removed while the lower footer remains', () => {
+test('legacy chain separators disappear while their reply content remains', () => {
   const result = formatOutgoingText('> ╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · STATUS* ⛓─•╮\n> ⛓ _⛓_\n> ⛓ ▣ Status · *Ready*\n> ╰•─⛓━━━━━━━━━━⛓─•╯');
   assert.doesNotMatch(result, /_⛓_/u);
-  assert.match(result, /━━━━━━━━━━⛓─•╯/u);
+  assert.ok(result.endsWith('┗▣'));
+  assert.doesNotMatch(result, /╰•─⛓/u);
   assert.match(result, /Status/u);
+});
+
+test('already formatted Cypher-style menus preserve command names and the powered-by footer', () => {
+  const menu = '┏▣ ◈ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖* ◈\n┏▣ ◈ *TOOLS MENU* ◈\n│➽ ping\n│➽ ass\n│➽ fuck\n│➽ shit\n┗▣\n┏▣ ◈ *Powered by ꧂꧂𝓛𝓸𝓷𝓮𝓵𝔂𝓶𝓪𝓯𝓲𝓪 ꧁* ◈\n┗▣';
+  assert.equal(formatOutgoingText(menu), menu);
 });

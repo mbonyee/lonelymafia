@@ -9,6 +9,7 @@ const RAW_URL = /https?:\/\/[^\s<>()]+/giu;
 const RAW_JID = /\b\d{5,}@[a-z0-9.-]+\b/iu;
 const CHAIN_SEPARATOR = /^(?:>\s*)?⛓(?:\s+[_*]⛓[_*])?\s*$/u;
 const FAILURE_WORDS = /\b(?:fail(?:ed|ure)?|error|could not|cannot|can't|unable|not found|denied|invalid|try again|unchanged|something broke)\b/iu;
+const CYPHER_STYLE_FRAME = /^┏▣\s*◈\s*\*/u;
 
 const MODE_WORD_REPLACEMENTS = [
     [/\bbrainless creature\b/giu, 'please provide the requested input'],
@@ -27,7 +28,7 @@ const MODE_WORD_REPLACEMENTS = [
 function stripPoweredBy(text) {
     return String(text ?? '')
         .split(/\r?\n/u)
-        .filter((line) => !OLD_FOOTER.test(line.trim()))
+        .filter((line) => !OLD_FOOTER.test(line.trim()) || (line.includes('꧂꧂') && /powered\s+by/iu.test(line)))
         .join('\n')
         .replace(/>\s*(?:powered\s+by|©).*?𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖/giu, '')
         .replace(/\n{3,}/g, '\n\n')
@@ -57,21 +58,20 @@ function getResponseLines(text) {
     for (const line of String(text).split(/\r?\n/u)) {
         const trimmed = line.trim();
         if (!trimmed) { output.push(''); continue; }
-        if (/^(?:>\s*)?(?:╭─|┌─|╔═|┏━)/u.test(trimmed)) {
-            const title = trimmed.match(/[「『]([^」』]+)[」』]/u)?.[1]?.trim();
-            if (title) output.push(`*${title}*`);
+        if (/^(?:>\s*)?(?:╭(?:•─⛓|─⛓|─❏)|┌─|╔═|┏━)/u.test(trimmed)) {
+            const title = trimmed.match(/[「『]([^」』]+)[」』]/u)?.[1]?.trim()
+                || trimmed.match(/\*([^*]+)\*/u)?.[1]?.trim();
+            if (title) output.push(`*${title.includes('·') ? title.split('·').at(-1).trim() : title}*`);
             continue;
         }
-        if (/^(?:>\s*)?(?:╰|╯)[─━═]+/u.test(trimmed) || /^◈[━─]+$/u.test(trimmed) || isBrandFooter(trimmed)) continue;
-        const content = trimmed.replace(/^>\s*/u, '').replace(/^\*?│(?:❒|✾(?:├|└|│))[^*]*\*?\s*/u, '').replace(/^│\s*/u, '').trim();
+        if (BOX_BOTTOM.test(trimmed) || CHAIN_BOTTOM.test(trimmed) || /^◈[━─]+$/u.test(trimmed) || isBrandFooter(trimmed)) continue;
+        const content = trimmed.replace(/^>\s*/u, '')
+            .replace(/^\*?│(?:❒|✾(?:├|└|│))[^*]*\*?\s*/u, '')
+            .replace(/^⛓\s*(?:▣\s*)?/u, '')
+            .replace(/^│\s*/u, '').trim();
         if (content) output.push(content);
     }
     return output;
-}
-
-function fadeLine(value) {
-    const line = String(value).trim();
-    return /[*_~`]/u.test(line) ? line : `_${line}_`;
 }
 
 function responseLabel(commandName = '') {
@@ -80,49 +80,38 @@ function responseLabel(commandName = '') {
 }
 
 function inferResponseLabel(text) {
-    const title = String(text || '').match(/^\s*╭─❏\s*「\s*([^」]+?)\s*」/mu)?.[1]?.trim();
-    return title || '';
+    const value = String(text || '');
+    const menuTitle = value.match(/^\s*╭─❏\s*「\s*([^」]+?)\s*」/mu)?.[1]?.trim();
+    const legacyTitle = value.match(/^\s*(?:>\s*)?╭(?:•─⛓|─⛓)\s*\*[^*]*?·\s*([^*]+?)\*/mu)?.[1]?.trim();
+    return menuTitle || legacyTitle || '';
 }
 
 export function formatResponseTable(value, commandName = '') {
     const raw = neutralize(value);
     if (!raw) return raw;
-    if (CHAIN_TOP.test(raw) && raw.includes('⛓')) return raw;
     const inferredLabel = inferResponseLabel(raw);
     const label = responseLabel(commandName || inferredLabel);
     const titleRow = inferredLabel ? `*${inferredLabel}*`.toLowerCase() : '';
     const lines = getResponseLines(raw).filter((line) => line.trim() && line.trim().toLowerCase() !== titleRow);
-    const compact = raw.length <= 900 && lines.length <= 8;
-    const rows = lines.map((line) => {
-        const usage = /^\s*(?:📌\s*)?usage\s*:/iu.test(line);
-        const content = compact ? (usage ? fadeLine(line) : line.trim()) : fadeLine(line);
-        return `⛓${compact ? ' ▣' : ''} ${content}`;
-    });
+    const rows = lines.map((line) => `│➽ ${line.trim()}`);
     return [
-        compact ? `╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · ${label}* ⛓─•╮` : `╭─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · ${label}* ⛓─╮`,
-        compact ? `⛓ ▣ *✨ ${label}*` : `⛓ *✨ ${label}*`,
+        `┏▣ ◈ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · ${label}* ◈`,
+        `┃ *✨ ${label}*`,
         ...rows,
-        compact ? '╰•─⛓━━━━━━━━━━⛓─•╯' : '╰─⛓──────────────⛓─╯'
+        '┗▣'
     ].join('\n');
 }
 
-function addChannelToBox(text) {
-    return neutralize(text);
-}
-
-function addWhatsAppQuote(text) {
-    return String(text ?? '').split('\n').map((line) => {
-        if (!line.trim()) return '>';
-        return /^>\s?/u.test(line) ? line : `> ${line}`;
-    }).join('\n');
-}
-
 export function formatOutgoingText(value, commandName = '') {
-    const cleaned = neutralize(value);
+    const raw = String(value ?? '');
+    const isFullMenu = CYPHER_STYLE_FRAME.test(raw)
+        && /(?:^|\n)┏▣\s*◈\s*\*[^*\n]+\s+MENU\*\s*◈/u.test(raw)
+        && raw.includes('Powered by ꧂꧂');
+    if (isFullMenu) return raw;
+    const cleaned = neutralize(raw);
     if (!cleaned) return cleaned;
-    if (CHAIN_TOP.test(cleaned)) return addWhatsAppQuote(addChannelToBox(cleaned));
-    if (BOX_TOP.test(cleaned)) return addWhatsAppQuote(formatResponseTable(cleaned, commandName));
-    return addWhatsAppQuote(formatResponseTable(cleaned, commandName));
+    if (CYPHER_STYLE_FRAME.test(cleaned)) return cleaned;
+    return formatResponseTable(cleaned, commandName);
 }
 
 export function createChannelButton() {

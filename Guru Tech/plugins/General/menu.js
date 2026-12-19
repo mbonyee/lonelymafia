@@ -3,7 +3,7 @@ import { sendMainMenu } from '../../lib/menuNavigation.js';
 export default {
   name: 'menu',
   aliases: ['commands', 'list', 'cmds', 'm', 'cmd', 'commandlist', 'allcmds'],
-  description: 'Displays the numbered 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 category menu',
+  description: 'Displays all commands grouped by category in a Cypher X-style menu.',
   run: async (context) => {
     const { client, m } = context;
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});

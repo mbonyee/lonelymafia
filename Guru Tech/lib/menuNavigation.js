@@ -177,18 +177,15 @@ export function buildCategorySelectorButton() {
 }
 
 export function buildMenuButtons({ mainMenu = false, prefix = '.' } = {}) {
-  const menuButton = mainMenu
-    ? buildCategorySelectorButton()
-    : {
-        name: 'quick_reply',
-        buttonParamsJson: JSON.stringify({
-          display_text: '🏠 Main menu',
-          id: `${prefix || '.'}menu`
-        })
-      };
-  if (!mainMenu) return [menuButton];
+  if (!mainMenu) return [{
+    name: 'quick_reply',
+    buttonParamsJson: JSON.stringify({
+      display_text: '🏠 Main menu',
+      id: `${prefix || '.'}menu`
+    })
+  }];
 
-  return [menuButton, {
+  return [{
     name: 'cta_url',
     buttonParamsJson: JSON.stringify({
       display_text: 'Tap here to deploy',
@@ -322,45 +319,70 @@ export async function sendRepositoryInfoCard(client, chatId, body) {
   });
 }
 
-export function renderMainMenu(context = {}, now = new Date()) {
+export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0) {
   const { m = {}, prefix = '.', mode = 'PUBLIC' } = context;
-  const { greeting, dateText, timeText } = getTimeParts(now);
   const displayName = String(m.pushName || 'there').replace(/[\r\n]/g, ' ').trim() || 'there';
-  const cleanPrefix = prefix || 'None';
+  const cleanPrefix = String(prefix || 'None').replace(/[\r\n]/g, ' ').trim() || 'None';
+  const botName = String(context.botname || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖').replace(/[\r\n]/g, ' ').trim();
+  const commandCount = Number.isFinite(Number(totalCommands)) ? Math.max(0, Number(totalCommands)) : 0;
+  const modeValue = String(mode || 'PUBLIC').replace(/[\r\n]/g, ' ').trim().toLowerCase() || 'public';
+  const modeLabel = modeValue[0].toUpperCase() + modeValue.slice(1);
+  const host = String(context.host || (process.env.DYNO || process.env.HEROKU_APP_NAME ? 'Heroku' : 'Node.js'))
+    .replace(/[\r\n]/g, ' ').trim() || 'Node.js';
+  let version = 'Unknown';
+  try {
+    const packageJson = JSON.parse(fs.readFileSync(path.resolve(BOT_ROOT, '..', 'package.json'), 'utf8'));
+    version = String(packageJson.version || version).replace(/[\r\n]/g, ' ').trim() || version;
+  } catch {}
   return [
-    `┏▣ ◈ *DASHBOARD* ◈`,
+    `┏▣ ◈ *${botName}* ◈`,
     `┃ *ᴜsᴇʀ* : *${displayName}*`,
-    `┃ *ɢʀᴇᴇᴛɪɴɢ* : *${greeting}*`,
-    `┃ *ᴅᴀᴛᴇ* : ${dateText} · *ᴛɪᴍᴇ* : ${timeText}`,
     `┃ *ᴘʀᴇғɪx* : [ ${cleanPrefix} ]`,
-    `┃ *ᴍᴏᴅᴇ* : *${String(mode || 'PUBLIC').toUpperCase()}*`,
-    `┃ *ᴄʜᴀɴɴᴇʟ* : *${CHANNEL_JID}*`,
-    `┃ *ғᴜʟʟ ᴄᴏᴍᴍᴀɴᴅ ʟɪsᴛ* : _type ${prefix || '.'}all menu_`,
-    `┃ ${MENU_POWERED_BY}`,
+    `┃ *ʜᴏsᴛ* : *${host}*`,
+    `┃ *ᴘʟᴜɢɪɴs* : *${commandCount}*`,
+    `┃ *ᴍᴏᴅᴇ* : *${modeLabel}*`,
+    `┃ *ᴠᴇʀsɪᴏɴ* : *${version}*`,
     `┗▣`
+  ].join('\n');
+}
+
+export function renderAllCategorizedMenu(context = {}, categoryEntries = [], now = new Date()) {
+  const entries = Array.isArray(categoryEntries) ? categoryEntries : [];
+  const totalCommands = entries.reduce((total, entry) => total + (Array.isArray(entry?.commands) ? entry.commands.length : 0), 0);
+  const sections = entries.flatMap((entry) => {
+    const label = String(entry?.category?.label || entry?.category?.name || 'COMMANDS').replace(/[\r\n]/g, ' ').trim().toUpperCase();
+    const commands = (Array.isArray(entry?.commands) ? entry.commands : [])
+      .map((command) => String(command?.name || '').trim())
+      .filter(Boolean);
+    if (!commands.length) return [];
+    return [
+      '',
+      `┏▣ ◈ *${label} MENU* ◈`,
+      ...commands.map((command) => `│➽ ${command}`),
+      '┗▣'
+    ];
+  });
+
+  return [
+    renderMainMenu(context, now, totalCommands),
+    ...sections,
+    '',
+    `┏▣ ◈ *${MENU_POWERED_BY}* ◈`,
+    '┗▣'
   ].join('\n');
 }
 
 export function renderCategoryMenu(category, commands = [], prefix = '.') {
   const label = category?.label || 'COMMANDS';
-  const emoji = category?.emoji || '📋';
-  const rows = commands.flatMap((command) => {
-    const commandText = `*${prefix || ''}${command.name}*`;
-    const usage = command.description || `Try ${prefix || ''}${command.name} with its required arguments.`;
-    return [
-      `│➽ ${commandText}`,
-      `│   _Usage:_ ${usage}`
-    ];
-  });
+  const rows = commands
+    .map((command) => String(command?.name || '').trim())
+    .filter(Boolean)
+    .map((command) => `│➽ ${command}`);
   if (rows.length === 0) rows.push('│➽ No commands are registered here yet.');
 
   return [
-    `┏▣ ◈ *${emoji} ${label} MENU* ◈`,
-    `┃ *ᴄᴀᴛᴇɢᴏʀʏ* : *${label}*`,
-    `┃ *ᴄʜᴀɴɴᴇʟ* : *${CHANNEL_JID}*`,
+    `┏▣ ◈ *${label} MENU* ◈`,
     ...rows,
-    `┃ *ᴛᴏᴛᴀʟ* : *${commands.length} COMMAND${commands.length === 1 ? '' : 'S'}*`,
-    `┃ ${MENU_POWERED_BY}`,
     `┗▣`
   ].join('\n');
 }
@@ -467,10 +489,7 @@ export function resolveCategorySelection(value) {
 export async function sendMainMenu(context = {}) {
   const { client, m = {} } = context;
   if (!client || !m.chat) return null;
-  const text = formatOutgoingText(renderMainMenu(context));
-  const message = await sendMenuTable(context, text, { mainMenu: true });
-  rememberMenuPrompt(m.chat, message?.key?.id);
-  return message;
+  return sendAllCategorizedMenu(context);
 }
 
 export async function sendCategoryMenu(context = {}, categoryOrId) {
@@ -537,31 +556,12 @@ export async function sendAllCategorizedMenu(context = {}) {
   const { client, m = {}, prefix = '.' } = context;
   if (!client || !m.chat) return null;
 
-  const sections = [];
+  const categoryEntries = [];
   for (const category of MENU_CATEGORIES) {
     const commands = await getCategoryCommands(category);
-    sections.push('', `┏▣ ◈ *${category.emoji} ${category.label} MENU* ◈`);
-    if (!commands.length) {
-      sections.push('│➽ _No commands are registered here yet._');
-      sections.push('┗▣');
-      continue;
-    }
-    for (const command of commands) {
-      const description = command.description ? ` — _${command.description}_` : '';
-      sections.push(`│➽ *${prefix || ''}${command.name}*${description}`);
-    }
-    sections.push('┗▣');
+    if (commands.length) categoryEntries.push({ category, commands });
   }
-  const text = [
-    '┏▣ ◈ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · FULL MENU* ◈',
-    `┃ *ᴄᴀᴛᴇɢᴏʀɪᴇs* : *${MENU_CATEGORIES.length}* · all commands listed by category`,
-    `┃ *ᴄʜᴀɴɴᴇʟ* : *${CHANNEL_JID}*`,
-    '┗▣',
-    ...sections,
-    '',
-    `┏▣ ◈ *${MENU_POWERED_BY}* ◈`,
-    '┗▣'
-  ].join('\n');
+  const text = renderAllCategorizedMenu({ ...context, prefix }, categoryEntries);
   return client.sendMessage(m.chat, { text, ...(m.sender ? { mentions: [m.sender] } : {}) }, m.key ? { quoted: m } : {});
 }
 

@@ -1,13 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCategorySelectorButton, buildMenuButtons, buildMenuProductHeader, MENU_DEPLOY_URL, MENU_LINKS, MENU_POWERED_BY, renderCategoryMenu, renderMainMenu } from '../Guru Tech/lib/menuNavigation.js';
+import { buildMenuButtons, buildMenuProductHeader, MENU_DEPLOY_URL, MENU_LINKS, renderAllCategorizedMenu, renderCategoryMenu, renderMainMenu } from '../Guru Tech/lib/menuNavigation.js';
 
-test('main menu keeps its category selector and adds one deploy CTA to Guru Host', () => {
+test('main menu has no numbered selector and keeps its deploy CTA', () => {
   const buttons = buildMenuButtons({ mainMenu: true });
-  assert.equal(buttons.length, 2);
-  assert.equal(buttons[0].name, 'single_select');
-
-  const deploy = buttons[1];
+  assert.equal(buttons.length, 1);
+  const deploy = buttons[0];
   assert.equal(deploy.name, 'cta_url');
   assert.deepEqual(JSON.parse(deploy.buttonParamsJson), {
     display_text: 'Tap here to deploy',
@@ -39,32 +37,42 @@ test('main menu image product card opens the configured official website', () =>
   assert.equal(header.productMessage.product.url, MENU_LINKS.website);
 });
 
-test('dashboard omits the category list and keeps the category selector', () => {
-  const text = renderMainMenu({ m: { pushName: 'BEN 10' }, prefix: '.' });
-  assert.equal(MENU_POWERED_BY, 'Powered by ꧂꧂𝓛𝓸𝓷𝓮𝓵𝔂𝓶𝓪𝓯𝓲𝓪 ꧁');
-  assert.match(text, /^┏▣ ◈ \*DASHBOARD\* ◈/);
+test('main menu header uses the Cypher-style metadata box with no selection prompt', () => {
+  const text = renderMainMenu({ m: { pushName: 'BEN 10' }, prefix: '.', mode: 'private', host: 'Heroku' }, new Date('2026-12-19T10:03:00Z'), 42);
+  assert.match(text, /^┏▣ ◈ \*𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖\* ◈/);
   assert.match(text, /┃ \*ᴘʀᴇғɪx\* : \[ \. \]/);
-  assert.ok(text.includes(MENU_POWERED_BY));
+  assert.match(text, /┃ \*ʜᴏsᴛ\* : \*Heroku\*/);
+  assert.match(text, /┃ \*ᴘʟᴜɢɪɴs\* : \*42\*/);
+  assert.match(text, /┃ \*ᴍᴏᴅᴇ\* : \*Private\*/);
+  assert.match(text, /┃ \*ᴠᴇʀsɪᴏɴ\* : \*[^*]+\*/);
   assert.match(text, /┗▣$/);
-  assert.match(text, /\.all menu/);
-  assert.doesNotMatch(text, /CATEGORIES|GENERAL|DOWNLOADER|SETTINGS|UTILITY|01 GENERAL|reply 01–15/);
-
-  const selector = JSON.parse(buildCategorySelectorButton().buttonParamsJson);
-  const rows = selector.sections[0].rows;
-  assert.equal(rows.length, 15);
-  assert.equal(rows[0].id, 'lonelymafia:category:general');
+  assert.doesNotMatch(text, /DASHBOARD|\.all menu|reply with a number|01 GENERAL|GREETING|ᴅᴀᴛᴇ/i);
 });
 
-test('category menu uses the requested box-and-arrow style and retains command help text', () => {
+test('full menu lists plain commands under Cypher-style category headings', () => {
+  const text = renderAllCategorizedMenu(
+    { m: { pushName: 'BEN 10' }, prefix: '.', mode: 'PUBLIC' },
+    [
+      { category: { label: 'AI' }, commands: [{ name: 'gpt', description: 'Chat with AI' }, { name: 'gemini' }] },
+      { category: { label: 'TOOLS' }, commands: [{ name: 'hash' }] }
+    ],
+    new Date('2026-12-19T10:03:00Z')
+  );
+  assert.match(text, /┏▣ ◈ \*AI MENU\* ◈\n│➽ gpt\n│➽ gemini\n┗▣/);
+  assert.match(text, /┏▣ ◈ \*TOOLS MENU\* ◈\n│➽ hash\n┗▣/);
+  assert.match(text, /Powered by ꧂꧂𝓛𝓸𝓷𝓮𝓵𝔂𝓶𝓪𝓯𝓲𝓪 ꧁/);
+  assert.doesNotMatch(text, /Chat with AI|\.all menu|reply with a number|\b01\./i);
+});
+
+test('category menu uses plain Cypher-style box-and-arrow command rows', () => {
   const text = renderCategoryMenu(
     { label: 'AI', emoji: '🧠' },
     [{ name: 'gpt', description: 'Chat with AI' }],
     '.'
   );
 
-  assert.match(text, /^┏▣ ◈ \*🧠 AI MENU\* ◈/);
-  assert.match(text, /│➽ \*\.gpt\*/);
-  assert.match(text, /Usage:_ Chat with AI/);
-  assert.ok(text.includes(MENU_POWERED_BY));
+  assert.match(text, /^┏▣ ◈ \*AI MENU\* ◈/);
+  assert.match(text, /│➽ gpt/);
+  assert.doesNotMatch(text, /Usage|Chat with AI/);
   assert.match(text, /┗▣$/);
 });
