@@ -7,6 +7,7 @@ import { createRequire } from 'module';
 import sharp from 'sharp';
 import { downloadContentFromMessage } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
+import { findSoundStickerAudio } from '../Group/stickeraudioHelpers.js';
 
 const require = createRequire(import.meta.url);
 const execFileAsync = promisify(execFile);
@@ -161,12 +162,11 @@ export default {
 
             const quoted = m.quoted;
             let stickerMsg = null, soundAudioMsg = null, videoMsg = null;
-            if (quoted.mtype === 'audioStickerMessage' && quoted.message?.stickerMessage) {
-                stickerMsg = quoted.message.stickerMessage;
-                soundAudioMsg = stickerMsg.audioMessage || null;
-            } else if (quoted.mtype === 'stickerMessage' || /webp/.test(quoted.mimetype || '')) {
-                stickerMsg = quoted;
-                soundAudioMsg = quoted.message?.stickerMessage?.audioMessage || quoted.msg?.audioMessage || null;
+            const embeddedSticker = quoted.message?.stickerMessage || quoted.msg?.stickerMessage ||
+                (quoted.mtype === 'audioStickerMessage' ? quoted.msg || quoted : null);
+            if (quoted.mtype === 'audioStickerMessage' || quoted.mtype === 'stickerMessage' || /webp/i.test(quoted.mimetype || '')) {
+                stickerMsg = embeddedSticker || quoted;
+                soundAudioMsg = findSoundStickerAudio(quoted);
             } else if (quoted.mtype === 'videoMessage') {
                 videoMsg = quoted;
             }
@@ -204,12 +204,12 @@ export default {
             }
 
             if (statusKey) await client.sendMessage(m.chat, { delete: statusKey }).catch(() => {});
-            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
             await client.sendMessage(m.chat, {
                 video: videoBuffer,
                 mimetype: 'video/mp4',
                 fileName: `sticker_${Date.now()}.mp4`
             });
+            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         } catch (err) {
             console.error('ToMP4 error:', err.message);
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});

@@ -2,6 +2,7 @@ import { getSettings, getSudoUsers, getBannedUsers } from '../../database/config
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
 import { botname } from '../../config/settings.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
+import { resolveAntiCallPolicy } from '../../lib/antiCallPolicy.js';
 
 export default {
   name: 'settings',
@@ -77,10 +78,10 @@ export default {
         ) +
         fmt(
           'Anti-Call Protection',
-          'Automatically rejects and blocks users who call the bot number.',
-          settings.anticall ? '✅ ON' : '❌ OFF',
-          `${prefix}anticall on/off`,
-          `${prefix}anticall on`
+          'Caller-specific policy: decline, warn, block, or off.',
+          resolveAntiCallPolicy(settings).toUpperCase(),
+          `${prefix}anticall <decline|warn|block|off>`,
+          `${prefix}anticall status`
         ) +
         fmt(
           'Chatbot Auto-Reply (PM)',
@@ -179,6 +180,41 @@ export default {
           settings.antideletestatus === true || settings.antideletestatus === 'true' || settings.antideletestatus === 1 ? '✅ ON' : '❌ OFF',
           `${prefix}antideletestatus on/off`,
           `${prefix}antideletestatus on`
+        ) +
+        fmt(
+          'Auto-View Group Status',
+          'Automatically marks incoming group status posts as viewed.',
+          settings.autoviewgroupstatus ? '✅ ON' : '❌ OFF',
+          `${prefix}autoviewgroupstatus on/off`,
+          `${prefix}autoviewgroupstatus on`
+        ) +
+        fmt(
+          'Auto-React Group Status',
+          'Automatically reacts to incoming group status posts.',
+          settings.autoreactgroupstatus ? '✅ ON' : '❌ OFF',
+          `${prefix}autoreactgroupstatus on/off`,
+          `${prefix}autoreactgroupstatus on`
+        ) +
+        fmt(
+          'Auto-Save Group Status',
+          'Copies group status posts to the configured owner DM.',
+          settings.autosavegroupstatus ? '✅ ON' : '❌ OFF',
+          `${prefix}autosavegroupstatus on/off`,
+          `${prefix}autosavegroupstatus on`
+        ) +
+        fmt(
+          'Status Save Timing',
+          `Forwarding delay: ${settings.statusdelay || 'off'} · exclusions: ${Array.isArray(settings.statussaveexcluded) ? settings.statussaveexcluded.length : 0}`,
+          'Owner-controlled',
+          `${prefix}statusdelay <off|5-15s|30s|1m>`,
+          `${prefix}statussaveexclude list`
+        ) +
+        fmt(
+          'Warmup Counter',
+          'Opt-in per account; reactions, edits, replies, and owner chats are excluded.',
+          'Per-user',
+          `${prefix}warmup status | on | off | reset`,
+          `${prefix}warmup status`
         ) +
         fmt(
           'Stealth Mode',

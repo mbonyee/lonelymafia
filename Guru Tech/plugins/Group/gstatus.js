@@ -1,6 +1,14 @@
 import { downloadContentFromMessage } from '@whiskeysockets/baileys';
 
 const _fmt = (msg) => `╭─❏ 「 GROUP STATUS 」\n│ ${msg}\n╰───────────────\n> `;
+const GROUPS_PER_PAGE = 20;
+
+function _sortedGroups(groups) {
+  return Object.entries(groups || {}).sort(([jidA, a], [jidB, b]) => {
+    const byName = String(a?.subject || '').localeCompare(String(b?.subject || ''), undefined, { sensitivity: 'base' });
+    return byName || jidA.localeCompare(jidB);
+  });
+}
 
 function _cleanCaption(cap, bodyStr) {
   const c = (cap || '').trim();
@@ -96,6 +104,27 @@ export default {
       const afterCmd = spaceIdx !== -1 ? bodyStr.slice(spaceIdx + 1).trim() : '';
       const parts = afterCmd.split(/\s+/);
       const firstArg = (parts[0] || '').toLowerCase();
+      let participatingGroups = null;
+      const getParticipatingGroups = async () => {
+        if (!participatingGroups) participatingGroups = await client.groupFetchAllParticipating();
+        return participatingGroups;
+      };
+
+      if (['list', 'pick', 'groups'].includes(firstArg)) {
+        const groups = _sortedGroups(await getParticipatingGroups());
+        if (!groups.length) return client.sendMessage(m.chat, { text: _fmt('Bot is not in any groups.') });
+        const requestedPage = Number.parseInt(parts[1] || '1', 10);
+        const pageCount = Math.ceil(groups.length / GROUPS_PER_PAGE);
+        if (!Number.isInteger(requestedPage) || requestedPage < 1 || requestedPage > pageCount) {
+          return client.sendMessage(m.chat, { text: _fmt(`Choose a page from 1 to ${pageCount}.`) });
+        }
+        const start = (requestedPage - 1) * GROUPS_PER_PAGE;
+        const rows = groups.slice(start, start + GROUPS_PER_PAGE).map(([jid, group], offset) =>
+          `│ ${start + offset + 1}. ${(group?.subject || 'Unnamed group').replace(/[\r\n]/g, ' ').slice(0, 70)}\n│    ${jid}`
+        );
+        const next = requestedPage < pageCount ? `\n│ More: ${prefix}gstatus list ${requestedPage + 1}` : '';
+        return client.sendMessage(m.chat, { text: _fmt(`Participating groups (${requestedPage}/${pageCount})\n${rows.join('\n')}\n│\n│ Pick by number: ${prefix}gstatus <number> [caption]${next}`) });
+      }
 
       if (firstArg === 'all') {
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
@@ -182,7 +211,7 @@ export default {
           }
         }
 
-        const allGroups = await client.groupFetchAllParticipating();
+        const allGroups = await getParticipatingGroups();
         const groupJids = Object.keys(allGroups);
 
         if (!groupJids.length) {
@@ -205,7 +234,8 @@ export default {
         let report = `╭─❏ 「 GSTATUS REPORT 」\n│\n│ ✅ Success: ${results.success.length}/${groupJids.length}\n│ ❌ Failed: ${results.failed.length}/${groupJids.length}`;
         if (results.failed.length) {
           report += '\n│\n│ 📋 Failed:';
-          for (const f of results.failed) report += `\n│  • ${f.name}: ${f.error}`;
+          for (const f of results.failed.slice(0, 10)) report += `\n│  • ${String(f.name).replace(/[\r\n]/g, ' ').slice(0, 48)}: ${f.error}`;
+          if (results.failed.length > 10) report += `\n│  • …and ${results.failed.length - 10} more`;
         }
         report += '\n╰───────────────\n> ';
         return client.sendMessage(m.chat, { text: report });
@@ -214,6 +244,7 @@ export default {
       let targetGroupJid = null;
       let inlineText = null;
       let postCount = 1;
+      let selectedGroupIndex = null;
 
       if (IsGroup) {
         targetGroupJid = m.chat;
@@ -222,7 +253,7 @@ export default {
         if (!afterCmd) {
           await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
           return client.sendMessage(m.chat, {
-            text: `╭─❏ 「 GROUP STATUS 」\n│ Reply to media and provide a group link or JID.\n│ Example:\n│ ${prefix}gstatus https://chat.whatsapp.com/xxxxx\n│ ${prefix}gstatus 120363@g.us\n│ ${prefix}gstatus 3 120363@g.us <text/link> — post 3 times\n│ ${prefix}gstatus all Caption — send to ALL groups\n╰───────────────\n> `
+            text: `╭─❏ 「 GROUP STATUS 」\n│ Reply to media and choose a destination.\n│ ${prefix}gstatus list — show participating groups\n│ ${prefix}gstatus <number> [caption] — post to one listed group\n│ ${prefix}gstatus <group link or JID> [caption]\n│ ${prefix}gstatus 3 120363@g.us <text> — post 3 times\n│ ${prefix}gstatus all Caption — explicitly send to ALL groups\n╰───────────────\n> `
           });
         }
         const p = parts;
@@ -232,10 +263,20 @@ export default {
           postCount = Math.min(parseInt(p[0], 10) || 1, 50);
           input = p[1];
           restParts = p.slice(2);
+        } else if (/^\d+$/.test(p[0] || '')) {
+          selectedGroupIndex = Number(p[0]);
+          input = null;
+          restParts = p.slice(1);
         }
         const rest = restParts.join(' ').trim();
 
-        if (input.includes('chat.whatsapp.com')) {
+        if (selectedGroupIndex !== null) {
+          const groups = _sortedGroups(await getParticipatingGroups());
+          if (!Number.isSafeInteger(selectedGroupIndex) || selectedGroupIndex < 1 || selectedGroupIndex > groups.length) {
+            return client.sendMessage(m.chat, { text: _fmt(`Invalid group number. Run ${prefix}gstatus list to see valid choices.`) });
+          }
+          targetGroupJid = groups[selectedGroupIndex - 1][0];
+        } else if (input?.includes('chat.whatsapp.com')) {
           let code;
           try { const url = new URL(input); code = url.pathname.replace(/^\/+/, ''); }
           catch { code = input.split('/').pop(); }
@@ -247,7 +288,7 @@ export default {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
             return client.sendMessage(m.chat, { text: `╭─❏ 「 GROUP STATUS 」\n│ Invalid or expired group link.\n╰───────────────\n> ` });
           }
-        } else if (input.includes('@g.us')) {
+        } else if (input?.includes('@g.us')) {
           targetGroupJid = input.trim();
         } else {
           await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });

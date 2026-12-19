@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { dirname } from 'path';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -35,6 +35,7 @@ const EXTRA_ALIASES = {
   blocklist:  ['listblock', 'lb', 'blockedlist', 'myblocked'],
   sticker:    ['s', 'stk', 'stkr', 'make', 'stik', 'stikpack'],
   toimg:      ['toimage', 'stickertoimg', 'stkimg'],
+  antistatusmention: ['antimention'],
   attp:       ['textsticker'],
   promote:    ['makeadmin', 'addadmin', 'promoteuser'],
   demote:     ['unadmin', 'removeadmin', 'deadmin', 'demoteuser'],
@@ -182,54 +183,53 @@ export const commandsReady = (async () => {
     return;
   }
 
-  async function loadPlugins(dir) {
-    const files = fs.readdirSync(dir);
-    for (const file of files) {
+  function collectPluginFiles(dir) {
+    const files = [];
+    for (const file of fs.readdirSync(dir).sort((a, b) => a.localeCompare(b))) {
       const filePath = path.join(dir, file);
       const stat = fs.statSync(filePath);
-      if (stat.isDirectory()) {
-        await loadPlugins(filePath);
-      } else if (file.endsWith('.js')) {
-        try {
-          const plugin = await import(`file://${filePath}`);
-          const cmd = plugin.default;
-
-          if (Array.isArray(cmd)) {
-            for (const singleCmd of cmd) {
-              if (singleCmd && singleCmd.name && typeof singleCmd.run === 'function') {
-                commands[singleCmd.name] = singleCmd.run;
-                registerLinkerOnly(singleCmd.name, filePath);
-                totalCommands++;
-                const allAliases = [...(singleCmd.aliases || []), ...(singleCmd.alias || []), ...(EXTRA_ALIASES[singleCmd.name] || [])];
-                for (const alias of allAliases) {
-                  if (!aliases[alias]) aliases[alias] = singleCmd.name;
-                }
-              }
-            }
-          } else if (typeof cmd === 'function') {
-            const commandName = path.basename(file, '.js');
-            commands[commandName] = cmd;
-            registerLinkerOnly(commandName, filePath);
-            totalCommands++;
-            const allAliases = [...(EXTRA_ALIASES[commandName] || [])];
-            for (const alias of allAliases) {
-              if (!aliases[alias]) aliases[alias] = commandName;
-            }
-          } else if (cmd && cmd.name && typeof cmd.run === 'function') {
-            commands[cmd.name] = cmd.run;
-            registerLinkerOnly(cmd.name, filePath);
-            totalCommands++;
-            const allAliases = [...(cmd.aliases || []), ...(cmd.alias || []), ...(EXTRA_ALIASES[cmd.name] || [])];
-            for (const alias of allAliases) {
-              if (!aliases[alias]) aliases[alias] = cmd.name;
-            }
-          }
-        } catch (e) {
-          console.log(`Failed to load plugin ${file}:`, e.message);
-        }
-      }
+      if (stat.isDirectory()) files.push(...collectPluginFiles(filePath));
+      else if (file.endsWith('.js')) files.push(filePath);
     }
+    return files;
   }
 
-  await loadPlugins(pluginsPath);
+  const pluginFiles = collectPluginFiles(pluginsPath);
+  const importedPlugins = await Promise.all(pluginFiles.map(async (filePath) => {
+    try {
+      return { filePath, plugin: await import(pathToFileURL(filePath).href) };
+    } catch (error) {
+      console.log(`Failed to load plugin ${path.basename(filePath)}:`, error.message);
+      return null;
+    }
+  }));
+
+  for (const entry of importedPlugins) {
+    if (!entry) continue;
+    const { filePath, plugin } = entry;
+    const cmd = plugin.default;
+
+    if (Array.isArray(cmd)) {
+      for (const singleCmd of cmd) {
+        if (!singleCmd || !singleCmd.name || typeof singleCmd.run !== 'function') continue;
+        commands[singleCmd.name] = singleCmd.run;
+        registerLinkerOnly(singleCmd.name, filePath);
+        totalCommands++;
+        const allAliases = [...(singleCmd.aliases || []), ...(singleCmd.alias || []), ...(EXTRA_ALIASES[singleCmd.name] || [])];
+        for (const alias of allAliases) if (!aliases[alias]) aliases[alias] = singleCmd.name;
+      }
+    } else if (typeof cmd === 'function') {
+      const commandName = path.basename(filePath, '.js');
+      commands[commandName] = cmd;
+      registerLinkerOnly(commandName, filePath);
+      totalCommands++;
+      for (const alias of EXTRA_ALIASES[commandName] || []) if (!aliases[alias]) aliases[alias] = commandName;
+    } else if (cmd && cmd.name && typeof cmd.run === 'function') {
+      commands[cmd.name] = cmd.run;
+      registerLinkerOnly(cmd.name, filePath);
+      totalCommands++;
+      const allAliases = [...(cmd.aliases || []), ...(cmd.alias || []), ...(EXTRA_ALIASES[cmd.name] || [])];
+      for (const alias of allAliases) if (!aliases[alias]) aliases[alias] = cmd.name;
+    }
+  }
 })();

@@ -30,7 +30,7 @@ export default async (context) => {
         if (validModes.includes(value)) {
             const currentMode = String(groupSettings.antistatusmention || "off").toLowerCase();
             if (currentMode === value) {
-                await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+                await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
                 return await client.sendMessage(m.chat, { text: fmt(`AntiStatusMention is already *${value.toUpperCase()}*. Pay attention. 😒`) });
             }
             await updateGroupSetting(m.chat, 'antistatusmention', value);
@@ -38,7 +38,7 @@ export default async (context) => {
                 value === 'off' ? 'Status mentions are now allowed. Hope that\'s intentional. 🙄' :
                 value === 'warn' ? `Status mentions deleted + user warned.\nHit the warn limit and they\'re KICKED. 😈` :
                 'Status mention = Instant kick. Zero tolerance. 😈';
-            await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
             return await client.sendMessage(m.chat, { text: fmt(`✅ AntiStatusMention set to *${value.toUpperCase()}*.\n│ ${desc}`) });
         }
 

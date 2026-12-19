@@ -1,5 +1,6 @@
 import { getSettings, updateSetting, getGroupSettings, updateGroupSetting } from '../../database/config.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
+import { legacyAntiCallMode } from '../../lib/antiCallPolicy.js';
 
 const fmt = (msg) => `╭─❏ 「 ENABLE」\n│ ${msg}\n╰───────────────\n> `;
 
@@ -77,6 +78,7 @@ export default {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 return sendInteractive(client, m, fmt('Only the bot owner can change bot settings.'));
             }
+            if (key === 'anticall') await updateSetting('anticall_mode', legacyAntiCallMode(true));
             await updateSetting(key, true);
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
             return sendInteractive(client, m, fmt(`*${BOT[key]}* has been *ENABLED* ✅`));

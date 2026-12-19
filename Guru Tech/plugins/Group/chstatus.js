@@ -5,6 +5,21 @@ const DEFAULT_CHANNEL_JID = process.env.CHANNEL_JID || '120363408668355773@newsl
 
 const _fmt = (msg) => `╭─❏ 「 CHANNEL STATUS 」\n│ ${msg}\n╰───────────────\n> `;
 
+function _unwrap(message) {
+  let current = message;
+  for (let depth = 0; depth < 8 && current && typeof current === 'object'; depth++) {
+    const inner = current.ephemeralMessage?.message
+      || current.viewOnceMessage?.message
+      || current.viewOnceMessageV2?.message
+      || current.viewOnceMessageV2Extension?.message
+      || current.documentWithCaptionMessage?.message
+      || current.editedMessage?.message;
+    if (!inner) break;
+    current = inner;
+  }
+  return current || {};
+}
+
 async function _downloadMedia(sourceMsg, type) {
   const stream = await downloadContentFromMessage(sourceMsg, type);
   const chunks = [];
@@ -56,23 +71,25 @@ export default {
         let mediaMimetype = null;
         let quotedText = null;
 
-        const quoted = m.message?.extendedTextMessage?.contextInfo?.quotedMessage
-          || m.message?.imageMessage?.contextInfo?.quotedMessage
-          || m.message?.videoMessage?.contextInfo?.quotedMessage
+        const rootMsg = _unwrap(m.message || {});
+        const quoted = _unwrap(rootMsg?.extendedTextMessage?.contextInfo?.quotedMessage
+          || rootMsg?.imageMessage?.contextInfo?.quotedMessage
+          || rootMsg?.videoMessage?.contextInfo?.quotedMessage
+          || rootMsg?.audioMessage?.contextInfo?.quotedMessage
           || m.quoted?.message
-          || null;
+          || null);
 
-        if (m.message?.imageMessage) {
-          sourceMsg = m.message.imageMessage; mediaType = 'image';
-          mediaCaption = m.message.imageMessage?.caption || null;
-          mediaMimetype = m.message.imageMessage?.mimetype || null;
-        } else if (m.message?.videoMessage) {
-          sourceMsg = m.message.videoMessage; mediaType = 'video';
-          mediaCaption = m.message.videoMessage?.caption || null;
-          mediaMimetype = m.message.videoMessage?.mimetype || null;
-        } else if (m.message?.audioMessage) {
-          sourceMsg = m.message.audioMessage; mediaType = 'audio';
-          mediaMimetype = m.message.audioMessage?.mimetype || null;
+        if (rootMsg?.imageMessage) {
+          sourceMsg = rootMsg.imageMessage; mediaType = 'image';
+          mediaCaption = rootMsg.imageMessage?.caption || null;
+          mediaMimetype = rootMsg.imageMessage?.mimetype || null;
+        } else if (rootMsg?.videoMessage) {
+          sourceMsg = rootMsg.videoMessage; mediaType = 'video';
+          mediaCaption = rootMsg.videoMessage?.caption || null;
+          mediaMimetype = rootMsg.videoMessage?.mimetype || null;
+        } else if (rootMsg?.audioMessage) {
+          sourceMsg = rootMsg.audioMessage; mediaType = 'audio';
+          mediaMimetype = rootMsg.audioMessage?.mimetype || null;
         } else if (quoted) {
           if (quoted.imageMessage) {
             sourceMsg = quoted.imageMessage; mediaType = 'image';
@@ -100,7 +117,7 @@ export default {
             }
             if (!buffer || !buffer.length) {
               await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
-              return client.sendMessage(m.chat, { text: _fmt('Failed to download media: ' + e.message) });
+              return client.sendMessage(m.chat, { text: _fmt('Could not download the replied media. It may have expired or cannot be accessed. Details: ' + String(e?.message || e).replace(/[\r\n]+/g, ' ').slice(0, 180)) });
             }
           }
         }
@@ -131,7 +148,7 @@ export default {
         if (buffer && mediaType === 'image') {
           content = { image: buffer, caption };
         } else if (buffer && mediaType === 'video') {
-          content = { video: buffer, caption };
+          content = { video: buffer, caption, mimetype: mediaMimetype || 'video/mp4', gifPlayback: !!sourceMsg?.gifPlayback };
         } else if (buffer && mediaType === 'audio') {
           content = { audio: buffer, mimetype: mediaMimetype || 'audio/mp4' };
         } else if (quotedText) {
@@ -154,11 +171,13 @@ export default {
       } catch (error) {
         console.error('ChStatus Error:', error);
         await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
-        const errStr = String(error?.message || error || '');
-        let msg = 'Error: ' + errStr;
-        if (errStr.includes('401') || error?.output?.statusCode === 401) {
-          msg += '\n│ The bot is not an admin of that channel.';
-        }
+        const errStr = String(error?.message || error || '').replace(/[\r\n]+/g, ' ').slice(0, 220);
+        const statusCode = error?.output?.statusCode || error?.statusCode;
+        let msg;
+        if (statusCode === 401 || /\b401\b/.test(errStr)) msg = 'Channel authorization failed. Confirm the bot is an admin of the channel.';
+        else if (statusCode === 403 || /\b403\b/.test(errStr)) msg = 'Channel access was denied. Confirm the bot has permission to post there.';
+        else if (/newsletter|channel|jid/i.test(errStr) && /not.?found|invalid|unknown/i.test(errStr)) msg = 'The channel could not be found. Check its JID or invite and try again.';
+        else msg = 'Could not post the channel status: ' + (errStr || 'unknown error');
         await client.sendMessage(m.chat, { text: _fmt(msg) });
       }
     });

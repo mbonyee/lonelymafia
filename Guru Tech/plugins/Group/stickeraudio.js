@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sendInteractive } from '../../lib/sendInteractive.js';
+import { combineStickerAudioMedia, findStickerAudioMedia, parseStickerAudioOptions, waveformFromPcm } from './stickeraudioHelpers.js';
+export { combineStickerAudioMedia, findStickerAudioMedia, parseStickerAudioOptions, waveformFromPcm } from './stickeraudioHelpers.js';
 
 const box = (title, body) => {
     const lines = String(body).split('\n').map(l => l.startsWith('│') ? l : `│ ${l}`).join('\n');
@@ -56,11 +58,14 @@ const downloadBuffer = async (mediaMsg, dlType, fallback) => {
     throw new Error('downloaded media was empty');
 };
 
-const toOpus = async input => {
+const toOpus = async (input, options = {}) => {
+    const start = Math.max(0, Number(options.startSeconds) || 0);
+    const duration = Math.min(25, Math.max(0.1, Number(options.durationSeconds) || 25));
     const buf = await runFFmpeg([
         '-v', 'info',
         '-i', 'pipe:0',
-        '-t', '25',
+        '-ss', String(start),
+        '-t', String(duration),
         '-vn',
         '-map_metadata', '-1',
         '-c:a', 'libopus',
@@ -71,6 +76,19 @@ const toOpus = async input => {
         'pipe:1'
     ], input);
     return { buf, mimetype: 'audio/ogg; codecs=opus' };
+};
+
+const toWaveform = async (input) => {
+    const pcm = await runFFmpeg([
+        '-v', 'error',
+        '-i', 'pipe:0',
+        '-vn',
+        '-ac', '1',
+        '-ar', '8000',
+        '-f', 's16le',
+        'pipe:1'
+    ], input);
+    return waveformFromPcm(pcm);
 };
 
 const toWebp = input => runFFmpeg([
@@ -127,8 +145,8 @@ const HKDF = {
 
 export default {
     name: 'stickeraudio',
-    alias: ['sa', 'audiosticker'],
-    description: 'Send an audio sticker: reply to audio, or send audio with this caption',
+    alias: ['sa', 'toaudiosticker', 'tas', 'audiosticker', 'soundsticker', 'stickersound'],
+    description: 'Make a sound sticker from audio/video, or pair an image and audio',
     run: async (context) => {
         const { client, m } = context;
         const log = (...a) => console.error('[STICKERAUDIO]', ...a);
@@ -144,73 +162,29 @@ export default {
             }
 
             const quotedCtx = context.quoted || m.quoted || null;
-            let audioMsg = null, videoMsg = null, imageMsg = null;
-            let audioFallback = null, videoFallback = null, imageFallback = null;
-            let audioDlType = 'audio', videoDlType = 'video';
+            const optionsText = context.text ?? context.args?.join?.(' ') ?? m.text ?? m.body ?? '';
+            const options = parseStickerAudioOptions(optionsText);
+            if (options.error) return await fail(options.error);
 
-            const unwrapMsg = (raw) => {
-                let c = raw;
-                while (c && typeof c === 'object') {
-                    if (c.deviceSentMessage?.message) { c = c.deviceSentMessage.message; continue; }
-                    if (c.ephemeralMessage?.message) { c = c.ephemeralMessage.message; continue; }
-                    if (c.viewOnceMessage?.message) { c = c.viewOnceMessage.message; continue; }
-                    if (c.viewOnceMessageV2?.message) { c = c.viewOnceMessageV2.message; continue; }
-                    if (c.viewOnceMessageV2Extension?.message) { c = c.viewOnceMessageV2Extension.message; continue; }
-                    if (c.editedMessage?.message) { c = c.editedMessage.message; continue; }
-                    if (c.documentWithCaptionMessage?.message) { c = c.documentWithCaptionMessage.message; continue; }
-                    break;
-                }
-                return c;
-            };
-
-            const own = unwrapMsg(m.message);
-            const ownDl = typeof m.download === 'function' ? () => m.download() : null;
-            if (own?.audioMessage) {
-                audioMsg = own.audioMessage;
-                audioFallback = ownDl;
-            } else if (own?.videoMessage) {
-                videoMsg = own.videoMessage;
-                videoFallback = ownDl;
-            } else if (own?.imageMessage) {
-                imageMsg = own.imageMessage;
-                imageFallback = ownDl;
-            } else if (own?.documentMessage && /^(audio|video|image)\//.test(own.documentMessage.mimetype || '')) {
-                const mt = own.documentMessage.mimetype;
-                if (mt.startsWith('audio/')) { audioMsg = own.documentMessage; audioDlType = 'document'; audioFallback = ownDl; }
-                else if (mt.startsWith('video/')) { videoMsg = own.documentMessage; videoDlType = 'document'; videoFallback = ownDl; }
-                else { imageMsg = own.documentMessage; imageFallback = ownDl; }
-            }
-
-            if (!audioMsg && !videoMsg && !imageMsg && m.msg && typeof m.msg === 'object') {
-                if (m.mtype === 'audioMessage') { audioMsg = m.msg; audioFallback = ownDl; }
-                else if (m.mtype === 'videoMessage') { videoMsg = m.msg; videoFallback = ownDl; }
-                else if (m.mtype === 'imageMessage') { imageMsg = m.msg; imageFallback = ownDl; }
-            }
-
-            if (!audioMsg && !videoMsg && quotedCtx) {
-                const qDl = typeof quotedCtx.download === 'function' ? () => quotedCtx.download() : null;
-                if (quotedCtx.mtype === 'audioMessage') {
-                    audioMsg = quotedCtx;
-                    audioFallback = qDl;
-                } else if (quotedCtx.mtype === 'videoMessage') {
-                    videoMsg = quotedCtx;
-                    videoFallback = qDl;
-                } else if (quotedCtx.mtype === 'imageMessage') {
-                    imageMsg = quotedCtx;
-                    imageFallback = qDl;
-                } else if (quotedCtx.mtype === 'documentMessage' && /^(audio|video|image)\//.test(quotedCtx.mimetype || '')) {
-                    const mt = quotedCtx.mimetype;
-                    if (mt.startsWith('audio/')) { audioMsg = quotedCtx; audioDlType = 'document'; audioFallback = qDl; }
-                    else if (mt.startsWith('video/')) { videoMsg = quotedCtx; videoDlType = 'document'; videoFallback = qDl; }
-                    else { imageMsg = quotedCtx; imageFallback = qDl; }
-                }
-            }
-
-            const audioContent = audioMsg;
-            const videoContent = videoMsg;
+            const ownMedia = findStickerAudioMedia(m, typeof m.download === 'function' ? () => m.download() : null);
+            const quotedMedia = quotedCtx
+                ? findStickerAudioMedia(quotedCtx, typeof quotedCtx.download === 'function' ? () => quotedCtx.download() : null)
+                : null;
+            // Independently choose each side so a quoted image/sticker can be
+            // paired with attached audio, and vice versa.
+            const paired = combineStickerAudioMedia(ownMedia, quotedMedia || {});
+            const audioContent = paired.audio;
+            const videoContent = paired.video;
+            const imageContent = paired.image;
+            const audioDlType = paired.audioType;
+            const videoDlType = paired.videoType;
+            const audioFallback = paired.audioFallback;
+            const videoFallback = paired.videoFallback;
+            const imageDlType = paired.imageType;
+            const imageFallback = paired.imageFallback;
             if (!audioContent && !videoContent) {
-                log('no media found. mtype=', m.mtype, 'own keys=', own ? Object.keys(own).join(',') : 'none', 'quoted mtype=', quotedCtx?.mtype || 'none');
-                return await fail('Reply to an audio or video message first,\n│ or send one with .stickeraudio\n│ as the caption.');
+                log('no audio/video source found. mtype=', m.mtype, 'quoted mtype=', quotedCtx?.mtype || 'none');
+                return await fail('Send or reply to audio/video, or pair an image/sticker with audio.\n│ A sound sticker needs an audio track.');
             }
 
             const rawAudio = await downloadBuffer(audioContent || videoContent, audioContent ? audioDlType : videoDlType, audioContent ? audioFallback : videoFallback).catch(() => null);
@@ -218,16 +192,14 @@ export default {
                 return await fail("I couldn't download that audio.\n│ Try again or send it as a file.");
             }
             const audioInput = Buffer.from(rawAudio);
-            const opus = audioInput.subarray(0, 4).toString('ascii') === 'OggS'
-                ? { buf: audioInput, mimetype: 'audio/ogg; codecs=opus' }
-                : await toOpus(audioInput);
+            const opus = await toOpus(audioInput, options);
+            const waveform = await toWaveform(opus.buf);
 
             let imageInput = null;
             let imageIsVideo = false;
-            const imageContent = imageMsg;
             if (imageContent) {
                 try {
-                    imageInput = await downloadBuffer(imageContent, 'image', imageFallback);
+                    imageInput = await downloadBuffer(imageContent, imageDlType, imageFallback);
                 } catch (e) {
                     log('attached image download failed, using fallback:', e?.message || e);
                 }
@@ -236,6 +208,7 @@ export default {
                 imageInput = audioInput;
                 imageIsVideo = true;
             }
+            if (imageIsVideo && options.noVideo) imageIsVideo = false;
             if (!imageInput || !imageInput.length) {
                 const fallbackPath = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'lonelymafia.jpg');
                 try {
@@ -308,7 +281,8 @@ export default {
                         fileLength: a.fileLength,
                         mediaKey: a.mediaKey,
                         directPath: a.directPath,
-                        mediaKeyTimestamp: a.mediaKeyTimestamp
+                        mediaKeyTimestamp: a.mediaKeyTimestamp,
+                        waveform
                     })
                 ).finish()),
                 ld(17, mediaDomainInfo(a.mediaKey))

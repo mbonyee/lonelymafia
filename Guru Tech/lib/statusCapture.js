@@ -1,4 +1,6 @@
 const MESSAGE_WRAPPERS = [
+    'groupStatusMessageV2',
+    'groupStatusMessage',
     'ephemeralMessage',
     'viewOnceMessage',
     'viewOnceMessageV2',
@@ -69,8 +71,9 @@ export function getStatusDedupeKey(statusMessage) {
     return `${sender || 'status'}:${id}`;
 }
 
-export function getStatusCaptureLabel(settings = {}) {
+export function getStatusCaptureLabel(settings = {}, { groupStatus = false } = {}) {
     const enabled = (value) => value === true || value === 1 || (typeof value === 'string' && ['true', '1', 'on', 'yes'].includes(value.toLowerCase().trim()));
+    if (groupStatus) return enabled(settings.autosavegroupstatus) ? '📥 WhatsApp group status saved' : null;
     if (enabled(settings.antideletestatus)) return '🛡️ WhatsApp status copied for Anti-Delete Status protection';
     if (enabled(settings.autosavestatus)) return '📥 WhatsApp status saved';
     return null;

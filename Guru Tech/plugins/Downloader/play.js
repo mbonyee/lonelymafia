@@ -4,6 +4,11 @@ function progressText(stage) {
   return `╭•─⛓ *🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · PLAY* ⛓─•╮\n⛓ ▣ ⏳ *${stage}*\n╰•─⛓━━━━━━━━━━⛓─•╯`;
 }
 
+async function react(client, m, text) {
+  if (!m.reactKey) return;
+  await client.sendMessage(m.chat, { react: { text, key: m.reactKey } }).catch(() => {});
+}
+
 async function startProgress(client, m) {
   const state = { key: null, stage: 'Searching' };
   try {
@@ -41,14 +46,17 @@ export default {
   description: 'Downloads songs from YouTube and sends audio',
   run: async (context) => {
     const { client, m, text } = context;
-
     let progress = null;
-    try {
-      const query = (text || '').trim();
-      if (!query) {
-        return client.sendMessage(m.chat, { text: 'Send a song name or YouTube link.' });
-      }
+    const query = (text || '').trim();
 
+    if (!query) {
+      await react(client, m, '❌');
+      await client.sendMessage(m.chat, { text: 'Send a song name or YouTube link.' });
+      return;
+    }
+
+    await react(client, m, '⌛');
+    try {
       progress = await startProgress(client, m);
       const media = await resolveYoutubeAudio(query);
       await setProgressStage(client, m, progress, 'Downloading');
@@ -56,8 +64,10 @@ export default {
       await client.sendMessage(m.chat, { audio: buf, mimetype: 'audio/mpeg', ptt: false });
       await stopProgress(client, m, progress);
       progress = null;
+      await react(client, m, '✅');
     } catch (error) {
       console.error('play error:', error);
+      await react(client, m, '❌');
       await stopProgress(client, m, progress);
       await client.sendMessage(m.chat, { text: 'Unable to fetch that audio.' }).catch(() => {});
     }

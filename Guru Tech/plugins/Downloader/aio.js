@@ -1,8 +1,13 @@
 import { sendInteractive } from '../../lib/sendInteractive.js';
-import { dlFetchJson, pickDownload, mediaBuffer, verifyLink } from '../../lib/downloaderChain.js';
+import { pickDownload, mediaBuffer, verifyLink } from '../../lib/downloaderChain.js';
 
 const box = (title, body) => `╭─❏ 「 ${title}」\n│ ${body}\n╰───────────────\n> `;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function react(client, m, text) {
+  if (!m.reactKey) return;
+  await client.sendMessage(m.chat, { react: { text, key: m.reactKey } }).catch(() => {});
+}
 
 async function faaAio(url) {
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -27,13 +32,13 @@ export default {
   description: 'All-in-one downloader for any supported link',
   run: async (context) => {
     const { client, m, text } = context;
-    await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
 
     if (!text || !/^https?:\/\//i.test(text.trim())) {
-      await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+      await react(client, m, '❌');
       return sendInteractive(client, m, box('ALL IN ONE', 'Give me any media link (TikTok, IG, FB, X, YouTube...).\n│ Example: .aio https://vt.tiktok.com/xxxx/'));
     }
 
+    await react(client, m, '⌛');
     try {
       const r = await faaAio(text.trim());
       const link = pickDownload(r, 'video') || pickDownload(r, 'audio');
@@ -44,15 +49,15 @@ export default {
       const isVideo = /\.mp4|video/i.test(link) || r.type === 'video';
       const title = r.title || r.caption || 'All In One';
 
-      await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
       if (isVideo) {
         await client.sendMessage(m.chat, { video: buf, mimetype: 'video/mp4', caption: box('ALL IN ONE', String(title).slice(0, 100)) });
       } else {
         await client.sendMessage(m.chat, { image: buf, caption: box('ALL IN ONE', String(title).slice(0, 100)) });
       }
+      await react(client, m, '✅');
     } catch (e) {
       console.error('aio error:', e);
-      await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+      await react(client, m, '❌');
       return sendInteractive(client, m, box('ALL IN ONE', `Failed: ${e.message || e}`));
     }
   }

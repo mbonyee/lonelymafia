@@ -2,12 +2,29 @@ import fs from 'fs';
 import { exec } from 'child_process';
 import path from 'path';
 import { tmpdir } from 'os';
+import { downloadContentFromMessage } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
+import { findSoundStickerAudio } from '../Group/stickeraudioHelpers.js';
+
+const downloadMedia = async (media, type, fallback = null) => {
+    try {
+        const stream = await downloadContentFromMessage(media, type);
+        const chunks = [];
+        for await (const chunk of stream) chunks.push(chunk);
+        const buffer = Buffer.concat(chunks);
+        if (buffer.length) return buffer;
+    } catch {}
+    if (fallback) {
+        const buffer = await fallback();
+        if (buffer?.length) return buffer;
+    }
+    return null;
+};
 
 export default {
     name: 'tomp3',
     aliases: ['toaudio', 'mp3', 'extractaudio', 'vid2mp3', 'videotomp3'],
-    description: 'Converts a replied video to MP3 voice note',
+    description: 'Extracts audio from a video, audio message, or sound sticker',
     run: async (context) => {
         const { client, m } = context;
         let tempInput = null;
@@ -18,17 +35,34 @@ export default {
 
             if (!m.quoted) {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-                return sendInteractive(client, m, `╭─❏ 「 TO MP3」\n│ Reply to a video with .tomp3\n│ No video was quoted.\n╰───────────────\n> `);
+                return sendInteractive(client, m, `╭─❏ 「 TO MP3」\n│ Reply to a video, audio message,\n│ or sound sticker with .tomp3.\n╰───────────────\n> `);
             }
 
+            const embeddedAudio = findSoundStickerAudio(m.quoted);
+            const isAudio = m.quoted.mtype === 'audioMessage' || /audio\//i.test(m.quoted.mimetype || '');
             const quotedMime = m.quoted.mimetype || '';
+            const isVideo = /video/i.test(quotedMime) || m.quoted.mtype === 'videoMessage';
 
-            if (!/video/.test(quotedMime)) {
+            if (!embeddedAudio && !isAudio && !isVideo) {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-                return sendInteractive(client, m, `╭─❏ 「 TO MP3」\n│ That is not a video.\n│ Quote a video message and try again.\n╰───────────────\n> `);
+                return sendInteractive(client, m, `╭─❏ 「 TO MP3」\n│ Quote a video, audio, or sound sticker.\n╰───────────────\n> `);
             }
 
-            const videoBuffer = await m.quoted.download();
+            if (embeddedAudio || isAudio) {
+                const audioMedia = embeddedAudio || m.quoted.msg || m.quoted.message?.audioMessage || m.quoted;
+                const audioBuffer = await downloadMedia(audioMedia, 'audio', !embeddedAudio && typeof m.quoted.download === 'function' ? () => m.quoted.download() : null);
+                if (!audioBuffer?.length) throw new Error('download failed');
+                await client.sendMessage(m.chat, {
+                    audio: audioBuffer,
+                    mimetype: /OggS/.test(audioBuffer.subarray(0, 4).toString('ascii')) ? 'audio/ogg; codecs=opus' : (m.quoted.mimetype || 'audio/mpeg'),
+                    ptt: true
+                });
+                await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
+                return;
+            }
+
+            const videoMedia = m.quoted.msg || m.quoted.message?.videoMessage || m.quoted;
+            const videoBuffer = await downloadMedia(videoMedia, 'video', typeof m.quoted.download === 'function' ? () => m.quoted.download() : null);
             if (!videoBuffer || !videoBuffer.length) {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 return sendInteractive(client, m, `╭─❏ 「 FAILED」\n│ Could not download the video.\n│ Try again or resend the video.\n╰───────────────\n> `);
@@ -56,13 +90,12 @@ export default {
                 throw new Error('empty file');
             }
 
-            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-
             await client.sendMessage(m.chat, {
                 audio: oggBuffer,
                 mimetype: 'audio/ogg; codecs=opus',
                 ptt: true
             });
+            await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
 
         } catch (err) {
             console.error('tomp3 error:', err);

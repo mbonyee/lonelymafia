@@ -100,12 +100,16 @@ import { formatOutgoingContent, formatOutgoingPayloadDeep, stripPoweredByDeep, a
 import authenticationn from './auth/auth.js';
 import { smsg } from './handlers/smsg.js';
 import { rememberPoll } from './lib/pollSecrets.js';
-import { getBannedUsers, banUser, mapLidToPhone, getPhoneFromLid, getGroupSettings } from './database/config.js';
+import { mapLidToPhone, getPhoneFromLid, getGroupSettings } from './database/config.js';
 import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
 import { isAntiDeleteEnabled, rememberAntiDeleteMessage, takeAntiDeleteMessage } from './lib/antiDelete.js';
 import { simulateAutoRecordTyping } from './lib/autoRecordTyping.js';
-import { botname } from './config/settings.js';
+import { recordWarmupActivity } from './lib/warmupActivity.js';
+import { isSettingEnabled } from './lib/statusAutomation.js';
+import { resolveAntiCallPolicy } from './lib/antiCallPolicy.js';
+import { isGroupStatusMessage } from './features/antigroupstatus.js';
+import { botname, OWNER_NUMBER } from './config/settings.js';
 import { DateTime } from 'luxon';
 import { commands, totalCommands, commandsReady } from './handlers/commandHandler.js';
 import { handleCategoryMenuReply } from './lib/menuNavigation.js';
@@ -903,7 +907,6 @@ async function startToxic() {
     client.ws.on('CB:call', async (json) => {
       try {
         const settingszs = await getCachedSettings();
-        if (!settingszs?.anticall) return;
         const callId = json.content?.[0]?.attrs?.['call-id'];
         let callerJid;
         if (json.content?.[0]?.attrs?.['call-creatorAlt']) {
@@ -913,16 +916,21 @@ async function startToxic() {
         }
         if (!callId || !callerJid) return;
         if (callerJid.endsWith('@g.us')) return;
-        callerJid = resolveLidToJid(callerJid);
-        const callerNumber = normalizeNumber(callerJid);
+        callerJid = resolveLidToJid(callerJid) || callerJid;
+        const callPolicy = resolveAntiCallPolicy(settingszs, callerJid);
+        if (callPolicy === 'off') return;
         if (processedCalls.has(callId)) return;
         processedCalls.add(callId);
         const fakeQuoted = { key: { participant: '0@s.whatsapp.net', remoteJid: '0@s.whatsapp.net', id: callId }, message: { conversation: "Verified" }, contextInfo: { mentionedJid: [callerJid], forwardingScore: 999, isForwarded: true } };
         await client.rejectCall(callId, callerJid);
-        await client.sendMessage(callerJid, { text: "> Calling without permission is highly prohibited ⚠️!" }, { quoted: fakeQuoted });
-        const bannedUsers = await getBannedUsers();
-        if (!bannedUsers.includes(callerNumber)) await banUser(callerNumber);
-      } catch (callError) {}
+        if (callPolicy === 'warn' || callPolicy === 'block') {
+          await client.sendMessage(callerJid, { text: "> Your call was declined by the bot owner’s anti-call policy. ⚠️" }, { quoted: fakeQuoted }).catch(() => {});
+        }
+        if (callPolicy === 'block') {
+          if (typeof client.updateBlockStatus === 'function') await client.updateBlockStatus(callerJid, 'block');
+          else console.warn('[ANTICALL] This Baileys build does not support WhatsApp contact blocking.');
+        }
+      } catch (callError) { console.warn('[ANTICALL] Could not apply call policy:', callError?.message || callError); }
     });
 
     if (!client._stealthPatched) {
@@ -966,6 +974,19 @@ async function startToxic() {
           }
 
           if (mek.message && !mek.key.fromMe) {
+            const _activitySettings = getCachedSettingsSync() || {};
+            try { recordWarmupActivity(mek, _activitySettings, OWNER_NUMBER); } catch {}
+            const _groupStatusJid = [mek.key.remoteJid, mek.key.remoteJidAlt].find((jid) => typeof jid === 'string' && jid.endsWith('@g.us'));
+            if (_groupStatusJid && isGroupStatusMessage(mek.message)) {
+              if (isSettingEnabled(_activitySettings.autoviewgroupstatus)) {
+                client.readMessages([{ ...mek.key, remoteJid: _groupStatusJid }]).catch(() => {});
+              }
+              if (isSettingEnabled(_activitySettings.autoreactgroupstatus)) {
+                const _reactKey = { ...mek.key, remoteJid: _groupStatusJid };
+                client.sendMessage(_groupStatusJid, { react: { text: getStatusReactionEmoji(_activitySettings.autolikeemoji), key: _reactKey } }).catch(() => {});
+              }
+              void autoSaveStatus(client, mek).catch((error) => console.warn('[AUTOSAVEGROUPSTATUS]:', error?.message || error));
+            }
             const _antiChat = mek.key.remoteJid || mek.key.remoteJidAlt || '';
             let _antiGroupSettings = null;
             if (_antiChat.endsWith('@g.us')) _antiGroupSettings = await getGroupSettings(_antiChat);

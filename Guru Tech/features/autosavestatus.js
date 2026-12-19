@@ -2,6 +2,8 @@ import { downloadContentFromMessage } from '@whiskeysockets/baileys';
 import { OWNER_NUMBER } from '../config/settings.js';
 import { getCachedSettings } from '../lib/settingsCache.js';
 import { extractStatusPayload, getStatusCaptureLabel, getStatusDedupeKey, isStatusBroadcast } from '../lib/statusCapture.js';
+import { getStatusDelayMs, isSettingEnabled, isStatusPersonExcluded } from '../lib/statusAutomation.js';
+import { isGroupStatusMessage } from './antigroupstatus.js';
 
 const savedStatuses = new Set();
 const savingStatuses = new Set();
@@ -39,12 +41,17 @@ function rememberStatus(key) {
 }
 
 export default async function autoSaveStatus(client, statusMessage) {
-    if (!isStatusBroadcast(statusMessage) || statusMessage?.key?.fromMe) return false;
+    const groupStatus = Boolean(statusMessage?.key?.remoteJid?.endsWith('@g.us') && isGroupStatusMessage(statusMessage?.message));
+    if ((!isStatusBroadcast(statusMessage) && !groupStatus) || statusMessage?.key?.fromMe) return false;
     if (!OWNER_NUMBER) return false;
 
     const settings = await getCachedSettings();
-    const captureLabel = getStatusCaptureLabel(settings);
+    const captureLabel = getStatusCaptureLabel(settings, { groupStatus });
     if (!captureLabel) return false;
+
+    const authorJid = statusMessage?.key?.participantAlt || statusMessage?.key?.participant || statusMessage?.key?.remoteJidAlt || '';
+    const immediateAntiDelete = !groupStatus && isSettingEnabled(settings?.antideletestatus);
+    if (!immediateAntiDelete && isStatusPersonExcluded(authorJid, settings?.statussaveexcluded)) return false;
 
     const payload = extractStatusPayload(statusMessage);
     if (!payload) return false;
@@ -57,8 +64,10 @@ export default async function autoSaveStatus(client, statusMessage) {
     const author = statusAuthor(statusMessage);
     const heading = `${captureLabel}\nFrom: ${author}`;
     const sourceCaption = payload.caption?.trim() || '';
+    const delayMs = immediateAntiDelete ? 0 : getStatusDelayMs(settings?.statusdelay);
 
     try {
+        if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
         if (payload.kind === 'text') {
             await client.sendMessage(ownerJid, { text: `${heading}\n\n${payload.text}` });
         } else {

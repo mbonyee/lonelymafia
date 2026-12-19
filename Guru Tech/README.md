@@ -2,7 +2,7 @@
 
 # 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 — WhatsApp Bot
 
-![Node.js](https://img.shields.io/badge/Node.js-20+-brightgreen?style=flat-square&logo=node.js)
+![Node.js](https://img.shields.io/badge/Node.js-22+-brightgreen?style=flat-square&logo=node.js)
 ![Platform](https://img.shields.io/badge/Platform-WhatsApp-25D366?style=flat-square&logo=whatsapp&logoColor=white)
 ![Multi-Device](https://img.shields.io/badge/Multi--Device-Supported-blue?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-orange?style=flat-square)

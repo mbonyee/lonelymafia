@@ -4,21 +4,28 @@ import { sendInteractive } from '../../lib/sendInteractive.js';
 
 const box = (title, body) => `╭─❏ 「 ${title}」\n${body}\n╰───────────────\n> `;
 
+async function react(client, m, text) {
+  if (!m.reactKey) return;
+  await client.sendMessage(m.chat, { react: { text, key: m.reactKey } }).catch(() => {});
+}
+
 export default async (context) => {
   const { client, m, text } = context;
-  await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
+  const query = String(text || '').trim();
 
-  if (!text) {
+  if (!query) {
+    await react(client, m, '❌');
     return sendInteractive(client, m, box('LYRICS', '│ Tell me a song name!\n│ Example: .lyrics Alone ft ava max'));
   }
 
+  await react(client, m, '⌛');
   try {
     let songTitle = 'Unknown';
     let artistName = 'Unknown Artist';
     let cleanLyrics = '';
 
     try {
-      const res = await fetch(`https://api.nexray.eu.cc/search/lyrics?q=${encodeURIComponent(text)}`, { timeout: 30000 });
+      const res = await fetch(`https://api.nexray.eu.cc/search/lyrics?q=${encodeURIComponent(query)}`, { timeout: 30000 });
       const data = await res.json();
       const r = data?.result;
       if (data?.status && r?.lyrics?.plain_lyrics) {
@@ -29,7 +36,7 @@ export default async (context) => {
     } catch {}
 
     if (!cleanLyrics) {
-      const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(text)}`, { timeout: 30000 });
+      const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(query)}`, { timeout: 30000 });
       const list = await res.json();
       const song = Array.isArray(list) ? list.find(s => s.plainLyrics) : null;
       if (song) {
@@ -40,8 +47,8 @@ export default async (context) => {
     }
 
     if (!cleanLyrics) {
-      await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-      return sendInteractive(client, m, box('LYRICS', `│ No lyrics found for "${text}".`));
+      await react(client, m, '❌');
+      return sendInteractive(client, m, box('LYRICS', `│ No lyrics found for "${query}".`));
     }
 
     const bodyText = box('LYRICS', `│ ${songTitle} - ${artistName}\n│ \n${cleanLyrics}`);
@@ -69,13 +76,12 @@ export default async (context) => {
         }
       );
       await client.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
-      await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
     } catch {
-      await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
       await client.sendMessage(m.chat, { text: bodyText });
     }
+    await react(client, m, '✅');
   } catch (error) {
-    await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-    await sendInteractive(client, m, box('LYRICS ERROR', `│ Can't get lyrics for "${text}".`));
+    await react(client, m, '❌');
+    await sendInteractive(client, m, box('LYRICS ERROR', `│ Can't get lyrics for "${query}".`));
   }
 };

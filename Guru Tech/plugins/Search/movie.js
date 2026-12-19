@@ -1,16 +1,26 @@
 import { sendInteractive } from '../../lib/sendInteractive.js';
-  import axios from 'axios';
+import axios from 'axios';
+
+async function react(client, m, text) {
+  if (!m.reactKey) return;
+  await client.sendMessage(m.chat, { react: { text, key: m.reactKey } }).catch(() => {});
+}
+
 export default async (context) => {
   const { client, m, text } = context;
-  await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
+  const query = String(text || '').trim();
 
-  if (!text) {
-      await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
+  if (!query) {
+      await react(client, m, '❌');
       return sendInteractive(client, m, "🚫 Please provide a movie name or TV show");
   }
 
+  await react(client, m, '⌛');
   try {
-    let fids = await axios.get(`http://www.omdbapi.com/?apikey=742b2d09&t=${text}&plot=full`);
+    const fids = await axios.get(`http://www.omdbapi.com/?apikey=742b2d09&t=${encodeURIComponent(query)}&plot=full`);
+    if (!fids?.data || fids.data.Response === 'False' || !fids.data.Title) {
+      throw new Error(fids?.data?.Error || 'Movie or TV show not found');
+    }
     let imdbt = "";
 
     imdbt += `╭─❏ 「 MOVIE SEARCH 」
@@ -41,7 +51,9 @@ export default async (context) => {
           url: fids.data.Poster },
         caption: imdbt }
     );
+    await react(client, m, '✅');
   } catch (e) {
-    sendInteractive(client, m, "❌ I cannot find that movie\n\n" + e);
+    await react(client, m, '❌');
+    await sendInteractive(client, m, "❌ I cannot find that movie\n\n" + (e?.message || e));
   }
 };
