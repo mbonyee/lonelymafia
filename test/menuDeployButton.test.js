@@ -60,7 +60,7 @@ test('main menu header uses the Cypher-style metadata box with no selection prom
   assert.doesNotMatch(text, /DASHBOARD|\.all menu|reply with a number|01 GENERAL|GREETING|ᴅᴀᴛᴇ/i);
 });
 
-test('full menu lists plain commands under Cypher-style category headings', () => {
+test('full menu bolds commands under Cypher-style category headings', () => {
   const text = renderAllCategorizedMenu(
     { m: { pushName: 'BEN 10' }, prefix: '.', mode: 'PUBLIC' },
     [
@@ -69,14 +69,14 @@ test('full menu lists plain commands under Cypher-style category headings', () =
     ],
     new Date('2026-12-19T10:03:00Z')
   );
-  assert.match(text, /┏▣ ◈ \*AI MENU\* ◈\n│➽ gpt\n│➽ gemini\n┗▣/);
-  assert.match(text, /┏▣ ◈ \*TOOLS MENU\* ◈\n│➽ hash\n┗▣/);
+  assert.match(text, /┏▣ ◈ \*AI MENU\* ◈\n│➽ \*gpt\*\n│➽ \*gemini\*\n┗▣/);
+  assert.match(text, /┏▣ ◈ \*TOOLS MENU\* ◈\n│➽ \*hash\*\n┗▣/);
   assert.match(text, /Powered by 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰/);
   assert.doesNotMatch(text, /Chat with AI|\.all menu|reply with a number|\b01\./i);
   assert.doesNotMatch(text, /WhatsApp Channel|whatsapp\.com/i);
 });
 
-test('category menu uses plain Cypher-style box-and-arrow command rows', () => {
+test('category menu bolds Cypher-style box-and-arrow command rows', () => {
   const text = renderCategoryMenu(
     { label: 'AI', emoji: '🧠' },
     [{ name: 'gpt', description: 'Chat with AI' }],
@@ -84,7 +84,7 @@ test('category menu uses plain Cypher-style box-and-arrow command rows', () => {
   );
 
   assert.match(text, /^┏▣ ◈ \*AI MENU\* ◈/);
-  assert.match(text, /│➽ gpt/);
+  assert.match(text, /│➽ \*gpt\*/);
   assert.doesNotMatch(text, /Usage|Chat with AI/);
   assert.match(text, /┗▣$/);
 });

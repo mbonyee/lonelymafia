@@ -339,7 +339,7 @@ export function renderAllCategorizedMenu(context = {}, categoryEntries = [], now
     return [
       '',
       `┏▣ ◈ *${label} MENU* ◈`,
-      ...commands.map((command) => `│➽ ${command}`),
+      ...commands.map((command) => `│➽ *${command}*`),
       '┗▣'
     ];
   });
@@ -358,7 +358,7 @@ export function renderCategoryMenu(category, commands = [], prefix = '.') {
   const rows = commands
     .map((command) => String(command?.name || '').trim())
     .filter(Boolean)
-    .map((command) => `│➽ ${command}`);
+    .map((command) => `│➽ *${command}*`);
   if (rows.length === 0) rows.push('│➽ No commands are registered here yet.');
 
   return [
