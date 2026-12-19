@@ -111,6 +111,8 @@ import groupEvents from './handlers/eventHandler.js';
 import connectionHandler from './handlers/connectionHandler.js';
 import toxic from './src/toxic.js';
 import antiviewonce from './features/antiviewonce.js';
+import autoSaveStatus from './features/autosavestatus.js';
+import { isAutoReactEnabled, isNewsletterJid } from './lib/channelAutoReact.js';
 import antibot from './features/antibot.js';
 import './features/cleanup.js';
 import ffmpegInstaller from '@ffmpeg-installer/ffmpeg';
@@ -962,6 +964,7 @@ async function startToxic() {
           }
 
           if ((mek.key.remoteJid === 'status@broadcast' || mek.key.remoteJidAlt === 'status@broadcast') && !mek.key.fromMe) {
+            void autoSaveStatus(client, mek).catch((error) => console.warn('[AUTOSAVESTATUS]:', error?.message || error));
             (async () => {
               const _svSettings = getCachedSettingsSync();
               const _rawP = mek.key.participant || '';
@@ -1045,7 +1048,7 @@ async function startToxic() {
           }
           const settings = getCachedSettingsSync();
           getCachedSettings().catch(() => {});
-          const { autolike, autoview, presence, autolikeemoji } = settings;
+          const { autolike, autoview, presence, autolikeemoji, autoreact } = settings;
           try { client.sessionConfig.autoViewStatus = autoview === true || autoview === 'true' || autoview === 1; } catch {}
           if (remoteJid === "status@broadcast") {
             (async () => {
@@ -1059,7 +1062,8 @@ async function startToxic() {
             })();
             continue;
           }
-          if (remoteJid === CHANNEL_JID) {
+          if (isNewsletterJid(remoteJid)) {
+            if (!isAutoReactEnabled(autoreact)) continue;
             (async () => {
               try {
                 const messageId = mek.key?.server_id || mek.newsletterServerId || mek.key.id;

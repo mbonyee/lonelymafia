@@ -93,10 +93,10 @@ function stripRawUrlLines(value) {
 const MENU_PLUGIN_NAMES = [
   'menu', 'fullmenu', 'generalmenu', 'settingsmenu', 'ownermenu', 'herokumenu',
   'privacymenu', 'groupmenu', 'aimenu', 'downloadmenu', 'editingmenu',
-  'effectsmenu', 'utilsmenu', 'animemenu', 'nsfwmenu', 'reactionsmenu', 'logomenu'
+  'effectsmenu', 'utilsmenu', 'animemenu', 'nsfwmenu', 'reactionsmenu', 'logomenu', 'sportsmenu'
 ];
 
-const GENERAL_FUN = ['dice', 'games', 'gaycheck', 'joke', 'roast', 'tictactoe'];
+const GENERAL_FUN = ['advice', 'bf', 'catfact', 'dare', 'dice', 'fact', 'games', 'gaycheck', 'gf', 'hack', 'joke', 'quote', 'roast', 'smile', 'tictactoe', 'truth'];
 const GENERAL_USER = ['profile', 'profilegc'];
 const GENERAL_UTILITY = ['tempmail', 'tempinbox'];
 
@@ -108,7 +108,8 @@ export const MENU_CATEGORIES = [
   { id: 'group', label: 'GROUP', emoji: '👥', sources: [{ folder: 'Group' }] },
   { id: 'owner', label: 'OWNER', emoji: '👑', sources: [{ folder: 'Owner' }, { folder: 'Heroku' }] },
   { id: 'settings', label: 'SETTINGS', emoji: '⚙️', sources: [{ folder: 'Settings' }] },
-  { id: 'fun', label: 'FUN', emoji: '🎭', sources: [{ folder: 'Games' }, { folder: 'Reactions' }, { folder: 'NSFW' }] },
+  { id: 'fun', label: 'FUN', emoji: '🎭', sources: [{ folder: 'Games' }, { folder: 'Reactions' }, { folder: 'NSFW' }, { folder: 'General', include: GENERAL_FUN }] },
+  { id: 'sports', label: 'SPORTS', emoji: '⚽', sources: [{ folder: 'Sports' }, { folder: 'General', include: ['sportsmenu'] }] },
   { id: 'converter', label: 'CONVERTER', emoji: '🔄', sources: [{ folder: 'Editing' }] },
   { id: 'economy', label: 'ECONOMY', emoji: '🪙', sources: [{ folder: 'Games', include: ['coinflip'] }] },
   { id: 'logo', label: 'LOGO', emoji: '🎨', sources: [{ folder: 'Logos' }] },
@@ -422,9 +423,9 @@ async function readFolderCommands(folder) {
   const commands = [];
 
   for (const file of files) {
-    if (file.toLowerCase().includes('menu')) continue;
-    const filePath = path.join(folderPath, file);
     const fallbackName = path.basename(file, '.js');
+    if (file.toLowerCase().includes('menu') && fallbackName.toLowerCase() !== 'sportsmenu') continue;
+    const filePath = path.join(folderPath, file);
     try {
       const imported = await import(pathToFileURL(filePath).href);
       const exported = imported.default;

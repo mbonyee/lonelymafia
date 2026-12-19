@@ -283,7 +283,7 @@ async function getSettings() {
     const defaults = {
         prefix: '.', mode: 'public', botname: '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰', startmessage: true,
         chatbotpm: false, autoview: true, autolike: true, autolikeemoji: 'random', autoread: false, antidelete: false, stealth: false,
-        autoai: false, toxicagent: false, anticall: false, antiviewonce: true, autoreact: 'channel'
+        autoai: false, toxicagent: false, anticall: false, antiviewonce: true, autoreact: 'channel', autosavestatus: false
     };
     const s = { ...defaults };
     for (const r of rows) {

@@ -154,10 +154,17 @@ export default {
         ) +
         fmt(
           'Auto-React',
-          'Reacts to every message with a different emoji.',
-          settings.autoreact === 'dm' ? '✅ DM only' : settings.autoreact === 'gc' ? '✅ GC only' : settings.autoreact ? '✅ ON (All)' : '❌ OFF',
-          `${prefix}autoreact on/dm/gc/off`,
+          'Automatically reacts to posts from WhatsApp channels.',
+          (settings.autoreact === true || settings.autoreact === 1 || (typeof settings.autoreact === 'string' && !['', 'off', 'false', '0', 'disabled', 'no'].includes(settings.autoreact.toLowerCase().trim()))) ? '✅ ON (Channels)' : '❌ OFF',
+          `${prefix}autoreact on/off`,
           `${prefix}autoreact on`
+        ) +
+        fmt(
+          'Auto-Save Status',
+          'When enabled, forwards incoming statuses to the configured owner DM.',
+          settings.autosavestatus === true || settings.autosavestatus === 'true' || settings.autosavestatus === 1 ? '✅ ON' : '❌ OFF',
+          `${prefix}autosavestatus on/off`,
+          `${prefix}autosavestatus on`
         ) +
         fmt(
           'Stealth Mode',

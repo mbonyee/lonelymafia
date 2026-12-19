@@ -2,7 +2,7 @@ import { getSettings, getSudoUsers, getBannedUsers, getBannedGroups, registerSet
 
 import { getAllowedUsers } from '../database/config.js';
 const TTL = 300000;
-const _DEFAULTS = { device: 'default', prefix: '.', mode: 'public', gcpresence: false, antitag: false, antidelete: true, antilink: 'off', chatbotpm: false, packname: '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰', author: '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰', multiprefix: false, stealth: false, startmessage: true, autoview: true, autoai: false, toxicagent: false, warn_limit: 3, autobio: false, presence: 'off', autoread: false, autolike: true, autolikeemoji: 'random', anticall: false, antiviewonce: true, autoreact: 'channel' };
+const _DEFAULTS = { device: 'default', prefix: '.', mode: 'public', gcpresence: false, antitag: false, antidelete: true, antilink: 'off', chatbotpm: false, packname: '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰', author: '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰', multiprefix: false, stealth: false, startmessage: true, autoview: true, autoai: false, toxicagent: false, warn_limit: 3, autobio: false, presence: 'off', autoread: false, autolike: true, autolikeemoji: 'random', anticall: false, antiviewonce: true, autoreact: 'channel', autosavestatus: false };
 
 let _s = null, _sTime = 0, _sP = null;
 let _su = null, _suTime = 0, _suP = null;

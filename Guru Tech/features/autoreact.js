@@ -1,31 +1,23 @@
 import { getCachedSettings } from '../lib/settingsCache.js';
-import { CHANNEL_JID } from '../config/settings.js';
+import { isAutoReactEnabled, isNewsletterJid } from '../lib/channelAutoReact.js';
 
 const EMOJIS = ['❤️', '🔥', '😂', '😮', '😢', '🙏', '👍', '🎉', '😍', '🤔', '😎', '💯', '✨', '🌟', '👏', '🥰', '😅', '😭', '🤩', '🫡', '😁', '🥳', '😱', '🤗', '👀', '💪', '🙌', '😴', '🤣', '😘', '😉', '🥺', '😆', '🤝', '👌', '🫶', '😌', '🤯', '🥲', '😜'];
 
 let _lastEmoji = '';
 
-function normalizeMode(val) {
-    if (val === true || val === 1) return 'channel';
-    if (typeof val === 'string') {
-        const v = val.toLowerCase().trim();
-        if (v === 'channel' || v === 'true' || v === '1' || v === 'on' || v === 'all' || v === 'everywhere' || v === 'dm' || v === 'dms' || v === 'private' || v === 'pm' || v === 'gc' || v === 'group' || v === 'groups') return 'channel';
-    }
-    return 'off';
-}
-
 export default async (client, m) => {
     try {
         if (!m?.key?.id || m.key?.fromMe) return;
-        const remoteJid = m.key?.remoteJid || m.chat || '';
-        if (remoteJid !== CHANNEL_JID) return;
+        const remoteJid = [m.key?.remoteJidAlt, m.key?.remoteJid, m.chat].find(isNewsletterJid);
+        if (!remoteJid) return;
         const settings = await getCachedSettings();
-        const mode = normalizeMode(settings?.autoreact);
-        if (mode === 'off') return;
+        if (!isAutoReactEnabled(settings?.autoreact)) return;
+        const messageId = m.key?.server_id || m.newsletterServerId || m.key.id;
+        if (!messageId || typeof client.newsletterReactMessage !== 'function') return;
         let emoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
         if (emoji === _lastEmoji) emoji = EMOJIS[(EMOJIS.indexOf(emoji) + 1) % EMOJIS.length];
         _lastEmoji = emoji;
-        await client.sendMessage(CHANNEL_JID, { react: { text: emoji, key: m.key } });
+        await client.newsletterReactMessage(remoteJid, String(messageId), emoji);
     } catch (e) {
         console.log('❌ [AUTOREACT]:', e?.message || e);
     }
