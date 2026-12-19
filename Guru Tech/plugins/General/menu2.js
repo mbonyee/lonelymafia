@@ -6,6 +6,7 @@ import { MENU_POWERED_BY } from '../../lib/menuNavigation.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { CHANNEL_URL } from '../../config/settings.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_MENU_IMAGE = (() => {
@@ -46,6 +47,7 @@ export default {
             `┃ *ᴘʀᴇғɪx* : [ ${prefix || 'None'} ]\n` +
             `┃ *ᴍᴏᴅᴇ* : ${mode}\n` +
             `┃ *ʟɪʙʀᴀʀʏ* : Baileys\n` +
+            `┃ *ᴄʜᴀɴɴᴇʟ* : ${CHANNEL_URL}\n` +
             `┗▣\n\n`;
 
         categories.forEach(cat => {
@@ -68,10 +70,10 @@ export default {
             );
 
             const payload = {
-                skipChannelButton: true,
                 extendedTextMessage: {
                     endCardTiles: [],
                     text: menuText.trim(),
+                    matchedText: CHANNEL_URL,
                     description: ``,
                     title: botname || 'Menu',
                     previewType: 0,
@@ -98,8 +100,7 @@ export default {
         } catch {
             await client.sendMessage(m.chat, {
                 text: menuText.trim(),
-                mentions: [m.sender],
-                skipChannelButton: true
+                mentions: [m.sender]
             });
         }
     }
