@@ -8,6 +8,9 @@ import { getBotThumbnail, getUserOrBotThumbnail } from './avatarThumbnail.js';
 const LIB_DIR = path.dirname(fileURLToPath(import.meta.url));
 const BOT_ROOT = path.resolve(LIB_DIR, '..');
 const PLUGINS_DIR = path.join(BOT_ROOT, 'plugins');
+const MAIN_MENU_IMAGE = (() => {
+  try { return fs.readFileSync(path.join(BOT_ROOT, 'lonelymafia.jpg')); } catch { return null; }
+})();
 const MENU_PROMPTS = new Map();
 const ACTIVE_MENU_BY_CHAT = new Map();
 const MENU_PROMPT_TTL_MS = 30 * 60 * 1000;
@@ -540,10 +543,21 @@ export async function sendAllCategorizedMenu(context = {}) {
     if (commands.length) categoryEntries.push({ category, commands });
   }
   const text = renderAllCategorizedMenu({ ...context, prefix }, categoryEntries);
+  const sendOptions = m.key ? { quoted: m } : {};
+  if (MAIN_MENU_IMAGE?.length) {
+    try {
+      await client.sendMessage(m.chat, {
+        image: MAIN_MENU_IMAGE,
+        caption: `${context.botname || '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰'} · MAIN MENU`
+      }, sendOptions);
+    } catch {
+      // Keep the text menu available if the image cannot be uploaded.
+    }
+  }
   return client.sendMessage(m.chat, {
     text,
     ...(m.sender ? { mentions: [m.sender] } : {})
-  }, m.key ? { quoted: m } : {});
+  }, sendOptions);
 }
 
 export async function sendFolderMenu(context = {}, folder, label = folder) {
