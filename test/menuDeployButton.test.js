@@ -46,7 +46,7 @@ test('main menu header uses the Cypher-style metadata box with no selection prom
   assert.match(text, /┃ \*ᴘʟᴜɢɪɴs\* : \*42\*/);
   assert.match(text, /┃ \*ᴍᴏᴅᴇ\* : \*Private\*/);
   assert.match(text, /┃ \*ᴠᴇʀsɪᴏɴ\* : \*[^*]+\*/);
-  assert.match(text, /┗▣$/);
+  assert.match(text, /┏▣ ◈ \*LINKS\* ◈\n┃ \*GitHub\* : https:\/\/github\.com\/mbonyee\/ultra-guru-md\n┃ \*WhatsApp Channel\* : https:\/\/whatsapp\.com\/channel\/0029VbACU0r3WHTb8fpxil1X\n┗▣$/);
   assert.doesNotMatch(text, /DASHBOARD|\.all menu|reply with a number|01 GENERAL|GREETING|ᴅᴀᴛᴇ/i);
 });
 

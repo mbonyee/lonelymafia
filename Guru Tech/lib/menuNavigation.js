@@ -24,6 +24,7 @@ export function isMenuNavigationReply(value) {
 }
 
 export const MENU_LINKS = Object.freeze({
+  github: 'https://github.com/mbonyee/ultra-guru-md',
   repository: REPOSITORY_URL,
   website: OFFICIAL_WEBSITE,
   channel: CHANNEL_URL
@@ -342,6 +343,11 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
     `┃ *ᴘʟᴜɢɪɴs* : *${commandCount}*`,
     `┃ *ᴍᴏᴅᴇ* : *${modeLabel}*`,
     `┃ *ᴠᴇʀsɪᴏɴ* : *${version}*`,
+    `┗▣`,
+    '',
+    `┏▣ ◈ *LINKS* ◈`,
+    `┃ *GitHub* : ${MENU_LINKS.github}`,
+    `┃ *WhatsApp Channel* : ${MENU_LINKS.channel}`,
     `┗▣`
   ].join('\n');
 }
