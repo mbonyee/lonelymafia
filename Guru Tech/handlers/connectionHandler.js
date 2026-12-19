@@ -7,7 +7,7 @@ import { commands, totalCommands } from '../handlers/commandHandler.js';
 import { getDeviceMode } from '../lib/deviceMode.js';
 import { isToxicHosting } from '../lib/hostPlatform.js';
 import { getBotThumbnail } from '../lib/avatarThumbnail.js';
-import { buildConnectionNotice, CONNECTION_CHANNEL_URL, CONNECTION_GITHUB_URL, CONNECTION_LINK_BUTTONS } from '../lib/connectionNotice.js';
+import { buildConnectionNotice } from '../lib/connectionNotice.js';
 
 const botName = "🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰";
 let hasSentStartMessage = false;
@@ -169,12 +169,6 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
         commandCount: totalCommands,
         time: getCurrentTime()
       });
-      const plainLinkMessage = [
-        firstMessage,
-        '',
-        `GitHub: ${CONNECTION_GITHUB_URL}`,
-        `WhatsApp Channel: ${CONNECTION_CHANNEL_URL}`
-      ].join('\n');
 
       try {
         const device = await getDeviceMode();
@@ -182,9 +176,9 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
         if (device === 'ios') {
           const artwork = await getBotThumbnail(socket).catch(() => null);
           if (artwork?.buffer?.length) {
-            await socket.sendMessage(botJid, { image: artwork.buffer, caption: plainLinkMessage });
+            await socket.sendMessage(botJid, { image: artwork.buffer, caption: firstMessage });
           } else {
-            await socket.sendMessage(botJid, { text: plainLinkMessage });
+            await socket.sendMessage(botJid, { text: firstMessage });
           }
         } else {
             try {
@@ -204,15 +198,14 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
             const message = generateWAMessageFromContent(botJid, proto.Message.fromObject({
               interactiveMessage: {
                 ...(header ? { header } : {}),
-                body: { text: firstMessage },
-                nativeFlowMessage: { buttons: CONNECTION_LINK_BUTTONS }
+                body: { text: firstMessage }
               }
             }), { userJid: socket.user?.id || '' });
             await socket.relayMessage(botJid, message.message, { messageId: message.key.id });
           } catch {
             await socket.sendMessage(botJid, artworkBuffer?.length
-              ? { image: artworkBuffer, caption: plainLinkMessage }
-              : { text: plainLinkMessage });
+              ? { image: artworkBuffer, caption: firstMessage }
+              : { text: firstMessage });
           }
         }
       } catch (error) {}

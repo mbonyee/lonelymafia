@@ -1,17 +1,4 @@
-export const CONNECTION_GITHUB_URL = 'https://github.com/mbonyee/ultra-guru-md';
-export const CONNECTION_CHANNEL_URL = 'https://whatsapp.com/channel/0029VbACU0r3WHTb8fpxil1X';
-
-export const CONNECTION_LINK_BUTTONS = Object.freeze([
-  ['GitHub', CONNECTION_GITHUB_URL],
-  ['WhatsApp Channel', CONNECTION_CHANNEL_URL]
-].map(([displayText, url]) => Object.freeze({
-  name: 'cta_url',
-  buttonParamsJson: JSON.stringify({
-    display_text: displayText,
-    url,
-    merchant_url: url
-  })
-})));
+const POWERED_BY = '⫸⫸█║꧂꧂𝓛𝓸𝓷𝓮𝓵𝔂𝓶𝓪𝓯𝓲𝓪 ꧁⫷⫷█║';
 
 export function buildConnectionNotice({
   botName = '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰',
@@ -36,6 +23,8 @@ export function buildConnectionNotice({
     `⛓ ▣ 🔑 Prefix · *${safePrefix}*`,
     `⛓ ▣ 📦 Commands · *${safeCommandCount}*`,
     `⛓ ▣ 🕒 Time · *${safeTime}*`,
+    '',
+    `*Powered by ${POWERED_BY}*`,
     '╰•─⛓━━━━━━━━━━⛓─•╯'
   ].join('\n');
 }
