@@ -2,6 +2,7 @@ import { prepareWAMessageMedia } from '@whiskeysockets/baileys';
 import sharp from 'sharp';
 import { DateTime } from 'luxon';
 import { getCommandCategories } from '../../lib/menuCommands.js';
+import { MENU_POWERED_BY } from '../../lib/menuNavigation.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -54,6 +55,7 @@ export default {
             menuText += cat.commands.map(cmd => `│➽ *${toFancyFont(cmd)}*`).join('\n');
             menuText += `\n┗▣\n\n`;
         });
+        menuText += `┏▣ ◈ *${MENU_POWERED_BY}* ◈\n┗▣\n`;
 
         try {
             if (!menuImage?.length) throw new Error('no menu image');

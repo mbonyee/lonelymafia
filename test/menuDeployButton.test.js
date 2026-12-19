@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCategorySelectorButton, buildMenuButtons, buildMenuProductHeader, MENU_DEPLOY_URL, MENU_LINKS, renderCategoryMenu, renderMainMenu } from '../Guru Tech/lib/menuNavigation.js';
+import { buildCategorySelectorButton, buildMenuButtons, buildMenuProductHeader, MENU_DEPLOY_URL, MENU_LINKS, MENU_POWERED_BY, renderCategoryMenu, renderMainMenu } from '../Guru Tech/lib/menuNavigation.js';
 
 test('main menu keeps its category selector and adds one deploy CTA to Guru Host', () => {
   const buttons = buildMenuButtons({ mainMenu: true });
@@ -41,8 +41,10 @@ test('main menu image product card opens the configured official website', () =>
 
 test('dashboard omits the category list and keeps the category selector', () => {
   const text = renderMainMenu({ m: { pushName: 'BEN 10' }, prefix: '.' });
+  assert.equal(MENU_POWERED_BY, 'Powered by ꧂꧂𝓛𝓸𝓷𝓮𝓵𝔂𝓶𝓪𝓯𝓲𝓪 ꧁');
   assert.match(text, /^┏▣ ◈ \*DASHBOARD\* ◈/);
   assert.match(text, /┃ \*ᴘʀᴇғɪx\* : \[ \. \]/);
+  assert.ok(text.includes(MENU_POWERED_BY));
   assert.match(text, /┗▣$/);
   assert.match(text, /\.all menu/);
   assert.doesNotMatch(text, /CATEGORIES|GENERAL|DOWNLOADER|SETTINGS|UTILITY|01 GENERAL|reply 01–15/);
@@ -63,5 +65,6 @@ test('category menu uses the requested box-and-arrow style and retains command h
   assert.match(text, /^┏▣ ◈ \*🧠 AI MENU\* ◈/);
   assert.match(text, /│➽ \*\.gpt\*/);
   assert.match(text, /Usage:_ Chat with AI/);
+  assert.ok(text.includes(MENU_POWERED_BY));
   assert.match(text, /┗▣$/);
 });

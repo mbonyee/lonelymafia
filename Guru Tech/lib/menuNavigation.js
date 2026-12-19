@@ -29,6 +29,7 @@ export const MENU_LINKS = Object.freeze({
   channel: CHANNEL_URL
 });
 export const MENU_DEPLOY_URL = 'https://cheap.bothosting.gurutech.top';
+export const MENU_POWERED_BY = 'Powered by ꧂꧂𝓛𝓸𝓷𝓮𝓵𝔂𝓶𝓪𝓯𝓲𝓪 ꧁';
 export function buildMenuProductHeader(imageMessage, title = '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖') {
   if (!imageMessage) return { hasMediaAttachment: false };
   return {
@@ -335,6 +336,7 @@ export function renderMainMenu(context = {}, now = new Date()) {
     `┃ *ᴍᴏᴅᴇ* : *${String(mode || 'PUBLIC').toUpperCase()}*`,
     `┃ *ᴄʜᴀɴɴᴇʟ* : *${CHANNEL_JID}*`,
     `┃ *ғᴜʟʟ ᴄᴏᴍᴍᴀɴᴅ ʟɪsᴛ* : _type ${prefix || '.'}all menu_`,
+    `┃ ${MENU_POWERED_BY}`,
     `┗▣`
   ].join('\n');
 }
@@ -358,6 +360,7 @@ export function renderCategoryMenu(category, commands = [], prefix = '.') {
     `┃ *ᴄʜᴀɴɴᴇʟ* : *${CHANNEL_JID}*`,
     ...rows,
     `┃ *ᴛᴏᴛᴀʟ* : *${commands.length} COMMAND${commands.length === 1 ? '' : 'S'}*`,
+    `┃ ${MENU_POWERED_BY}`,
     `┗▣`
   ].join('\n');
 }
@@ -491,6 +494,7 @@ function renderCategorySelector(prefix = '.') {
     '┃ Choose a category from the list below.',
     `┃ If the list does not open, reply *01–${MENU_CATEGORIES.length}* or type *${prefix || '.'}all menu*.`,
     categories,
+    `┃ ${MENU_POWERED_BY}`,
     '┗▣'
   ].join('\n');
 }
@@ -554,6 +558,9 @@ export async function sendAllCategorizedMenu(context = {}) {
     `┃ *ᴄʜᴀɴɴᴇʟ* : *${CHANNEL_JID}*`,
     '┗▣',
     ...sections,
+    '',
+    `┏▣ ◈ *${MENU_POWERED_BY}* ◈`,
+    '┗▣'
   ].join('\n');
   return client.sendMessage(m.chat, { text, ...(m.sender ? { mentions: [m.sender] } : {}) }, m.key ? { quoted: m } : {});
 }
