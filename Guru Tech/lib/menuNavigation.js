@@ -8,6 +8,8 @@ import { getBotThumbnail, getUserOrBotThumbnail } from './avatarThumbnail.js';
 const LIB_DIR = path.dirname(fileURLToPath(import.meta.url));
 const BOT_ROOT = path.resolve(LIB_DIR, '..');
 const PLUGINS_DIR = path.join(BOT_ROOT, 'plugins');
+const MENU_TIME_ZONE = 'Africa/Nairobi';
+const MENU_TIME_ZONE_LABEL = 'Africa/Nairobi (EAT, UTC+3)';
 const MAIN_MENU_IMAGE = (() => {
   try { return fs.readFileSync(path.join(BOT_ROOT, 'lonelymafia.jpg')); } catch { return null; }
 })();
@@ -119,18 +121,26 @@ const normalizeCommandName = (value) => String(value || '').trim().toLowerCase()
 
 function getTimeParts(date) {
   const hour = Number(new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Africa/Nairobi', hour: '2-digit', hourCycle: 'h23'
+    timeZone: MENU_TIME_ZONE, hour: '2-digit', hourCycle: 'h23'
   }).format(date));
   const greeting = hour >= 5 && hour < 12 ? 'Good Morning'
     : hour >= 12 && hour < 18 ? 'Good Afternoon'
       : hour >= 18 && hour < 22 ? 'Good Evening' : 'Good Night';
   const dateText = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Africa/Nairobi', day: '2-digit', month: 'short', year: 'numeric'
+    timeZone: MENU_TIME_ZONE, day: '2-digit', month: 'short', year: 'numeric'
   }).format(date);
   const timeText = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Africa/Nairobi', hour: 'numeric', minute: '2-digit'
+    timeZone: MENU_TIME_ZONE, hour: 'numeric', minute: '2-digit'
   }).format(date);
   return { greeting, dateText, timeText };
+}
+
+function formatUptime(seconds) {
+  const totalSeconds = Math.max(0, Math.floor(Number(seconds) || 0));
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  return `${days}d ${hours}h ${minutes}m`;
 }
 
 async function getMenuThumbnails(client, m = {}) {
@@ -311,6 +321,8 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
   try {
     ramUsage = `${(process.memoryUsage().rss / (1024 * 1024)).toFixed(1)} MB`;
   } catch {}
+  let uptimeText = 'Unknown';
+  try { uptimeText = formatUptime(process.uptime()); } catch {}
   const modeValue = String(mode || 'PUBLIC').replace(/[\r\n]/g, ' ').trim().toLowerCase() || 'public';
   const modeLabel = modeValue[0].toUpperCase() + modeValue.slice(1);
   const host = String(context.host || (process.env.DYNO || process.env.HEROKU_APP_NAME ? 'Heroku' : 'Node.js'))
@@ -326,7 +338,9 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
     `┃ *ᴘʀᴇғɪx* : [ ${cleanPrefix} ]`,
     `┃ *ʜᴏsᴛ* : *${host}*`,
     `┃ *ᴛɪᴍᴇ* : *${timeText}*`,
+    `┃ *ᴛɪᴍᴇᴢᴏɴᴇ* : *${MENU_TIME_ZONE_LABEL}*`,
     `┃ *ʀᴀᴍ* : *${ramUsage}*`,
+    `┃ *ᴜᴘᴛɪᴍᴇ* : *${uptimeText}*`,
     `┃ *ᴘʟᴜɢɪɴs* : *${commandCount}*`,
     `┃ *ᴍᴏᴅᴇ* : *${modeLabel}*`,
     `┃ *ᴠᴇʀsɪᴏɴ* : *${version}*`,
