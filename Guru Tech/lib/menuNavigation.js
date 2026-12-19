@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { formatOutgoingText } from './outgoingStyle.js';
-import { CHANNEL_JID, CHANNEL_URL, OFFICIAL_WEBSITE, REPOSITORY_URL } from '../config/settings.js';
+import { OFFICIAL_WEBSITE, REPOSITORY_URL } from '../config/settings.js';
 import { getBotThumbnail, getUserOrBotThumbnail } from './avatarThumbnail.js';
 
 const LIB_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -25,8 +25,7 @@ export function isMenuNavigationReply(value) {
 
 export const MENU_LINKS = Object.freeze({
   repository: REPOSITORY_URL,
-  website: OFFICIAL_WEBSITE,
-  channel: CHANNEL_URL
+  website: OFFICIAL_WEBSITE
 });
 export const MENU_DEPLOY_URL = 'https://cheap.bothosting.gurutech.top';
 export const MENU_POWERED_BY = 'Powered by 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰';
@@ -52,8 +51,7 @@ export function buildMenuProductHeader(imageMessage, title = '🅻🅾🅽🅴�
 }
 export const MENU_LINK_BUTTONS = Object.freeze([
   ['GitHub Repository', MENU_LINKS.repository],
-  ['Official Website', MENU_LINKS.website],
-  ['WhatsApp Channel', MENU_LINKS.channel]
+  ['Official Website', MENU_LINKS.website]
 ].map(([label, url]) => Object.freeze({
   name: 'cta_url',
   buttonParamsJson: JSON.stringify({ display_text: label, url, merchant_url: url })
@@ -312,7 +310,7 @@ export async function sendRepositoryInfoCard(client, chatId, body) {
       merchant_url: MENU_LINKS.repository
     })
   };
-  return sendLinkButtonCard(client, chatId, title, [repositoryButton, MENU_LINK_BUTTONS[2]], {
+  return sendLinkButtonCard(client, chatId, title, [repositoryButton], {
     previewBody: 'GitHub Repository',
     sourceUrl: MENU_LINKS.repository,
     fallbackText: title
@@ -564,8 +562,7 @@ export async function sendAllCategorizedMenu(context = {}) {
   const text = renderAllCategorizedMenu({ ...context, prefix }, categoryEntries);
   return client.sendMessage(m.chat, {
     text,
-    ...(m.sender ? { mentions: [m.sender] } : {}),
-    skipChannelButton: true
+    ...(m.sender ? { mentions: [m.sender] } : {})
   }, m.key ? { quoted: m } : {});
 }
 

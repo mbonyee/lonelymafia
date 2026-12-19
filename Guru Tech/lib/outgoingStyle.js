@@ -1,5 +1,3 @@
-import { CHANNEL_URL } from '../config/settings.js';
-
 const BOX_TOP = /^╭─❏\s*「/u;
 const BOX_BOTTOM = /^(?:╰|╯)[─━═]+/u;
 const CHAIN_TOP = /^(?:>\s*)?╭(?:•─⛓|─⛓)/u;
@@ -114,55 +112,14 @@ export function formatOutgoingText(value, commandName = '') {
     return formatResponseTable(cleaned, commandName);
 }
 
-export function createChannelButton() {
-    return {
-        name: 'cta_url',
-        buttonParamsJson: JSON.stringify({
-            display_text: '📡 WhatsApp Channel',
-            url: CHANNEL_URL,
-            merchant_url: CHANNEL_URL
-        })
-    };
-}
-
-function buttonUrl(button) {
-    if (!button || typeof button !== 'object') return '';
-    if (button.url) return String(button.url);
-    try {
-        const params = typeof button.buttonParamsJson === 'string'
-            ? JSON.parse(button.buttonParamsJson)
-            : (button.buttonParamsJson || {});
-        return String(params.url || params.landing_page_url || '');
-    } catch {
-        return '';
-    }
-}
-
-export function attachChannelButton(content) {
-    if (!content || typeof content !== 'object' || content.delete || content.react) return content;
-    if (content.audio || content.ptt) return content;
-    if (content.buttons || content.sections) return content;
-
-    const hasDisplayableBody = typeof content.text === 'string'
-        || typeof content.caption === 'string'
-        || typeof content.title === 'string'
-        || content.image
-        || content.video
-        || content.document;
-    if (!hasDisplayableBody && !Array.isArray(content.interactiveButtons)) return content;
-
-    const buttons = Array.isArray(content.interactiveButtons) ? [...content.interactiveButtons] : [];
-    if (!buttons.some((button) => buttonUrl(button) === CHANNEL_URL)) buttons.push(createChannelButton());
-    return { ...content, interactiveButtons: buttons };
-}
-
 export function formatOutgoingContent(content, commandName = '') {
     if (!content || typeof content !== 'object' || content.delete || content.react) return content;
-    const { skipChannelButton, ...messageContent } = content;
+    const { skipOutgoingFormatting, ...messageContent } = content;
+    if (skipOutgoingFormatting === true) return messageContent;
     const styled = { ...messageContent };
     if (typeof styled.text === 'string') styled.text = formatOutgoingText(styled.text, commandName);
     if (typeof styled.caption === 'string') styled.caption = formatOutgoingText(styled.caption, commandName);
-    return skipChannelButton === true ? styled : attachChannelButton(styled);
+    return styled;
 }
 
 export function formatOutgoingPayloadDeep(value, commandName = '') {
@@ -185,45 +142,5 @@ export function stripPoweredByDeep(value) {
 }
 
 export function attachChannelButtonToRelayPayload(value) {
-    if (!value || typeof value !== 'object' || Array.isArray(value) || Buffer.isBuffer(value)) return value;
-    if (value.skipChannelButton === true) {
-        const { skipChannelButton, ...payload } = value;
-        return payload;
-    }
-    if (value.interactiveMessage?.nativeFlowMessage?.buttons) {
-        const bodyText = value.interactiveMessage?.body?.text || '';
-        if (bodyText.includes('🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · CONNECTED')) return value;
-        const buttons = [...value.interactiveMessage.nativeFlowMessage.buttons];
-        if (!buttons.some((button) => buttonUrl(button) === CHANNEL_URL)) {
-            buttons.push(createChannelButton());
-        }
-        return {
-            ...value,
-            interactiveMessage: {
-                ...value.interactiveMessage,
-                nativeFlowMessage: {
-                    ...value.interactiveMessage.nativeFlowMessage,
-                    buttons
-                }
-            }
-        };
-    }
-    if (typeof value.conversation === 'string') {
-        return {
-            interactiveMessage: {
-                body: { text: value.conversation },
-                nativeFlowMessage: { buttons: [createChannelButton()] }
-            }
-        };
-    }
-    if (typeof value.extendedTextMessage?.text === 'string') {
-        return {
-            interactiveMessage: {
-                body: { text: value.extendedTextMessage.text },
-                contextInfo: value.extendedTextMessage.contextInfo,
-                nativeFlowMessage: { buttons: [createChannelButton()] }
-            }
-        };
-    }
     return value;
 }

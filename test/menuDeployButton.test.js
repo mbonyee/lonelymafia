@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildMenuButtons, buildMenuProductHeader, MENU_DEPLOY_URL, MENU_LINKS, renderAllCategorizedMenu, renderCategoryMenu, renderMainMenu } from '../Guru Tech/lib/menuNavigation.js';
+import { buildMenuButtons, buildMenuProductHeader, MENU_DEPLOY_URL, MENU_LINKS, MENU_LINK_BUTTONS, renderAllCategorizedMenu, renderCategoryMenu, renderMainMenu } from '../Guru Tech/lib/menuNavigation.js';
 
 test('main menu removes GitHub and channel links but keeps its deploy CTA', () => {
   const buttons = buildMenuButtons({ mainMenu: true });
@@ -25,6 +25,16 @@ test('category menu keeps only its existing Main menu control', () => {
   });
 });
 
+test('general link buttons do not include the WhatsApp Channel', () => {
+  assert.equal(MENU_LINK_BUTTONS.length, 2);
+  assert.deepEqual(MENU_LINK_BUTTONS.map((button) => JSON.parse(button.buttonParamsJson).display_text), [
+    'GitHub Repository',
+    'Official Website'
+  ]);
+  assert.ok(MENU_LINK_BUTTONS.every((button) => !button.buttonParamsJson.includes('whatsapp.com/channel')));
+  assert.equal(Object.hasOwn(MENU_LINKS, 'channel'), false);
+});
+
 test('main menu image product card opens the configured official website', () => {
   const imageMessage = { jpegThumbnail: Buffer.from('menu-image') };
   const header = buildMenuProductHeader(imageMessage, '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰');
@@ -35,7 +45,6 @@ test('main menu image product card opens the configured official website', () =>
   assert.equal(header.productMessage.product.description, 'Open the official 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 website');
   assert.equal(header.productMessage.product.url, 'https://official.gurutechlab.co.ke');
   assert.equal(header.productMessage.product.url, MENU_LINKS.website);
-  assert.equal(MENU_LINKS.channel, 'https://whatsapp.com/channel/0029VbACU0r3WHTb8fpxil1X');
 });
 
 test('main menu header uses the Cypher-style metadata box with no selection prompt', () => {
@@ -64,6 +73,7 @@ test('full menu lists plain commands under Cypher-style category headings', () =
   assert.match(text, /┏▣ ◈ \*TOOLS MENU\* ◈\n│➽ hash\n┗▣/);
   assert.match(text, /Powered by 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰/);
   assert.doesNotMatch(text, /Chat with AI|\.all menu|reply with a number|\b01\./i);
+  assert.doesNotMatch(text, /WhatsApp Channel|whatsapp\.com/i);
 });
 
 test('category menu uses plain Cypher-style box-and-arrow command rows', () => {

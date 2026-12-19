@@ -1,6 +1,5 @@
 import { generateWAMessageFromContent, proto, startPairing, isPairingActive } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
-import { CHANNEL_URL } from '../../config/settings.js';
 
 function cleanNumber(input) {
     let num = input.replace(/[\s\-\(\)\+\.]/g, '');
@@ -105,7 +104,7 @@ export default {
                     try {
                         await client.sendMessage(userJid, {
                             text: `╭─❏ 「 Sᴇssɪᴏɴ Cᴏɴɴᴇᴄᴛᴇᴅ」
-│ The long code above is your\n│ Session ID. Copy and store it\n│ safely, you'll need it to\n│ deploy your 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 bot!\n│ This ID does not expire.\n│ \n│ Repo: https://github.com/GuruhTech/ULTRA-GURU\n│ Channel: ${CHANNEL_URL}\n╰───────────────\n> `
+│ The long code above is your\n│ Session ID. Copy and store it\n│ safely, you'll need it to\n│ deploy your 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 bot!\n│ This ID does not expire.\n│ \n│ Repo: https://github.com/GuruhTech/ULTRA-GURU\n╰───────────────\n> `
                         }, quotedMsg ? { quoted: quotedMsg } : {});
                     } catch {}
 

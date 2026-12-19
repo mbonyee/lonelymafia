@@ -1,40 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  attachChannelButton,
   attachChannelButtonToRelayPayload,
   formatOutgoingContent,
   formatOutgoingText
 } from '../Guru Tech/lib/outgoingStyle.js';
-import { CHANNEL_URL } from '../Guru Tech/config/settings.js';
 
-function urlOf(button) {
-  const params = JSON.parse(button.buttonParamsJson);
-  return params.url;
-}
-
-function channelButtons(content) {
-  return (content.interactiveButtons || []).filter((button) => urlOf(button) === CHANNEL_URL);
-}
-
-test('text responses receive the configured channel button without raw attribution', () => {
+test('ordinary text responses do not receive a WhatsApp Channel button', () => {
   const result = formatOutgoingContent({ text: 'Ready' });
-  assert.doesNotMatch(result.text, /@newsletter/);
-  assert.equal(channelButtons(result).length, 1);
-});
-
-test('menu sends can skip the automatic channel button without leaking the internal marker', () => {
-  const result = formatOutgoingContent({ text: 'Main menu', skipChannelButton: true });
+  assert.match(result.text, /🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · RESPONSE/u);
   assert.equal(result.interactiveButtons, undefined);
-  assert.equal(result.skipChannelButton, undefined);
-  assert.match(result.text, /Main menu/);
 });
 
-test('menu relay payloads can skip the automatic channel button without leaking the internal marker', () => {
-  const payload = { skipChannelButton: true, extendedTextMessage: { text: 'Full menu' } };
-  assert.deepEqual(attachChannelButtonToRelayPayload(payload), {
-    extendedTextMessage: { text: 'Full menu' }
-  });
+test('Connected raw-link fallback preserves its URL and removes the internal formatting marker', () => {
+  const text = 'Connected notice\nWhatsApp Channel: https://whatsapp.com/channel/0029VbACU0r3WHTb8fpxil1X';
+  const result = formatOutgoingContent({ text, skipOutgoingFormatting: true });
+  assert.equal(result.text, text);
+  assert.equal(result.skipOutgoingFormatting, undefined);
 });
 
 test('formatted response tables use the requested brand', () => {
@@ -42,58 +24,58 @@ test('formatted response tables use the requested brand', () => {
   assert.match(result, /🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · RESPONSE/u);
 });
 
-test('media responses preserve media and receive one channel button', () => {
+test('media responses preserve media and do not receive a Channel button', () => {
   const image = Buffer.from('image');
   const result = formatOutgoingContent({ image, caption: 'Preview' });
   assert.equal(result.image, image);
   assert.equal(result.caption.includes('@newsletter'), false);
-  assert.equal(channelButtons(result).length, 1);
+  assert.equal(result.interactiveButtons, undefined);
 });
 
-test('existing buttons are preserved without duplicating the channel button', () => {
+test('existing buttons are preserved without adding a WhatsApp Channel button', () => {
   const existing = { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'Website', url: 'https://example.com' }) };
-  const result = attachChannelButton({ text: 'Links', interactiveButtons: [existing] });
-  assert.equal(result.interactiveButtons.length, 2);
-  assert.equal(result.interactiveButtons[0], existing);
-  assert.equal(channelButtons(result).length, 1);
-  assert.equal(attachChannelButton(result).interactiveButtons.length, 2);
+  const result = formatOutgoingContent({ text: 'Links', interactiveButtons: [existing] });
+  assert.deepEqual(result.interactiveButtons, [existing]);
 });
 
 test('reactions, deletes, and raw audio remain untouched', () => {
   const react = { react: { text: '👍' } };
   const del = { delete: { id: 'message-id' } };
   const audio = { audio: Buffer.from('audio'), mimetype: 'audio/mpeg', ptt: false };
-  assert.equal(attachChannelButton(react), react);
-  assert.equal(attachChannelButton(del), del);
-  assert.equal(attachChannelButton(audio), audio);
-  assert.equal(audio.interactiveButtons, undefined);
+  assert.equal(formatOutgoingContent(react), react);
+  assert.equal(formatOutgoingContent(del), del);
+  const result = formatOutgoingContent(audio);
+  assert.equal(result.audio, audio.audio);
+  assert.equal(result.interactiveButtons, undefined);
 });
 
-test('native-flow relay payloads preserve existing buttons and gain one channel button', () => {
+test('native-flow relay payloads do not gain an automatic Channel button', () => {
   const existing = { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: 'Menu', id: '.menu' }) };
   const payload = { interactiveMessage: { nativeFlowMessage: { buttons: [existing] } } };
-  const result = attachChannelButtonToRelayPayload(payload);
-  assert.equal(result.interactiveMessage.nativeFlowMessage.buttons.length, 2);
-  assert.equal(result.interactiveMessage.nativeFlowMessage.buttons[0], existing);
-  assert.equal(channelButtons({ interactiveButtons: result.interactiveMessage.nativeFlowMessage.buttons }).length, 1);
+  assert.deepEqual(attachChannelButtonToRelayPayload(payload), payload);
 });
 
-test('branded connected native-flow table keeps its existing buttons', () => {
-  const existing = { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: 'Menu', id: '.menu' }) };
+test('an explicit Connected-message Channel button is preserved by the relay wrapper', () => {
+  const button = {
+    name: 'cta_url',
+    buttonParamsJson: JSON.stringify({
+      display_text: '📡 WhatsApp Channel',
+      url: 'https://whatsapp.com/channel/0029VbACU0r3WHTb8fpxil1X',
+      merchant_url: 'https://whatsapp.com/channel/0029VbACU0r3WHTb8fpxil1X'
+    })
+  };
   const payload = {
     interactiveMessage: {
-      body: { text: '╭•─⛓ *🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · CONNECTED* ⛓─•╮' },
-      nativeFlowMessage: { buttons: [existing] }
+      body: { text: '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · CONNECTED' },
+      nativeFlowMessage: { buttons: [button] }
     }
   };
-  const result = attachChannelButtonToRelayPayload(payload);
-  assert.deepEqual(result, payload);
+  assert.deepEqual(attachChannelButtonToRelayPayload(payload), payload);
 });
 
-test('plain relay text receives the native-flow channel button style', () => {
-  const result = attachChannelButtonToRelayPayload({ conversation: 'A short response' });
-  assert.equal(result.interactiveMessage.body.text, 'A short response');
-  assert.equal(channelButtons({ interactiveButtons: result.interactiveMessage.nativeFlowMessage.buttons }).length, 1);
+test('plain relay text is not converted into a button message', () => {
+  const payload = { conversation: 'A short response' };
+  assert.deepEqual(attachChannelButtonToRelayPayload(payload), payload);
 });
 
 test('raw URLs and JIDs are removed from visible response tables', () => {

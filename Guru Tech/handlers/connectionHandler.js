@@ -7,7 +7,7 @@ import { commands, totalCommands } from '../handlers/commandHandler.js';
 import { getDeviceMode } from '../lib/deviceMode.js';
 import { isToxicHosting } from '../lib/hostPlatform.js';
 import { getBotThumbnail } from '../lib/avatarThumbnail.js';
-import { buildConnectionNotice } from '../lib/connectionNotice.js';
+import { buildConnectionNotice, CONNECTION_CHANNEL_BUTTON, CONNECTION_CHANNEL_URL } from '../lib/connectionNotice.js';
 
 const botName = "🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰";
 let hasSentStartMessage = false;
@@ -169,6 +169,11 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
         commandCount: totalCommands,
         time: getCurrentTime()
       });
+      const connectedMessageWithChannel = [
+        firstMessage,
+        '',
+        `WhatsApp Channel: ${CONNECTION_CHANNEL_URL}`
+      ].join('\n');
 
       try {
         const device = await getDeviceMode();
@@ -176,9 +181,9 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
         if (device === 'ios') {
           const artwork = await getBotThumbnail(socket).catch(() => null);
           if (artwork?.buffer?.length) {
-            await socket.sendMessage(botJid, { image: artwork.buffer, caption: firstMessage });
+            await socket.sendMessage(botJid, { image: artwork.buffer, caption: connectedMessageWithChannel, skipOutgoingFormatting: true });
           } else {
-            await socket.sendMessage(botJid, { text: firstMessage });
+            await socket.sendMessage(botJid, { text: connectedMessageWithChannel, skipOutgoingFormatting: true });
           }
         } else {
             try {
@@ -198,14 +203,15 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
             const message = generateWAMessageFromContent(botJid, proto.Message.fromObject({
               interactiveMessage: {
                 ...(header ? { header } : {}),
-                body: { text: firstMessage }
+                body: { text: firstMessage },
+                nativeFlowMessage: { buttons: [CONNECTION_CHANNEL_BUTTON] }
               }
             }), { userJid: socket.user?.id || '' });
             await socket.relayMessage(botJid, message.message, { messageId: message.key.id });
           } catch {
             await socket.sendMessage(botJid, artworkBuffer?.length
-              ? { image: artworkBuffer, caption: firstMessage }
-              : { text: firstMessage });
+              ? { image: artworkBuffer, caption: connectedMessageWithChannel, skipOutgoingFormatting: true }
+              : { text: connectedMessageWithChannel, skipOutgoingFormatting: true });
           }
         }
       } catch (error) {}

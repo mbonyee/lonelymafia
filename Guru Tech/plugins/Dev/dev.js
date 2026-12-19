@@ -1,6 +1,5 @@
 import { generateWAMessageFromContent } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
-import { CHANNEL_URL } from '../../config/settings.js';
 
 export default {
   name: 'dev',
@@ -42,7 +41,6 @@ export default {
                   location: "𝐱𝐃",
                   booking_url: `https://wa.me/${devPhone}`,
                   phone_number: `+${devPhone}`,
-                  booking_management_url: CHANNEL_URL,
                   description: `*◦ 👤 Name  :*  🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰\n*◦ 📞 Number  :*  +${devPhone}\n*◦ 💭 Bio  :*  🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 bot\n*◦ ⚡ Status  :*  _Developer_\n*◦ Country  :*  Kenya\n`,
                   email: "",
                   display_text: "𝐌𝐨𝐫𝐞 𝐎𝐰𝐧𝐞𝐫𝐈𝐧𝐟𝐨",
