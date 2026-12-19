@@ -7,7 +7,6 @@ import { commands, totalCommands } from '../handlers/commandHandler.js';
 import { getDeviceMode } from '../lib/deviceMode.js';
 import { isToxicHosting } from '../lib/hostPlatform.js';
 import { getBotThumbnail } from '../lib/avatarThumbnail.js';
-import { buildMenuProductHeader } from '../lib/menuNavigation.js';
 import { CHANNEL_URL } from '../config/settings.js';
 
 const botName = "🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰";
@@ -196,7 +195,7 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
                   { image: artworkBuffer },
                   { upload: socket.waUploadToServer }
                 );
-                if (media.imageMessage) header = buildMenuProductHeader(media.imageMessage, botName);
+                if (media.imageMessage) header = { hasMediaAttachment: true, ...media };
               }
             } catch {}
             const message = generateWAMessageFromContent(botJid, proto.Message.fromObject({
