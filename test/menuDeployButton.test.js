@@ -2,22 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildMenuButtons, buildMenuProductHeader, MENU_DEPLOY_URL, MENU_LINKS, renderAllCategorizedMenu, renderCategoryMenu, renderMainMenu } from '../Guru Tech/lib/menuNavigation.js';
 
-test('main menu has clickable GitHub and channel links and keeps its deploy CTA', () => {
+test('main menu removes GitHub and channel links but keeps its deploy CTA', () => {
   const buttons = buildMenuButtons({ mainMenu: true });
-  assert.equal(buttons.length, 3);
-  const [github, channel, deploy] = buttons;
-  assert.equal(github.name, 'cta_url');
-  assert.deepEqual(JSON.parse(github.buttonParamsJson), {
-    display_text: 'GitHub',
-    url: 'https://github.com/mbonyee/ultra-guru-md',
-    merchant_url: 'https://github.com/mbonyee/ultra-guru-md'
-  });
-  assert.equal(channel.name, 'cta_url');
-  assert.deepEqual(JSON.parse(channel.buttonParamsJson), {
-    display_text: 'WhatsApp Channel',
-    url: 'https://whatsapp.com/channel/0029VbACU0r3WHTb8fpxil1X',
-    merchant_url: 'https://whatsapp.com/channel/0029VbACU0r3WHTb8fpxil1X'
-  });
+  assert.equal(buttons.length, 1);
+  const [deploy] = buttons;
   assert.equal(deploy.name, 'cta_url');
   assert.deepEqual(JSON.parse(deploy.buttonParamsJson), {
     display_text: 'Tap here to deploy',
@@ -58,7 +46,8 @@ test('main menu header uses the Cypher-style metadata box with no selection prom
   assert.match(text, /┃ \*ᴘʟᴜɢɪɴs\* : \*42\*/);
   assert.match(text, /┃ \*ᴍᴏᴅᴇ\* : \*Private\*/);
   assert.match(text, /┃ \*ᴠᴇʀsɪᴏɴ\* : \*[^*]+\*/);
-  assert.match(text, /┏▣ ◈ \*LINKS\* ◈\n┃ \*GitHub\* : https:\/\/github\.com\/mbonyee\/ultra-guru-md\n┃ \*WhatsApp Channel\* : https:\/\/whatsapp\.com\/channel\/0029VbACU0r3WHTb8fpxil1X\n┗▣$/);
+  assert.match(text, /┗▣$/);
+  assert.doesNotMatch(text, /LINKS|GitHub|WhatsApp Channel|github\.com|whatsapp\.com/i);
   assert.doesNotMatch(text, /DASHBOARD|\.all menu|reply with a number|01 GENERAL|GREETING|ᴅᴀᴛᴇ/i);
 });
 
