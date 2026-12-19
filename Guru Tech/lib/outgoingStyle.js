@@ -158,10 +158,11 @@ export function attachChannelButton(content) {
 
 export function formatOutgoingContent(content, commandName = '') {
     if (!content || typeof content !== 'object' || content.delete || content.react) return content;
-    const styled = { ...content };
+    const { skipChannelButton, ...messageContent } = content;
+    const styled = { ...messageContent };
     if (typeof styled.text === 'string') styled.text = formatOutgoingText(styled.text, commandName);
     if (typeof styled.caption === 'string') styled.caption = formatOutgoingText(styled.caption, commandName);
-    return attachChannelButton(styled);
+    return skipChannelButton === true ? styled : attachChannelButton(styled);
 }
 
 export function formatOutgoingPayloadDeep(value, commandName = '') {
@@ -185,6 +186,10 @@ export function stripPoweredByDeep(value) {
 
 export function attachChannelButtonToRelayPayload(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value) || Buffer.isBuffer(value)) return value;
+    if (value.skipChannelButton === true) {
+        const { skipChannelButton, ...payload } = value;
+        return payload;
+    }
     if (value.interactiveMessage?.nativeFlowMessage?.buttons) {
         const bodyText = value.interactiveMessage?.body?.text || '';
         if (bodyText.includes('🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · CONNECTED')) return value;

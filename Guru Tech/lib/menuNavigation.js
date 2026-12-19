@@ -562,7 +562,11 @@ export async function sendAllCategorizedMenu(context = {}) {
     if (commands.length) categoryEntries.push({ category, commands });
   }
   const text = renderAllCategorizedMenu({ ...context, prefix }, categoryEntries);
-  return client.sendMessage(m.chat, { text, ...(m.sender ? { mentions: [m.sender] } : {}) }, m.key ? { quoted: m } : {});
+  return client.sendMessage(m.chat, {
+    text,
+    ...(m.sender ? { mentions: [m.sender] } : {}),
+    skipChannelButton: true
+  }, m.key ? { quoted: m } : {});
 }
 
 export async function sendFolderMenu(context = {}, folder, label = folder) {

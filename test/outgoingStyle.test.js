@@ -23,6 +23,20 @@ test('text responses receive the configured channel button without raw attributi
   assert.equal(channelButtons(result).length, 1);
 });
 
+test('menu sends can skip the automatic channel button without leaking the internal marker', () => {
+  const result = formatOutgoingContent({ text: 'Main menu', skipChannelButton: true });
+  assert.equal(result.interactiveButtons, undefined);
+  assert.equal(result.skipChannelButton, undefined);
+  assert.match(result.text, /Main menu/);
+});
+
+test('menu relay payloads can skip the automatic channel button without leaking the internal marker', () => {
+  const payload = { skipChannelButton: true, extendedTextMessage: { text: 'Full menu' } };
+  assert.deepEqual(attachChannelButtonToRelayPayload(payload), {
+    extendedTextMessage: { text: 'Full menu' }
+  });
+});
+
 test('formatted response tables use the requested brand', () => {
   const result = formatOutgoingText('Ready');
   assert.match(result, /🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · RESPONSE/u);
