@@ -8,7 +8,7 @@ import { getDeviceMode } from '../lib/deviceMode.js';
 import { isToxicHosting } from '../lib/hostPlatform.js';
 import { getBotThumbnail } from '../lib/avatarThumbnail.js';
 import { buildMenuProductHeader } from '../lib/menuNavigation.js';
-import { CHANNEL_URL, OFFICIAL_WEBSITE, REPOSITORY_URL } from '../config/settings.js';
+import { CHANNEL_URL } from '../config/settings.js';
 
 const botName = "🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰";
 let hasSentStartMessage = false;
@@ -186,10 +186,6 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
           }
         } else {
             try {
-            const buttons = [
-              { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '🌐 Website', url: OFFICIAL_WEBSITE, merchant_url: OFFICIAL_WEBSITE }) },
-              { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: '⚡ GitHub', url: REPOSITORY_URL, merchant_url: REPOSITORY_URL }) }
-            ];
             let artworkBuffer;
             let header;
             try {
@@ -207,7 +203,6 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
               interactiveMessage: {
                 ...(header ? { header } : {}),
                 body: { text: firstMessage },
-                nativeFlowMessage: { buttons }
               }
             }), { userJid: socket.user?.id || '' });
             await socket.relayMessage(botJid, message.message, { messageId: message.key.id });
