@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import fs from 'fs';
 import { getSettings } from '../../database/config.js';
+import { MEDIA_DOWNLOAD_PLATFORM_LABELS } from '../../lib/mediaDownloadSupport.js';
 
 export default {
   name: 'downloadmenu',
@@ -28,7 +29,7 @@ export default {
     };
 
     let menuText = `╭─❏ 「 DOWNLOAD MENU」
-│ Prefix: ${effectivePrefix || 'None'}\n│ \n`;
+│ Prefix: ${effectivePrefix || 'None'}\n│ Universal links: ${effectivePrefix || '.'}alldl <url>\n│ Supports: ${MEDIA_DOWNLOAD_PLATFORM_LABELS}\n│ \n`;
 
     let commandFiles = fs.readdirSync('./plugins/Downloader').filter(file => file.endsWith('.js'));
     for (const file of commandFiles) {

@@ -44,8 +44,8 @@ export default {
           'Auto-View Status',
           'Automatically views/opens contacts status stories so they see your view.',
           settings.autoview ? '✅ ON' : '❌ OFF',
-          `${prefix}autoview on/off`,
-          `${prefix}autoview off`
+          `${prefix}autoviewstatus on/off`,
+          `${prefix}autoviewstatus off`
         ) +
         fmt(
           'Auto-Read Messages',
@@ -156,8 +156,8 @@ export default {
           'Auto-React',
           'Automatically reacts to posts from WhatsApp channels.',
           (settings.autoreact === true || settings.autoreact === 1 || (typeof settings.autoreact === 'string' && !['', 'off', 'false', '0', 'disabled', 'no'].includes(settings.autoreact.toLowerCase().trim()))) ? '✅ ON (Channels)' : '❌ OFF',
-          `${prefix}autoreact on/off`,
-          `${prefix}autoreact on`
+          `${prefix}autoreactstatus on/off`,
+          `${prefix}autoreactstatus on`
         ) +
         fmt(
           'Auto-Save Status',

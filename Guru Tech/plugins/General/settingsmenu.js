@@ -33,7 +33,7 @@ export default {
 
     let commandFiles = fs.readdirSync('./plugins/Settings').filter(file => file.endsWith('.js'));
     for (const file of commandFiles) {
-      const commandName = file.replace('/js', '');
+      const commandName = file.replace(/\.js$/, '');
       const fancyCommandName = toFancyFont(commandName);
       menuText += `│ *${fancyCommandName}*\n`;
     }
