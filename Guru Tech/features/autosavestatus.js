@@ -1,15 +1,11 @@
 import { downloadContentFromMessage } from '@whiskeysockets/baileys';
 import { OWNER_NUMBER } from '../config/settings.js';
 import { getCachedSettings } from '../lib/settingsCache.js';
-import { extractStatusPayload, getStatusDedupeKey, isStatusBroadcast } from '../lib/statusCapture.js';
+import { extractStatusPayload, getStatusCaptureLabel, getStatusDedupeKey, isStatusBroadcast } from '../lib/statusCapture.js';
 
 const savedStatuses = new Set();
 const savingStatuses = new Set();
 const MAX_TRACKED_STATUSES = 500;
-
-function isEnabled(value) {
-    return value === true || value === 1 || (typeof value === 'string' && ['true', '1', 'on', 'yes'].includes(value.toLowerCase().trim()));
-}
 
 function statusAuthor(statusMessage) {
     const key = statusMessage?.key || {};
@@ -47,7 +43,8 @@ export default async function autoSaveStatus(client, statusMessage) {
     if (!OWNER_NUMBER) return false;
 
     const settings = await getCachedSettings();
-    if (!isEnabled(settings?.autosavestatus)) return false;
+    const captureLabel = getStatusCaptureLabel(settings);
+    if (!captureLabel) return false;
 
     const payload = extractStatusPayload(statusMessage);
     if (!payload) return false;
@@ -58,7 +55,7 @@ export default async function autoSaveStatus(client, statusMessage) {
 
     const ownerJid = `${OWNER_NUMBER}@s.whatsapp.net`;
     const author = statusAuthor(statusMessage);
-    const heading = `📥 WhatsApp status saved\nFrom: ${author}`;
+    const heading = `${captureLabel}\nFrom: ${author}`;
     const sourceCaption = payload.caption?.trim() || '';
 
     try {

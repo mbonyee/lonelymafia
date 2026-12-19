@@ -104,6 +104,13 @@ export default {
           `${prefix}presence typing`
         ) +
         fmt(
+          'AutoRecordTyping',
+          'Shows recording, then typing, for the selected number of seconds before processing incoming messages.',
+          `${settings.autorecordtyping ? '✅ ON' : '❌ OFF'} · ${settings.autorecordtyping_seconds || 5}s`,
+          `${prefix}autorecordtyping on [seconds] | off | seconds <1-60>`,
+          `${prefix}autorecordtyping on 5`
+        ) +
+        fmt(
           'Anti-Delete Recovery',
           'Private-chat recovery is owner-controlled; group recovery is configurable by that group’s admins. Recovered messages go to the configured owner DM.',
           settings.antidelete ? '✅ ON' : '❌ OFF',
@@ -165,6 +172,13 @@ export default {
           settings.autosavestatus === true || settings.autosavestatus === 'true' || settings.autosavestatus === 1 ? '✅ ON' : '❌ OFF',
           `${prefix}autosavestatus on/off`,
           `${prefix}autosavestatus on`
+        ) +
+        fmt(
+          'Anti-Delete Status',
+          'Copies incoming statuses to the configured owner DM immediately so they remain available if removed.',
+          settings.antideletestatus === true || settings.antideletestatus === 'true' || settings.antideletestatus === 1 ? '✅ ON' : '❌ OFF',
+          `${prefix}antideletestatus on/off`,
+          `${prefix}antideletestatus on`
         ) +
         fmt(
           'Stealth Mode',

@@ -104,6 +104,7 @@ import { getBannedUsers, banUser, mapLidToPhone, getPhoneFromLid, getGroupSettin
 import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
 import { isAntiDeleteEnabled, rememberAntiDeleteMessage, takeAntiDeleteMessage } from './lib/antiDelete.js';
+import { simulateAutoRecordTyping } from './lib/autoRecordTyping.js';
 import { botname } from './config/settings.js';
 import { DateTime } from 'luxon';
 import { commands, totalCommands, commandsReady } from './handlers/commandHandler.js';
@@ -1123,6 +1124,7 @@ async function startToxic() {
                   const effectiveSender = mek.key.fromMe ? (client.user?.id || sender) : sender;
                   const cleanSender = effectiveSender && effectiveSender.includes(':') && !effectiveSender.endsWith('@lid') ? effectiveSender.split(':')[0] + '@' + effectiveSender.split('@')[1] : effectiveSender;
                   const nfM = { ...mek, body: selectedCmd, text: selectedCmd, command, prefix: effectivePrefix, sender: cleanSender, from: remoteJid, chat: remoteJid, isGroup: remoteJid.endsWith('@g.us') };
+                  if (!mek.key.fromMe) await simulateAutoRecordTyping(client, remoteJid, settings);
                   if (await handleCategoryMenuReply({ client, m: nfM, body: selectedCmd, prefix: effectivePrefix })) continue;
                   toxic(client, nfM, { type: "notify" }, store).catch(e => console.log('❌ [TOXIC INTERACTIVE]:', e.message));
                   continue;
@@ -1139,11 +1141,12 @@ async function startToxic() {
               const effectiveSenderL = mek.key.fromMe ? (client.user?.id || sender) : sender;
               const cleanSender = effectiveSenderL && effectiveSenderL.includes(':') && !effectiveSenderL.endsWith('@lid') ? effectiveSenderL.split(':')[0] + '@' + effectiveSenderL.split('@')[1] : effectiveSenderL;
               const listM = { ...mek, body: selectedCmd, text: selectedCmd, command, prefix: effectivePrefix, sender: cleanSender, from: remoteJid, chat: remoteJid, isGroup: remoteJid.endsWith('@g.us') };
+              if (!mek.key.fromMe) await simulateAutoRecordTyping(client, remoteJid, settings);
               if (await handleCategoryMenuReply({ client, m: listM, body: selectedCmd, prefix: effectivePrefix })) continue;
               toxic(client, listM, { type: "notify" }, store).catch(e => console.log('❌ [TOXIC LIST]:', e.message));
               setImmediate(() => {
                   if (settings?.autoread === true || settings?.autoread === 'true' || settings?.autoread === 1) { client.readMessages([mek.key]).catch(() => {}); }
-                  if (remoteJid.endsWith('@s.whatsapp.net') && presence && presence !== 'off') {
+                  if (remoteJid.endsWith('@s.whatsapp.net') && presence && presence !== 'off' && settings?.autorecordtyping !== true) {
                     try {
                       if (presence === 'online') client.sendPresenceUpdate('available', remoteJid).catch(() => {});
                       else if (presence === 'typing') client.sendPresenceUpdate('composing', remoteJid).catch(() => {});
@@ -1203,10 +1206,11 @@ async function startToxic() {
               if (_sec) rememberPoll(remoteJid, mek.key.id, _sec, _creator, { participantAlt: _key.participantAlt || '', remoteJidAlt: _key.remoteJidAlt || '', addressingMode: _key.addressingMode || '', options: _opts });
             }
           } catch {}
+          if (!mek.key.fromMe) await simulateAutoRecordTyping(client, remoteJid, settings);
           toxic(client, m, { type: "notify" }, store).catch(e => console.log('❌ [TOXIC ASYNC]:', e.message));
           setImmediate(() => {
               if (settings?.autoread === true || settings?.autoread === 'true' || settings?.autoread === 1) { client.readMessages([mek.key]).catch(() => {}); }
-              if (remoteJid.endsWith('@s.whatsapp.net') && presence && presence !== 'off') {
+              if (remoteJid.endsWith('@s.whatsapp.net') && presence && presence !== 'off' && settings?.autorecordtyping !== true) {
                 try {
                   if (presence === 'online') client.sendPresenceUpdate('available', remoteJid).catch(() => {});
                   else if (presence === 'typing') client.sendPresenceUpdate('composing', remoteJid).catch(() => {});

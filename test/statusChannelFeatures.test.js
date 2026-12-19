@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractStatusPayload, getStatusDedupeKey, isStatusBroadcast } from '../Guru Tech/lib/statusCapture.js';
+import { extractStatusPayload, getStatusCaptureLabel, getStatusDedupeKey, isStatusBroadcast } from '../Guru Tech/lib/statusCapture.js';
 import { isAutoReactEnabled, isNewsletterJid } from '../Guru Tech/lib/channelAutoReact.js';
 
  test('status capture unwraps a view-once image and preserves its caption', () => {
@@ -30,6 +30,13 @@ test('status capture identifies broadcasts and generates sender-aware deduplicat
     assert.equal(getStatusDedupeKey(status), '15551234567@s.whatsapp.net:STATUS-1');
     assert.equal(isStatusBroadcast({ key: { remoteJid: '15551234567@s.whatsapp.net' } }), false);
     assert.equal(getStatusDedupeKey({ key: {} }), null);
+});
+
+test('anti-delete status enables immediate capture and labels protected copies', () => {
+    assert.equal(getStatusCaptureLabel({}), null);
+    assert.equal(getStatusCaptureLabel({ autosavestatus: true }), '📥 WhatsApp status saved');
+    assert.equal(getStatusCaptureLabel({ antideletestatus: 'on' }), '🛡️ WhatsApp status copied for Anti-Delete Status protection');
+    assert.equal(getStatusCaptureLabel({ autosavestatus: true, antideletestatus: true }), '🛡️ WhatsApp status copied for Anti-Delete Status protection');
 });
 
 test('channel auto-reaction recognizes any newsletter JID and respects off settings', () => {

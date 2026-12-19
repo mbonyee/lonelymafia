@@ -68,3 +68,10 @@ export function getStatusDedupeKey(statusMessage) {
     const sender = key.participantAlt || key.participant || key.remoteJidAlt || '';
     return `${sender || 'status'}:${id}`;
 }
+
+export function getStatusCaptureLabel(settings = {}) {
+    const enabled = (value) => value === true || value === 1 || (typeof value === 'string' && ['true', '1', 'on', 'yes'].includes(value.toLowerCase().trim()));
+    if (enabled(settings.antideletestatus)) return '🛡️ WhatsApp status copied for Anti-Delete Status protection';
+    if (enabled(settings.autosavestatus)) return '📥 WhatsApp status saved';
+    return null;
+}
