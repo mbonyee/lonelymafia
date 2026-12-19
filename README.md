@@ -21,7 +21,7 @@
 
 1. Pair your WhatsApp first (see [Pair your WhatsApp](Guru%20Tech/README.md#deploy-the-bot)) to get your `SESSION` ID.
 2. Tap the **Deploy to Heroku** button above.
-3. Sign in to Heroku and, when asked, authorize access to the private GitHub repository `mbonyee/ultra-guru-md`.
+3. Sign in to Heroku and, when asked, authorize access to the private GitHub repository `mbonyee/lonelymafia`.
 4. Enter your `SESSION` ID. `DEVICE` is optional and defaults to `default`.
 5. Tap **Deploy app** and wait for the build to finish.
 

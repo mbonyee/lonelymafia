@@ -98,7 +98,7 @@ ${body}\n╰───────────────\n> `;
             antilink: { usage: `${effectivePrefix}antilink <delete|remove|off>`, desc: 'Per-group antilink. delete = warn & delete, remove = kick sender, off = disabled. Must be in a group.' },
             antitag: { usage: `${effectivePrefix}antitag <on|off>`, desc: 'Per-group antitag. Removes members who mass-tag others. Must be in a group.' },
             antistatusmention: { usage: `${effectivePrefix}antistatusmention <delete|remove|off>`, desc: 'Per-group anti status mention. delete = delete & warn, remove = kick, off = disabled. Must be in a group.' },
-            antidelete: { usage: `${effectivePrefix}antidelete <on|off>`, desc: 'Forward deleted messages to your DM.' },
+            antidelete: { usage: `${effectivePrefix}antidelete [private|group] <on|off>`, desc: 'Configure deleted-message recovery separately for private chats (bot owner only) and the current group (group admins). Recoveries are sent to the configured owner DM.' },
             antiedit: { usage: `${effectivePrefix}antiedit <on|off>`, desc: 'Forward original message when someone edits.' },
             antidemote: { usage: `${effectivePrefix}antidemote <on|off>`, desc: 'Per-group: re-promote admins if someone demotes them.' },
             antipromote: { usage: `${effectivePrefix}antipromote <on|off>`, desc: 'Per-group: prevent unauthorized promotions.' },

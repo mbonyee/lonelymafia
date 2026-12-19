@@ -100,9 +100,10 @@ import { formatOutgoingContent, formatOutgoingPayloadDeep, stripPoweredByDeep, a
 import authenticationn from './auth/auth.js';
 import { smsg } from './handlers/smsg.js';
 import { rememberPoll } from './lib/pollSecrets.js';
-import { getBannedUsers, banUser, mapLidToPhone, getPhoneFromLid } from './database/config.js';
+import { getBannedUsers, banUser, mapLidToPhone, getPhoneFromLid, getGroupSettings } from './database/config.js';
 import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
+import { isAntiDeleteEnabled, rememberAntiDeleteMessage, takeAntiDeleteMessage } from './lib/antiDelete.js';
 import { botname } from './config/settings.js';
 import { DateTime } from 'luxon';
 import { commands, totalCommands, commandsReady } from './handlers/commandHandler.js';
@@ -963,6 +964,15 @@ async function startToxic() {
             continue;
           }
 
+          if (mek.message && !mek.key.fromMe) {
+            const _antiChat = mek.key.remoteJid || mek.key.remoteJidAlt || '';
+            let _antiGroupSettings = null;
+            if (_antiChat.endsWith('@g.us')) _antiGroupSettings = await getGroupSettings(_antiChat);
+            if (isAntiDeleteEnabled(_antiChat, getCachedSettingsSync(), _antiGroupSettings)) {
+              rememberAntiDeleteMessage(mek);
+            }
+          }
+
           if ((mek.key.remoteJid === 'status@broadcast' || mek.key.remoteJidAlt === 'status@broadcast') && !mek.key.fromMe) {
             void autoSaveStatus(client, mek).catch((error) => console.warn('[AUTOSAVESTATUS]:', error?.message || error));
             (async () => {
@@ -1211,6 +1221,33 @@ async function startToxic() {
     client.ev.on("messages.update", (updates) => {
       Promise.all(updates.map(async (update) => {
         try {
+          if (update.key && update.update?.messageStubType === 1 && update.key.remoteJid !== 'status@broadcast') {
+            const _deletedChat = update.key.remoteJid || update.key.remoteJidAlt || '';
+            const _deletedId = update.key.id;
+            const _original = takeAntiDeleteMessage(_deletedChat, _deletedId);
+            if (_original) {
+              const _globalSettings = await getCachedSettings();
+              const _groupSettings = _deletedChat.endsWith('@g.us') ? await getGroupSettings(_deletedChat) : null;
+              if (!isAntiDeleteEnabled(_deletedChat, _globalSettings, _groupSettings)) return;
+
+              const _ownerNumber = String(process.env.OWNER_NUMBER || '').replace(/\D/g, '');
+              if (!_ownerNumber) {
+                console.warn('[ANTIDELETE] OWNER_NUMBER is not configured; skipped forwarding a deleted message.');
+                return;
+              }
+
+              const _ownerJid = `${_ownerNumber}@s.whatsapp.net`;
+              const _senderJid = update.key.participantAlt || update.key.participant || _deletedChat;
+              const _senderLabel = _senderJid.split('@')[0].split(':')[0];
+              const _chatLabel = _deletedChat.endsWith('@g.us') ? `group ${_deletedChat}` : 'private chat';
+              await client.sendMessage(_ownerJid, {
+                text: `Anti-Delete recovered a message from ${_chatLabel}.\nSender: ${_senderLabel}`,
+                mentions: _senderJid.includes('@') ? [_senderJid] : []
+              });
+              await client.sendMessage(_ownerJid, { forward: _original });
+            }
+          }
+
           if (update.key && update.key.remoteJid === "status@broadcast" && update.update?.messageStubType === 1) {
             const settings = await getCachedSettings();
             client.sessionConfig.autoViewStatus = settings?.autoview === true || settings?.autoview === 'true' || settings?.autoview === 1;

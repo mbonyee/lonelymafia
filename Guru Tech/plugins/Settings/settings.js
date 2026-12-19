@@ -105,10 +105,10 @@ export default {
         ) +
         fmt(
           'Anti-Delete Recovery',
-          'Recovers and forwards deleted messages to your DM.',
+          'Private-chat recovery is owner-controlled; group recovery is configurable by that group’s admins. Recovered messages go to the configured owner DM.',
           settings.antidelete ? '✅ ON' : '❌ OFF',
-          `${prefix}antidelete on/off`,
-          `${prefix}antidelete on`
+          `${prefix}antidelete private on/off | ${prefix}antidelete group on/off`,
+          `${prefix}antidelete private on`
         ) +
         fmt(
           'Anti-Edit Tracker',

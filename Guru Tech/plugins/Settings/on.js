@@ -48,7 +48,7 @@ const _isOwner = (m, settings) => {
     return senderNum === ownerEnv || senderNum === devNum || sudoNums.includes(senderNum.slice(-12));
 };
 
-const isGroupAdmin = (m) => m.isAdmin || m.isBotAdmin || false;
+const isGroupAdmin = (m) => m.isAdmin === true;
 
 export default {
     name: 'on',
@@ -62,7 +62,7 @@ export default {
         const isGroup = m.chat?.endsWith('@g.us');
 
         if (!key) {
-            const botLines = Object.entries(BOT).map(([k, l]) => `│ • *${prefix}on ${k}*`).join('\n');
+            const botLines = Object.entries(BOT).filter(([k]) => !isGroup || k !== 'antidelete').map(([k]) => `│ • *${prefix}on ${k}*`).join('\n');
             const grpLines = isGroup
                 ? '\n│ \n│ 🔷 *Group Settings*\n' + [...Object.entries(GROUP), ...Object.entries(GROUP_MODE)].map(([k, v]) => `│ • *${prefix}on ${k}*  (${typeof v === 'string' ? v : v.label})`).join('\n')
                 : '';
@@ -72,7 +72,7 @@ export default {
 
         const settings = await getSettings();
 
-        if (BOT[key] !== undefined) {
+        if (BOT[key] !== undefined && !(isGroup && key === 'antidelete')) {
             if (!_isOwner(m, settings)) {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 return sendInteractive(client, m, fmt('Only the bot owner can change bot settings.'));

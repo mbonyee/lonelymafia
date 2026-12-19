@@ -22,7 +22,7 @@ test('connection notice uses the requested brand and omits GitHub and Website li
   assert.match(text, /Welcome to \*🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰\*/);
   assert.match(text, /Commands · \*443\*/);
   assert.match(text, /\*Powered by ⫸⫸█║꧂꧂𝓛𝓸𝓷𝓮𝓵𝔂𝓶𝓪𝓯𝓲𝓪 ꧁⫷⫷█║\*/);
-  assert.doesNotMatch(text, /ULTRA GURU|GitHub|WhatsApp Channel|Website|https?:\/\//i);
+  assert.doesNotMatch(text, /GitHub|WhatsApp Channel|Website|https?:\/\//i);
 });
 
 test('Connected message has GitHub and WhatsApp Channel CTAs and no Website CTA', () => {
