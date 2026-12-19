@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCategorySelectorButton, buildMenuButtons, buildMenuProductHeader, MENU_DEPLOY_URL, MENU_LINKS, renderMainMenu } from '../Guru Tech/lib/menuNavigation.js';
+import { buildCategorySelectorButton, buildMenuButtons, buildMenuProductHeader, MENU_DEPLOY_URL, MENU_LINKS, renderCategoryMenu, renderMainMenu } from '../Guru Tech/lib/menuNavigation.js';
 
 test('main menu keeps its category selector and adds one deploy CTA to Guru Host', () => {
   const buttons = buildMenuButtons({ mainMenu: true });
@@ -41,11 +41,27 @@ test('main menu image product card opens the configured official website', () =>
 
 test('dashboard omits the category list and keeps the category selector', () => {
   const text = renderMainMenu({ m: { pushName: 'BEN 10' }, prefix: '.' });
-  assert.match(text, /Full command list/);
+  assert.match(text, /^┏▣ ◈ \*DASHBOARD\* ◈/);
+  assert.match(text, /┃ \*ᴘʀᴇғɪx\* : \[ \. \]/);
+  assert.match(text, /┗▣$/);
+  assert.match(text, /\.all menu/);
   assert.doesNotMatch(text, /CATEGORIES|GENERAL|DOWNLOADER|SETTINGS|UTILITY|01 GENERAL|reply 01–15/);
 
   const selector = JSON.parse(buildCategorySelectorButton().buttonParamsJson);
   const rows = selector.sections[0].rows;
   assert.equal(rows.length, 15);
   assert.equal(rows[0].id, 'lonelymafia:category:general');
+});
+
+test('category menu uses the requested box-and-arrow style and retains command help text', () => {
+  const text = renderCategoryMenu(
+    { label: 'AI', emoji: '🧠' },
+    [{ name: 'gpt', description: 'Chat with AI' }],
+    '.'
+  );
+
+  assert.match(text, /^┏▣ ◈ \*🧠 AI MENU\* ◈/);
+  assert.match(text, /│➽ \*\.gpt\*/);
+  assert.match(text, /Usage:_ Chat with AI/);
+  assert.match(text, /┗▣$/);
 });

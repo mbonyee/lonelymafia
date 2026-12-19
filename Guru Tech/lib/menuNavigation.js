@@ -327,17 +327,15 @@ export function renderMainMenu(context = {}, now = new Date()) {
   const displayName = String(m.pushName || 'there').replace(/[\r\n]/g, ' ').trim() || 'there';
   const cleanPrefix = prefix || 'None';
   return [
-    `╭•─⛓ *DASHBOARD* ⛓─•╮`,
-    `⛓ ▣ 👤 Hey *${displayName}* — *${greeting}*`,
-    `⛓ ▣ 📅 *${dateText}* · 🕐 *${timeText}*`,
-    `⛓`,
-    `⛓ ▣ 🔑 Prefix · *${cleanPrefix}*`,
-    `⛓ ▣ 🛠️ Mode · *${String(mode || 'PUBLIC').toUpperCase()}*`,
-    `⛓ ▣ 📡 Channel · *${CHANNEL_JID}*`,
-    `⛓`,
-    `⛓ ▣ ✨ Full command list · _type ${prefix || '.'}all menu_`,
-    `⛓`,
-    `╰•─⛓━━━━━━━━━━⛓─•╯`
+    `┏▣ ◈ *DASHBOARD* ◈`,
+    `┃ *ᴜsᴇʀ* : *${displayName}*`,
+    `┃ *ɢʀᴇᴇᴛɪɴɢ* : *${greeting}*`,
+    `┃ *ᴅᴀᴛᴇ* : ${dateText} · *ᴛɪᴍᴇ* : ${timeText}`,
+    `┃ *ᴘʀᴇғɪx* : [ ${cleanPrefix} ]`,
+    `┃ *ᴍᴏᴅᴇ* : *${String(mode || 'PUBLIC').toUpperCase()}*`,
+    `┃ *ᴄʜᴀɴɴᴇʟ* : *${CHANNEL_JID}*`,
+    `┃ *ғᴜʟʟ ᴄᴏᴍᴍᴀɴᴅ ʟɪsᴛ* : _type ${prefix || '.'}all menu_`,
+    `┗▣`
   ].join('\n');
 }
 
@@ -348,19 +346,19 @@ export function renderCategoryMenu(category, commands = [], prefix = '.') {
     const commandText = `*${prefix || ''}${command.name}*`;
     const usage = command.description || `Try ${prefix || ''}${command.name} with its required arguments.`;
     return [
-      `⛓ ▣ ${emoji} ${commandText}`,
-      `⛓ _Usage:_ ${usage}`
+      `│➽ ${commandText}`,
+      `│   _Usage:_ ${usage}`
     ];
   });
-  if (rows.length === 0) rows.push('⛓ ▣ No commands are registered here yet.');
-  rows.push(`⛓ ▣ *${commands.length} COMMAND${commands.length === 1 ? '' : 'S'}*`);
+  if (rows.length === 0) rows.push('│➽ No commands are registered here yet.');
 
   return [
-    `╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · ${label}* ⛓─•╮`,
-    `⛓ ▣ ${emoji} *${label}*`,
-    `⛓ ▣ 📡 Channel · *${CHANNEL_JID}*`,
+    `┏▣ ◈ *${emoji} ${label} MENU* ◈`,
+    `┃ *ᴄᴀᴛᴇɢᴏʀʏ* : *${label}*`,
+    `┃ *ᴄʜᴀɴɴᴇʟ* : *${CHANNEL_JID}*`,
     ...rows,
-    `╰•─⛓━━━━━━━━━━⛓─•╯`
+    `┃ *ᴛᴏᴛᴀʟ* : *${commands.length} COMMAND${commands.length === 1 ? '' : 'S'}*`,
+    `┗▣`
   ].join('\n');
 }
 
@@ -486,15 +484,14 @@ export async function sendCategoryMenu(context = {}, categoryOrId) {
 
 function renderCategorySelector(prefix = '.') {
   const categories = MENU_CATEGORIES.map((category, index) =>
-    `⛓ ▣ ${String(index + 1).padStart(2, '0')}  ${category.emoji} *${category.label}*`
+    `│➽ ${String(index + 1).padStart(2, '0')}  ${category.emoji} *${category.label}*`
   ).join('\n');
   return [
-    '╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · CATEGORIES* ⛓─•╮',
-    '⛓ ▣ Choose a category from the list below.',
-    `⛓ ▣ If the list does not open, reply *01–${MENU_CATEGORIES.length}* or type *${prefix || '.'}all menu*.`,
-    '⛓',
+    '┏▣ ◈ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · CATEGORIES* ◈',
+    '┃ Choose a category from the list below.',
+    `┃ If the list does not open, reply *01–${MENU_CATEGORIES.length}* or type *${prefix || '.'}all menu*.`,
     categories,
-    '╰•─⛓━━━━━━━━━━⛓─•╯'
+    '┗▣'
   ].join('\n');
 }
 
@@ -539,22 +536,24 @@ export async function sendAllCategorizedMenu(context = {}) {
   const sections = [];
   for (const category of MENU_CATEGORIES) {
     const commands = await getCategoryCommands(category);
-    sections.push(`⛓ ▣ *${category.emoji} ${category.label}*`);
+    sections.push('', `┏▣ ◈ *${category.emoji} ${category.label} MENU* ◈`);
     if (!commands.length) {
-      sections.push('⛓ _No commands are registered here yet._');
+      sections.push('│➽ _No commands are registered here yet._');
+      sections.push('┗▣');
       continue;
     }
     for (const command of commands) {
       const description = command.description ? ` — _${command.description}_` : '';
-      sections.push(`⛓ *${prefix || ''}${command.name}*${description}`);
+      sections.push(`│➽ *${prefix || ''}${command.name}*${description}`);
     }
+    sections.push('┗▣');
   }
   const text = [
-    '╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · FULL MENU* ⛓─•╮',
-    `⛓ _${MENU_CATEGORIES.length} categories · all commands listed by category_`,
-    `⛓ ▣ 📡 Channel · *${CHANNEL_JID}*`,
+    '┏▣ ◈ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · FULL MENU* ◈',
+    `┃ *ᴄᴀᴛᴇɢᴏʀɪᴇs* : *${MENU_CATEGORIES.length}* · all commands listed by category`,
+    `┃ *ᴄʜᴀɴɴᴇʟ* : *${CHANNEL_JID}*`,
+    '┗▣',
     ...sections,
-    '╰•─⛓━━━━━━━━━━⛓─•╯'
   ].join('\n');
   return client.sendMessage(m.chat, { text, ...(m.sender ? { mentions: [m.sender] } : {}) }, m.key ? { quoted: m } : {});
 }
@@ -598,9 +597,9 @@ export async function handleCategoryMenuReply({ client, m, body, prefix = '.' } 
 
   const category = resolveCategorySelection(selectionText);
   if (!category) {
-    const text = `╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · MENU* ⛓─•╮
-⛓ ▣ Reply with a number from *01–${MENU_CATEGORIES.length}*.
-╰•─⛓━━━━━━━━━━⛓─•╯`;
+    const text = `┏▣ ◈ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · MENU* ◈
+┃ Reply with a number from *01–${MENU_CATEGORIES.length}*.
+┗▣`;
     await client.sendMessage(m.chat, { text: formatOutgoingText(text) }, m.key ? { quoted: m } : {});
     return true;
   }
