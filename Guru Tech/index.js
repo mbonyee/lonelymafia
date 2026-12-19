@@ -104,7 +104,8 @@ import { mapLidToPhone, getPhoneFromLid, getGroupSettings } from './database/con
 import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
 import { isAntiDeleteEnabled, rememberAntiDeleteMessage, restoreDeletedMessage, takeAntiDeleteMessage } from './lib/antiDelete.js';
-import { simulateAutoRecordTyping } from './lib/autoRecordTyping.js';
+import { getAntiDeletePrivateRecipients, getAntiDeleteRoute, restoreDeletedMessageToDm } from './lib/antiDelete.js';
+import { isAutoRecordTypingEnabled, simulateAutoRecordTyping } from './lib/autoRecordTyping.js';
 import { recordWarmupActivity } from './lib/warmupActivity.js';
 import { isSettingEnabled } from './lib/statusAutomation.js';
 import { resolveAntiCallPolicy } from './lib/antiCallPolicy.js';
@@ -118,7 +119,7 @@ import connectionHandler from './handlers/connectionHandler.js';
 import toxic from './src/toxic.js';
 import antiviewonce from './features/antiviewonce.js';
 import autoSaveStatus from './features/autosavestatus.js';
-import { isAutoReactEnabled, isNewsletterJid } from './lib/channelAutoReact.js';
+import { isNewsletterJid } from './lib/channelAutoReact.js';
 import antibot from './features/antibot.js';
 import './features/cleanup.js';
 import ffmpegInstaller from '@ffmpeg-installer/ffmpeg';
@@ -139,7 +140,6 @@ if (!fs.existsSync(sessionName)) {
 console.clear();
 
 const CHANNEL_JID = '120363408668355773@newsletter';
-const CHANNEL_EMOJIS = ['❤️', '🫪', '👍🏻', '🤩', '⚡', '🗿', '😮'];
 const DEV_NUMBER = String(process.env.OWNER_NUMBER || '').replace(/\D/g, '');
 
 let currentSock = null;
@@ -987,7 +987,7 @@ async function startToxic() {
               }
               void autoSaveStatus(client, mek).catch((error) => console.warn('[AUTOSAVEGROUPSTATUS]:', error?.message || error));
             }
-            const _antiChat = mek.key.remoteJid || mek.key.remoteJidAlt || '';
+            const _antiChat = mek.key.remoteJidAlt || mek.key.remoteJid || '';
             let _antiGroupSettings = null;
             if (_antiChat.endsWith('@g.us')) _antiGroupSettings = await getGroupSettings(_antiChat);
             if (isAntiDeleteEnabled(_antiChat, getCachedSettingsSync(), _antiGroupSettings)) {
@@ -1080,7 +1080,7 @@ async function startToxic() {
           }
           const settings = getCachedSettingsSync();
           getCachedSettings().catch(() => {});
-          const { autolike, autoview, presence, autolikeemoji, autoreact } = settings;
+          const { autolike, autoview, presence, autolikeemoji } = settings;
           try { client.sessionConfig.autoViewStatus = autoview === true || autoview === 'true' || autoview === 1; } catch {}
           if (remoteJid === "status@broadcast") {
             (async () => {
@@ -1094,24 +1094,7 @@ async function startToxic() {
             })();
             continue;
           }
-          if (isNewsletterJid(remoteJid)) {
-            if (!isAutoReactEnabled(autoreact)) continue;
-            (async () => {
-              try {
-                const messageId = mek.key?.server_id || mek.newsletterServerId || mek.key.id;
-                if (!messageId || !client?.user?.id) {
-                  return;
-                }
-                const emoji = CHANNEL_EMOJIS[Math.floor(Math.random() * CHANNEL_EMOJIS.length)];
-                const delay = 3000 + Math.floor(Math.random() * 7000);
-                await new Promise(r => setTimeout(r, delay));
-                if (typeof client.newsletterReactMessage === 'function') {
-                  await client.newsletterReactMessage(remoteJid, messageId.toString(), emoji);
-                }
-              } catch (e) {}
-            })();
-            continue;
-          }
+          if (isNewsletterJid(remoteJid)) continue;
           if (!mek.message) continue;
           mek.message = Object.keys(mek.message)[0] === "ephemeralMessage" ? mek.message.ephemeralMessage.message : mek.message;
           if (!mek.message) continue;
@@ -1145,7 +1128,7 @@ async function startToxic() {
                   const effectiveSender = mek.key.fromMe ? (client.user?.id || sender) : sender;
                   const cleanSender = effectiveSender && effectiveSender.includes(':') && !effectiveSender.endsWith('@lid') ? effectiveSender.split(':')[0] + '@' + effectiveSender.split('@')[1] : effectiveSender;
                   const nfM = { ...mek, body: selectedCmd, text: selectedCmd, command, prefix: effectivePrefix, sender: cleanSender, from: remoteJid, chat: remoteJid, isGroup: remoteJid.endsWith('@g.us') };
-                  if (!mek.key.fromMe) await simulateAutoRecordTyping(client, remoteJid, settings);
+                  if (!mek.key.fromMe) await simulateAutoRecordTyping(client, remoteJid, settings, undefined, nfM.sender);
                   if (await handleCategoryMenuReply({ client, m: nfM, body: selectedCmd, prefix: effectivePrefix })) continue;
                   toxic(client, nfM, { type: "notify" }, store).catch(e => console.log('❌ [TOXIC INTERACTIVE]:', e.message));
                   continue;
@@ -1162,12 +1145,12 @@ async function startToxic() {
               const effectiveSenderL = mek.key.fromMe ? (client.user?.id || sender) : sender;
               const cleanSender = effectiveSenderL && effectiveSenderL.includes(':') && !effectiveSenderL.endsWith('@lid') ? effectiveSenderL.split(':')[0] + '@' + effectiveSenderL.split('@')[1] : effectiveSenderL;
               const listM = { ...mek, body: selectedCmd, text: selectedCmd, command, prefix: effectivePrefix, sender: cleanSender, from: remoteJid, chat: remoteJid, isGroup: remoteJid.endsWith('@g.us') };
-              if (!mek.key.fromMe) await simulateAutoRecordTyping(client, remoteJid, settings);
+              if (!mek.key.fromMe) await simulateAutoRecordTyping(client, remoteJid, settings, undefined, listM.sender);
               if (await handleCategoryMenuReply({ client, m: listM, body: selectedCmd, prefix: effectivePrefix })) continue;
               toxic(client, listM, { type: "notify" }, store).catch(e => console.log('❌ [TOXIC LIST]:', e.message));
               setImmediate(() => {
                   if (settings?.autoread === true || settings?.autoread === 'true' || settings?.autoread === 1) { client.readMessages([mek.key]).catch(() => {}); }
-                  if (remoteJid.endsWith('@s.whatsapp.net') && presence && presence !== 'off' && settings?.autorecordtyping !== true) {
+                  if (remoteJid.endsWith('@s.whatsapp.net') && presence && presence !== 'off' && !isAutoRecordTypingEnabled(settings, listM.sender)) {
                     try {
                       if (presence === 'online') client.sendPresenceUpdate('available', remoteJid).catch(() => {});
                       else if (presence === 'typing') client.sendPresenceUpdate('composing', remoteJid).catch(() => {});
@@ -1227,11 +1210,11 @@ async function startToxic() {
               if (_sec) rememberPoll(remoteJid, mek.key.id, _sec, _creator, { participantAlt: _key.participantAlt || '', remoteJidAlt: _key.remoteJidAlt || '', addressingMode: _key.addressingMode || '', options: _opts });
             }
           } catch {}
-          if (!mek.key.fromMe) await simulateAutoRecordTyping(client, remoteJid, settings);
+          if (!mek.key.fromMe) await simulateAutoRecordTyping(client, remoteJid, settings, undefined, m.sender);
           toxic(client, m, { type: "notify" }, store).catch(e => console.log('❌ [TOXIC ASYNC]:', e.message));
           setImmediate(() => {
               if (settings?.autoread === true || settings?.autoread === 'true' || settings?.autoread === 1) { client.readMessages([mek.key]).catch(() => {}); }
-              if (remoteJid.endsWith('@s.whatsapp.net') && presence && presence !== 'off' && settings?.autorecordtyping !== true) {
+              if (remoteJid.endsWith('@s.whatsapp.net') && presence && presence !== 'off' && !isAutoRecordTypingEnabled(settings, m.sender)) {
                 try {
                   if (presence === 'online') client.sendPresenceUpdate('available', remoteJid).catch(() => {});
                   else if (presence === 'typing') client.sendPresenceUpdate('composing', remoteJid).catch(() => {});
@@ -1247,16 +1230,22 @@ async function startToxic() {
       Promise.all(updates.map(async (update) => {
         try {
           if (update.key && update.update?.messageStubType === 1 && update.key.remoteJid !== 'status@broadcast') {
-            const _deletedChat = update.key.remoteJid || update.key.remoteJidAlt || '';
+            const _deletedChat = update.key.remoteJidAlt || update.key.remoteJid || '';
             const _deletedId = update.key.id;
             const _original = takeAntiDeleteMessage(_deletedChat, _deletedId);
             if (_original) {
               const _globalSettings = await getCachedSettings();
               const _groupSettings = _deletedChat.endsWith('@g.us') ? await getGroupSettings(_deletedChat) : null;
+              const _route = getAntiDeleteRoute(_deletedChat, _globalSettings, _groupSettings);
               if (!isAntiDeleteEnabled(_deletedChat, _globalSettings, _groupSettings)) return;
 
               const _senderJid = update.key.participantAlt || update.key.participant || _deletedChat;
-              await restoreDeletedMessage(client, _deletedChat, _original, _senderJid);
+              if (_deletedChat.endsWith('@g.us') && _route === 'private') {
+                const _recipients = getAntiDeletePrivateRecipients(_globalSettings, _deletedChat);
+                await Promise.all(_recipients.map((recipient) => restoreDeletedMessageToDm(client, recipient, _deletedChat, _original, _senderJid)));
+              } else {
+                await restoreDeletedMessage(client, _deletedChat, _original, _senderJid);
+              }
             }
           }
 

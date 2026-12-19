@@ -69,11 +69,11 @@ test('status-save exclusions normalize numbers and match PN/LID-style author ids
     assert.equal(isStatusPersonExcluded('254700111223:5@lid', ['254700111222']), false);
 });
 
-test('channel auto-reaction recognizes any newsletter JID and respects off settings', () => {
+test('newsletter JIDs are recognized but channel auto-reactions are always disabled', () => {
     assert.equal(isNewsletterJid('120363000000000000@newsletter'), true);
     assert.equal(isNewsletterJid('12345@s.whatsapp.net'), false);
-    assert.equal(isAutoReactEnabled('channel'), true);
-    assert.equal(isAutoReactEnabled(true), true);
+    assert.equal(isAutoReactEnabled('channel'), false);
+    assert.equal(isAutoReactEnabled(true), false);
     assert.equal(isAutoReactEnabled('off'), false);
     assert.equal(isAutoReactEnabled(false), false);
 });

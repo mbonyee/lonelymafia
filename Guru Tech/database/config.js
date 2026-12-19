@@ -283,10 +283,10 @@ async function getSettings() {
     const defaults = {
         prefix: '.', mode: 'public', botname: '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰', startmessage: true,
         chatbotpm: false, autoview: true, autolike: true, autolikeemoji: 'random', autoread: false, antidelete: false, stealth: false,
-        autoai: false, toxicagent: false, anticall: false, anticall_users: {}, antiviewonce: true, autoreact: 'channel', autosavestatus: false, antideletestatus: false,
+        autoai: false, toxicagent: false, anticall: false, anticall_users: {}, antiviewonce: true, autoreact: false, autosavestatus: false, antideletestatus: false,
         autoviewgroupstatus: false, autoreactgroupstatus: false, autosavegroupstatus: false,
-        statussaveexcluded: [], statusdelay: 'off', warmup_users: {},
-        autorecordtyping: false, autorecordtyping_seconds: 5
+        statussaveexcluded: [], statusdelay: 'off', warmup_users: {}, antidelete_private_users: {}, antidelete_routes: {},
+        autorecordtyping: false, autorecordtyping_seconds: 5, autorecordtyping_users: {}
     };
     const s = { ...defaults };
     for (const r of rows) {

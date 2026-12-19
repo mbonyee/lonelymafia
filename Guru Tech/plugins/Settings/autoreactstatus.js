@@ -2,57 +2,43 @@ import { getSettings, updateSetting } from '../../database/config.js';
 import ownerMiddleware from '../../utils/botUtil/Ownermiddleware.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 
-const MODES = {
-  channel: ['on', 'all', 'everywhere', 'enable', 'enabled', 'activate', 'activated', 'true', '1', 'yes', 'start', 'channel', 'dm', 'dms', 'private', 'pm', 'direct', 'gc', 'group', 'groups', 'groupchat'],
-  off: ['off', 'disable', 'disabled', 'deactivate', 'deactivated', 'false', '0', 'no', 'stop']
-};
-const LABEL = { channel: 'CHANNEL ONLY', off: 'OFF' };
-const DESC = { channel: 'Channel posts only will receive automatic reactions.', off: 'Automatic channel reactions are disabled.' };
+const ON_VALUES = new Set(['on', 'enable', 'enabled', 'activate', 'activated', 'true', '1', 'yes', 'start']);
+const OFF_VALUES = new Set(['off', 'disable', 'disabled', 'deactivate', 'deactivated', 'false', '0', 'no', 'stop']);
 const box = (message) => `╭─❏ 「 AUTOREACT STATUS 」\n│ ${message}\n╰───────────────\n> `;
 
-function modeOf(value) {
-  const normalized = String(value || '').toLowerCase().trim();
-  for (const [mode, values] of Object.entries(MODES)) {
-    if (values.includes(normalized)) return mode;
-  }
-  return null;
-}
-
-function currentMode(settings) {
-  const value = settings?.autoreact;
-  if (value === true || value === 1) return 'channel';
-  if (typeof value === 'string') {
-    const normalized = value.toLowerCase().trim();
-    if (normalized !== 'false' && normalized !== '0' && normalized !== 'off') return 'channel';
-  }
-  return 'off';
-}
-
-const statusLine = (mode) => mode === 'off' ? 'OFF ❌' : `ON (${LABEL[mode]}) ✅`;
+const isOn = (value) => value === true || value === 1 || value === 'true';
 
 export default async (context) => {
   await ownerMiddleware(context, async () => {
-    const { client, m, args, prefix } = context;
+    const { client, m, args = [], prefix = '.' } = context;
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
 
     try {
       const settings = await getSettings();
-      const mode = modeOf(args.join(' '));
+      const values = args.map((value) => String(value).toLowerCase().trim());
+      const current = isOn(settings.autolike);
       const usage = `Usage: ${prefix}autoreactstatus on | ${prefix}autoreactstatus off`;
 
-      if (!mode) {
-        await sendInteractive(client, m, box(`Channel posts: ${statusLine(currentMode(settings))}\n│ DMs and groups: OFF\n│ ${usage}`));
+      if (values.length === 0 || values[0] === 'status') {
+        await sendInteractive(client, m, box(`WhatsApp personal statuses: ${current ? 'ON ✅' : 'OFF ❌'}\n│ Channel posts: OFF\n│ ${usage}`));
+        return;
+      }
+      if (values.length !== 1 || (!ON_VALUES.has(values[0]) && !OFF_VALUES.has(values[0]))) {
+        await sendInteractive(client, m, box(usage));
         return;
       }
 
-      if (currentMode(settings) === mode) {
-        await sendInteractive(client, m, box(`Channel auto-react is already ${LABEL[mode]}.\n│ ${usage}`));
+      const enabled = ON_VALUES.has(values[0]);
+      if (current === enabled) {
+        await sendInteractive(client, m, box(`Status auto-reaction is already ${enabled ? 'ON' : 'OFF'}.\n│ ${usage}`));
         return;
       }
 
-      await updateSetting('autoreact', mode === 'off' ? false : mode);
+      await updateSetting('autolike', enabled);
+      // Clear the old newsletter mode so legacy configuration cannot imply channel reactions.
+      await updateSetting('autoreact', false);
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
-      await sendInteractive(client, m, box(`${LABEL[mode]}: ${DESC[mode]}\n│ ${usage}`));
+      await sendInteractive(client, m, box(`WhatsApp personal status reactions are now ${enabled ? 'ON ✅' : 'OFF ❌'}.\n│ Channel posts remain OFF.`));
     } catch (error) {
       await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       await sendInteractive(client, m, box(`Could not update the setting: ${error.message || 'try again later'}.`));

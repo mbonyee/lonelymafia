@@ -3,6 +3,7 @@ const MAX_CACHED_MESSAGES = 2500;
 const cachedMessages = new Map();
 const ON_VALUES = new Set(['on', 'enable', 'enabled', 'activate', 'activated', 'true', '1', 'yes', 'start']);
 const OFF_VALUES = new Set(['off', 'disable', 'disabled', 'deactivate', 'deactivated', 'false', '0', 'no', 'stop']);
+const ROUTES = new Set(['private', 'public', 'off']);
 
 function cacheKey(chatJid, messageId) {
   return JSON.stringify([chatJid, messageId]);
@@ -15,40 +16,94 @@ function isSupportedChat(chatJid) {
     (chatJid.endsWith('@g.us') || chatJid.endsWith('@s.whatsapp.net') || chatJid.endsWith('@lid') || chatJid.endsWith('@c.us'));
 }
 
+function isSupportedPrivateJid(jid) {
+  return typeof jid === 'string' && !jid.endsWith('@g.us') && isSupportedChat(jid);
+}
+
+function isEnabled(value) {
+  return value === true || value === 1 || value === 'true';
+}
+
+export function getAntiDeletePrivateRecipients(settings = {}, chatJid = '') {
+  if (!chatJid) return [];
+  const routes = settings?.antidelete_private_users;
+  const recipients = routes && typeof routes === 'object' ? routes[chatJid] : null;
+  if (!Array.isArray(recipients)) return [];
+  return [...new Set(recipients.filter(isSupportedPrivateJid))];
+}
+
+export function getAntiDeleteRoute(chatJid, settings = {}, groupSettings = {}) {
+  if (!isSupportedChat(chatJid)) return 'off';
+  const configured = settings?.antidelete_routes?.[chatJid];
+  if (ROUTES.has(configured)) return configured;
+
+  const privateRecipients = getAntiDeletePrivateRecipients(settings, chatJid);
+  if (chatJid.endsWith('@g.us')) {
+    if (privateRecipients.length) return 'private';
+    return isEnabled(groupSettings?.antidelete) ? 'public' : 'off';
+  }
+  if (privateRecipients.length || isEnabled(settings?.antidelete)) return 'public';
+  return 'off';
+}
+
 export function isAntiDeleteEnabled(chatJid, settings = {}, groupSettings = {}) {
-  if (!isSupportedChat(chatJid)) return false;
-  if (chatJid.endsWith('@g.us')) return groupSettings.antidelete === true || groupSettings.antidelete === 1 || groupSettings.antidelete === 'true';
-  return settings.antidelete === true || settings.antidelete === 1 || settings.antidelete === 'true';
+  return getAntiDeleteRoute(chatJid, settings, groupSettings) !== 'off';
 }
 
 export function parseAntiDeleteCommand(args = []) {
   const values = args.map((value) => String(value).toLowerCase().trim());
-  if (values.length === 0) return { type: 'status' };
+  if (values.length === 0 || values[0] === 'status') return { type: 'status' };
 
-  const explicitScope = values[0] === 'private' || values[0] === 'group';
-  const scope = explicitScope ? values[0] : 'private';
+  const explicitScope = ['private', 'public', 'group'].includes(values[0]);
+  const requestedScope = explicitScope ? values[0] : 'private';
+  const scope = requestedScope === 'group' ? 'public' : requestedScope;
   const action = explicitScope ? values[1] : values[0];
   const extraArgs = explicitScope ? values.slice(2) : values.slice(1);
+
+  if (explicitScope && action === undefined) return { type: 'set', scope, enabled: true };
   if (extraArgs.length || (!ON_VALUES.has(action) && !OFF_VALUES.has(action))) return { type: 'invalid' };
   return { type: 'set', scope, enabled: ON_VALUES.has(action) };
 }
 
 export function canManageAntiDeleteScope(scope, { isGroup = false, isAdmin = false, isOwner = false } = {}) {
-  if (scope === 'private') return isOwner === true;
-  if (scope === 'group') return isGroup === true && (isAdmin === true || isOwner === true);
+  if (scope === 'private') return true;
+  if (scope === 'public' || scope === 'group') return isGroup === true && (isAdmin === true || isOwner === true);
   return false;
+}
+
+function recoverySender(original, fallback) {
+  return original?.key?.participantAlt || original?.key?.participant || fallback || '';
+}
+
+function senderDetails(senderJid) {
+  const jid = String(senderJid || '');
+  const senderNumber = jid.split('@')[0].split(':')[0].replace(/\D/g, '');
+  return {
+    senderNumber,
+    senderLabel: senderNumber ? `@${senderNumber}` : 'unknown sender',
+    mentions: senderNumber && jid.includes('@') ? [jid] : []
+  };
 }
 
 export async function restoreDeletedMessage(client, chatJid, original, senderJid = '') {
   if (!isSupportedChat(chatJid) || !original?.message || typeof client?.sendMessage !== 'function') return false;
-  const senderNumber = String(senderJid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
-  const senderLabel = senderNumber ? `@${senderNumber}` : 'unknown sender';
-  const mentions = senderNumber && String(senderJid).includes('@') ? [senderJid] : [];
+  const { senderLabel, mentions } = senderDetails(recoverySender(original, senderJid));
   await client.sendMessage(chatJid, {
     text: `🛡️ Deleted message recovered in this chat (forwarded copy).\nSender: ${senderLabel}`,
     ...(mentions.length ? { mentions } : {})
   });
   await client.sendMessage(chatJid, { forward: original });
+  return true;
+}
+
+export async function restoreDeletedMessageToDm(client, recipientJid, sourceChatJid, original, senderJid = '') {
+  if (!isSupportedPrivateJid(recipientJid) || !original?.message || typeof client?.sendMessage !== 'function') return false;
+  const { senderLabel, mentions } = senderDetails(recoverySender(original, senderJid));
+  await client.sendMessage(recipientJid, {
+    text: `🛡️ Deleted message recovered from ${sourceChatJid} (private copy).\nSender: ${senderLabel}`,
+    ...(mentions.length ? { mentions } : {})
+  });
+  await client.sendMessage(recipientJid, { forward: original });
   return true;
 }
 

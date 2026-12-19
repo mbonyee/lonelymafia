@@ -10,14 +10,43 @@ export function normalizeAutoRecordTypingSeconds(value, fallback = DEFAULT_SECON
 }
 
 function isEnabled(value) {
-  return value === true || value === 1 || value === 'true';
+  if (value === true || value === 1) return true;
+  return ON_VALUES.has(String(value ?? '').toLowerCase().trim());
+}
+
+export function normalizeAutoRecordTypingUser(jid) {
+  const raw = String(jid ?? '').trim().toLowerCase();
+  if (!raw) return '';
+  const local = raw.split('@')[0].split(':')[0];
+  const digits = local.replace(/\D/g, '');
+  return digits.length >= 7 ? digits : raw;
+}
+
+export function getAutoRecordTypingPreference(settings = {}, senderJid = '') {
+  const userKey = normalizeAutoRecordTypingUser(senderJid);
+  const users = settings?.autorecordtyping_users;
+  const personal = userKey && users && typeof users === 'object' ? users[userKey] : null;
+  if (personal && typeof personal === 'object' && Object.hasOwn(personal, 'enabled')) {
+    return {
+      enabled: isEnabled(personal.enabled),
+      seconds: normalizeAutoRecordTypingSeconds(personal.seconds, normalizeAutoRecordTypingSeconds(settings?.autorecordtyping_seconds))
+    };
+  }
+  return {
+    enabled: isEnabled(settings?.autorecordtyping),
+    seconds: normalizeAutoRecordTypingSeconds(settings?.autorecordtyping_seconds)
+  };
+}
+
+export function isAutoRecordTypingEnabled(settings = {}, senderJid = '') {
+  return getAutoRecordTypingPreference(settings, senderJid).enabled;
 }
 
 export function parseAutoRecordTypingCommand(args = [], currentSettings = {}) {
   const values = args.map((value) => String(value).toLowerCase().trim());
   const seconds = normalizeAutoRecordTypingSeconds(currentSettings.autorecordtyping_seconds);
   const enabled = isEnabled(currentSettings.autorecordtyping);
-  if (values.length === 0) return { type: 'status', enabled, seconds };
+  if (values.length === 0 || values[0] === 'status') return { type: 'status', enabled, seconds };
 
   const [first, second, ...extra] = values;
   if (ON_VALUES.has(first)) {
@@ -45,11 +74,11 @@ function wait(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-export async function simulateAutoRecordTyping(client, chatJid, settings, waitFn = wait) {
-  if (!isEnabled(settings?.autorecordtyping) || !chatJid || typeof client?.sendPresenceUpdate !== 'function') return false;
+export async function simulateAutoRecordTyping(client, chatJid, settings, waitFn = wait, senderJid = '') {
+  const preference = getAutoRecordTypingPreference(settings, senderJid);
+  if (!preference.enabled || !chatJid || typeof client?.sendPresenceUpdate !== 'function') return false;
 
-  const seconds = normalizeAutoRecordTypingSeconds(settings.autorecordtyping_seconds);
-  const totalMilliseconds = seconds * 1000;
+  const totalMilliseconds = preference.seconds * 1000;
   const recordingMilliseconds = Math.ceil(totalMilliseconds / 2);
   const typingMilliseconds = totalMilliseconds - recordingMilliseconds;
   const sendPresence = async (presence) => {

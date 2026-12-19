@@ -101,8 +101,6 @@ const EXTRA_ALIASES = {
   antidelete: ['antidel', 'nodel', 'savedel', 'recoverdelete'],
   antiedit:   ['antied', 'noedit', 'trackedit', 'edittrack'],
   antiviewonce: ['viewonce', 'vo', 'antionce', 'avoice', 'viewonceprotect'],
-  autoreactstatus: ['autoreact', 'ar'],
-  autolike:   ['autolik', 'statuslike', 'likeall'],
   autoread:   ['autotick', 'automark', 'autoblue', 'readall'],
   autobio:    ['bio', 'setbio', 'updatebio'],
   stealth:    ['ghost', 'invisible', 'stealthmode', 'hideme'],
@@ -168,6 +166,7 @@ export const linkerOnlyCommands = new Set();
 
 function registerLinkerOnly(commandName, filePath) {
   const category = path.relative(path.join(__dirname, '..', 'plugins'), filePath).split(path.sep)[0]?.toLowerCase();
+  if (['antidelete', 'autorecordtyping'].includes(commandName)) return;
   if (['owner', 'dev', 'heroku', 'settings'].includes(category)) {
     linkerOnlyCommands.add(commandName);
   }

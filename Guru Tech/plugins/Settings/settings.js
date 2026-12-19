@@ -35,11 +35,11 @@ export default {
         `│\n` +
         `╭─❏ 「 All Settings」\n│\n` +
         fmt(
-          'Auto-Like Status',
-          'Automatically reacts to contacts status updates with an emoji.',
+          'Auto-React Status',
+          'Automatically reacts to personal WhatsApp status updates with an emoji; channel posts are excluded.',
           settings.autolike ? '✅ ON' : '❌ OFF',
-          `${prefix}autolike on/off`,
-          `${prefix}autolike on`
+          `${prefix}autoreactstatus on/off`,
+          `${prefix}autoreactstatus on`
         ) +
         fmt(
           'Auto-View Status',
@@ -106,17 +106,17 @@ export default {
         ) +
         fmt(
           'AutoRecordTyping',
-          'Shows recording, then typing, for the selected number of seconds before processing incoming messages.',
-          `${settings.autorecordtyping ? '✅ ON' : '❌ OFF'} · ${settings.autorecordtyping_seconds || 5}s`,
-          `${prefix}autorecordtyping on [seconds] | off | seconds <1-60>`,
-          `${prefix}autorecordtyping on 5`
+          'Each user can set a personal recording-then-typing delay for their own messages (1–60 seconds).',
+          `${Object.keys(settings.autorecordtyping_users || {}).length} personal setting(s) · global fallback ${settings.autorecordtyping ? 'ON' : 'OFF'}`,
+          `${prefix}autorecordtyping on [seconds] | off | seconds <1-60> | reset`,
+          `${prefix}autorecordtyping on 15`
         ) +
         fmt(
           'Anti-Delete Recovery',
-          'Private-chat recovery is owner-controlled; group recovery is configurable by that group’s admins. Recovered messages and media return to the original chat.',
-          settings.antidelete ? '✅ ON' : '❌ OFF',
-          `${prefix}antidelete private on/off | ${prefix}antidelete group on/off`,
-          `${prefix}antidelete private on`
+          'Private mode sends deleted group content to the requesting member’s DM; public mode restores it in the original group.',
+          `${Object.keys(settings.antidelete_routes || {}).length} configured chat route(s)`,
+          `${prefix}antidelete private [on/off] | ${prefix}antidelete public [on/off]`,
+          `${prefix}antidelete private`
         ) +
         fmt(
           'Anti-Edit Tracker',
@@ -161,11 +161,11 @@ export default {
           `${prefix}antiviewonce on`
         ) +
         fmt(
-          'Auto-React',
-          'Automatically reacts to posts from WhatsApp channels.',
-          (settings.autoreact === true || settings.autoreact === 1 || (typeof settings.autoreact === 'string' && !['', 'off', 'false', '0', 'disabled', 'no'].includes(settings.autoreact.toLowerCase().trim()))) ? '✅ ON (Channels)' : '❌ OFF',
-          `${prefix}autoreactstatus on/off`,
-          `${prefix}autoreactstatus on`
+          'Channel Auto-React',
+          'Channel post reactions are disabled. Use Auto-React Status for personal WhatsApp status updates only.',
+          '❌ OFF (disabled)',
+          'Not configurable',
+          'Disabled'
         ) +
         fmt(
           'Auto-Save Status',
