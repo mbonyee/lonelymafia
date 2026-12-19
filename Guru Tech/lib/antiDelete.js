@@ -39,6 +39,19 @@ export function canManageAntiDeleteScope(scope, { isGroup = false, isAdmin = fal
   return false;
 }
 
+export async function restoreDeletedMessage(client, chatJid, original, senderJid = '') {
+  if (!isSupportedChat(chatJid) || !original?.message || typeof client?.sendMessage !== 'function') return false;
+  const senderNumber = String(senderJid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
+  const senderLabel = senderNumber ? `@${senderNumber}` : 'unknown sender';
+  const mentions = senderNumber && String(senderJid).includes('@') ? [senderJid] : [];
+  await client.sendMessage(chatJid, {
+    text: `🛡️ Deleted message recovered in this chat (forwarded copy).\nSender: ${senderLabel}`,
+    ...(mentions.length ? { mentions } : {})
+  });
+  await client.sendMessage(chatJid, { forward: original });
+  return true;
+}
+
 function pruneExpired(now) {
   for (const [key, entry] of cachedMessages) {
     if (now - entry.cachedAt > MESSAGE_TTL_MS) cachedMessages.delete(key);

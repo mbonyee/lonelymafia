@@ -113,7 +113,7 @@ export default {
         ) +
         fmt(
           'Anti-Delete Recovery',
-          'Private-chat recovery is owner-controlled; group recovery is configurable by that group’s admins. Recovered messages go to the configured owner DM.',
+          'Private-chat recovery is owner-controlled; group recovery is configurable by that group’s admins. Recovered messages and media return to the original chat.',
           settings.antidelete ? '✅ ON' : '❌ OFF',
           `${prefix}antidelete private on/off | ${prefix}antidelete group on/off`,
           `${prefix}antidelete private on`

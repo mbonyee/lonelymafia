@@ -103,7 +103,7 @@ import { rememberPoll } from './lib/pollSecrets.js';
 import { mapLidToPhone, getPhoneFromLid, getGroupSettings } from './database/config.js';
 import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
-import { isAntiDeleteEnabled, rememberAntiDeleteMessage, takeAntiDeleteMessage } from './lib/antiDelete.js';
+import { isAntiDeleteEnabled, rememberAntiDeleteMessage, restoreDeletedMessage, takeAntiDeleteMessage } from './lib/antiDelete.js';
 import { simulateAutoRecordTyping } from './lib/autoRecordTyping.js';
 import { recordWarmupActivity } from './lib/warmupActivity.js';
 import { isSettingEnabled } from './lib/statusAutomation.js';
@@ -1255,21 +1255,8 @@ async function startToxic() {
               const _groupSettings = _deletedChat.endsWith('@g.us') ? await getGroupSettings(_deletedChat) : null;
               if (!isAntiDeleteEnabled(_deletedChat, _globalSettings, _groupSettings)) return;
 
-              const _ownerNumber = String(process.env.OWNER_NUMBER || '').replace(/\D/g, '');
-              if (!_ownerNumber) {
-                console.warn('[ANTIDELETE] OWNER_NUMBER is not configured; skipped forwarding a deleted message.');
-                return;
-              }
-
-              const _ownerJid = `${_ownerNumber}@s.whatsapp.net`;
               const _senderJid = update.key.participantAlt || update.key.participant || _deletedChat;
-              const _senderLabel = _senderJid.split('@')[0].split(':')[0];
-              const _chatLabel = _deletedChat.endsWith('@g.us') ? `group ${_deletedChat}` : 'private chat';
-              await client.sendMessage(_ownerJid, {
-                text: `Anti-Delete recovered a message from ${_chatLabel}.\nSender: ${_senderLabel}`,
-                mentions: _senderJid.includes('@') ? [_senderJid] : []
-              });
-              await client.sendMessage(_ownerJid, { forward: _original });
+              await restoreDeletedMessage(client, _deletedChat, _original, _senderJid);
             }
           }
 

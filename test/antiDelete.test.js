@@ -7,6 +7,7 @@ import {
   isAntiDeleteEnabled,
   parseAntiDeleteCommand,
   rememberAntiDeleteMessage,
+  restoreDeletedMessage,
   takeAntiDeleteMessage
 } from '../Guru Tech/lib/antiDelete.js';
 
@@ -49,6 +50,32 @@ test('anti-delete cache ignores outgoing and expired messages', () => {
   assert.equal(rememberAntiDeleteMessage(incoming, 1000), true);
   assert.equal(takeAntiDeleteMessage('120@g.us', 'incoming', 1000 + 12 * 60 * 60 * 1000 + 1), null);
   assert.equal(getAntiDeleteMessageCacheSize(), 0);
+});
+
+test('anti-delete forwards deleted text, image, and audio into the original chat', async () => {
+  const cases = [
+    { chat: '120@g.us', message: { conversation: 'text' } },
+    { chat: '254700000000@s.whatsapp.net', message: { imageMessage: { caption: 'photo' } } },
+    { chat: '254700000000@s.whatsapp.net', message: { audioMessage: { mimetype: 'audio/ogg' } } }
+  ];
+
+  for (const { chat, message } of cases) {
+    const original = { key: { remoteJid: chat, id: 'deleted-1' }, message };
+    const sent = [];
+    const client = { sendMessage: async (jid, content) => sent.push({ jid, content }) };
+    assert.equal(await restoreDeletedMessage(client, chat, original, '254700000001@s.whatsapp.net'), true);
+    assert.equal(sent.length, 2);
+    assert.deepEqual(sent.map((entry) => entry.jid), [chat, chat]);
+    assert.match(sent[0].content.text, /recovered in this chat/i);
+    assert.deepEqual(sent[0].content.mentions, ['254700000001@s.whatsapp.net']);
+    assert.equal(sent[1].content.forward, original);
+  }
+});
+
+test('anti-delete recovery rejects unsupported destinations and invalid cached messages', async () => {
+  const client = { sendMessage: async () => assert.fail('must not send') };
+  assert.equal(await restoreDeletedMessage(client, 'news@newsletter', { message: { conversation: 'x' } }), false);
+  assert.equal(await restoreDeletedMessage(client, '120@g.us', null), false);
 });
 
 test('anti-delete command parses explicit scopes and retains the private shorthand', () => {

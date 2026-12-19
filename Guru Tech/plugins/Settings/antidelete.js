@@ -23,7 +23,7 @@ export default async (context) => {
       ];
       if (isGroup) statusLines.push(`│ This group: ${groupSettings.antidelete ? 'ON ✅' : 'OFF ❌'} (group admins)`);
       return sendInteractive(client, m, formatReply(
-        `Recovery messages are forwarded to the configured bot-owner DM.\n${statusLines.join('\n')}\n│\n│ Usage:\n│ ${prefix}antidelete private on|off\n│ ${prefix}antidelete group on|off (in a group)`
+        `Recovered messages and media are forwarded back into their original private chat or group.\n${statusLines.join('\n')}\n│\n│ Usage:\n│ ${prefix}antidelete private on|off\n│ ${prefix}antidelete group on|off (in a group)`
       ));
     }
 
