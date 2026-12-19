@@ -306,6 +306,11 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
   const cleanPrefix = String(prefix || 'None').replace(/[\r\n]/g, ' ').trim() || 'None';
   const botName = String(context.botname || '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰').replace(/[\r\n]/g, ' ').trim();
   const commandCount = Number.isFinite(Number(totalCommands)) ? Math.max(0, Number(totalCommands)) : 0;
+  const { timeText } = getTimeParts(now);
+  let ramUsage = 'Unknown';
+  try {
+    ramUsage = `${(process.memoryUsage().rss / (1024 * 1024)).toFixed(1)} MB`;
+  } catch {}
   const modeValue = String(mode || 'PUBLIC').replace(/[\r\n]/g, ' ').trim().toLowerCase() || 'public';
   const modeLabel = modeValue[0].toUpperCase() + modeValue.slice(1);
   const host = String(context.host || (process.env.DYNO || process.env.HEROKU_APP_NAME ? 'Heroku' : 'Node.js'))
@@ -320,6 +325,8 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
     `┃ *ᴜsᴇʀ* : *${displayName}*`,
     `┃ *ᴘʀᴇғɪx* : [ ${cleanPrefix} ]`,
     `┃ *ʜᴏsᴛ* : *${host}*`,
+    `┃ *ᴛɪᴍᴇ* : *${timeText}*`,
+    `┃ *ʀᴀᴍ* : *${ramUsage}*`,
     `┃ *ᴘʟᴜɢɪɴs* : *${commandCount}*`,
     `┃ *ᴍᴏᴅᴇ* : *${modeLabel}*`,
     `┃ *ᴠᴇʀsɪᴏɴ* : *${version}*`,
