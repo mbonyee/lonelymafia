@@ -1,8 +1,8 @@
-# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 — German (Deutsch)
+# 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 — German (Deutsch)
 
 [⬅ Back to main README](../README.md)
 
-**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖** ist ein moderner WhatsApp-Bot basierend auf Baileys Multi-Device. Er hilft bei der Gruppenverwaltung, Automatisierung, Chat-Schutz und unterhaltsamen/nützlichen Befehlen.
+**🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰** ist ein moderner WhatsApp-Bot basierend auf Baileys Multi-Device. Er hilft bei der Gruppenverwaltung, Automatisierung, Chat-Schutz und unterhaltsamen/nützlichen Befehlen.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

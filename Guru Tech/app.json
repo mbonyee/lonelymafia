@@ -14,7 +14,7 @@
     "toxic-md"
   ],
   "scripts": {
-    "postdeploy": "echo '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 has been successfully deployed✅'"
+    "postdeploy": "echo '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 has been successfully deployed✅'"
   },
   "build": {
     "languages": [

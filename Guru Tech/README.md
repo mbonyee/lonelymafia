@@ -1,6 +1,6 @@
 <div align="center">
 
-# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 — WhatsApp Bot
+# 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 — WhatsApp Bot
 
 ![Node.js](https://img.shields.io/badge/Node.js-20+-brightgreen?style=flat-square&logo=node.js)
 ![Platform](https://img.shields.io/badge/Platform-WhatsApp-25D366?style=flat-square&logo=whatsapp&logoColor=white)
@@ -11,7 +11,7 @@
 
 **A fast WhatsApp multi-device bot for group control, automation, AI chat, media editing and fun commands.**
 
-<img src="lonelymafia.jpg" alt="𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 bot logo" width="100%" />
+<img src="lonelymafia.jpg" alt="🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 bot logo" width="100%" />
 
 [![Changelog](https://img.shields.io/badge/Changelog-View%20all%20versions-blue?style=for-the-badge)](CHANGELOG.md)
 
@@ -19,7 +19,7 @@
 
 ---
 
-𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 is a WhatsApp bot you run yourself. It manages groups, automates the boring stuff, protects your chats, and comes with a big set of utility and fun commands. It is built on [Toxic Baileys](https://github.com/xhclintohn/Baileys) — a fork of the Baileys WhatsApp Web API — so it stays connected without constant QR scanning.
+🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 is a WhatsApp bot you run yourself. It manages groups, automates the boring stuff, protects your chats, and comes with a big set of utility and fun commands. It is built on [Toxic Baileys](https://github.com/xhclintohn/Baileys) — a fork of the Baileys WhatsApp Web API — so it stays connected without constant QR scanning.
 
 Every version and what changed in it lives in the [CHANGELOG](CHANGELOG.md).
 
@@ -53,7 +53,7 @@ Change the bot's reply language anytime with: `.language <code>` (owner only)
 
 ---
 
-## Why 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖?
+## Why 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰?
 
 | Feature | Details |
 |---|---|
@@ -152,7 +152,7 @@ Tap the button, authorize Heroku to access the private GitHub repository, enter 
 
 ## For developers
 
-𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 runs on [Toxic Baileys](https://github.com/xhclintohn/Baileys). If you want to build your own bot on the same library, here is the connection setup it uses — the same style as the [Toxic Pairing](https://github.com/xdxhclinton3/Toxic-Pairing-XD) site.
+🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 runs on [Toxic Baileys](https://github.com/xhclintohn/Baileys). If you want to build your own bot on the same library, here is the connection setup it uses — the same style as the [Toxic Pairing](https://github.com/xdxhclinton3/Toxic-Pairing-XD) site.
 
 <details>
 <summary>Connection example (pairing code)</summary>
@@ -200,7 +200,7 @@ sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
 
 ## Safety notice
 
-> Using unofficial WhatsApp APIs may violate WhatsApp's Terms of Service. 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 is a self-hosted project. Use it responsibly.
+> Using unofficial WhatsApp APIs may violate WhatsApp's Terms of Service. 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 is a self-hosted project. Use it responsibly.
 
 Best practices:
 
@@ -223,17 +223,17 @@ Best practices:
 
 ## Disclaimer
 
-> All features provided by 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 are strictly for **educational purposes only**.
+> All features provided by 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 are strictly for **educational purposes only**.
 > The developer is not responsible for any misuse, account bans, or violations of WhatsApp's policies that may result from using this bot.
 
 ---
 
 <div align="center">
 
-**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖**
+**🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰**
 
 Simple • Powerful • Multi-Device WhatsApp Bot
 
-*Built by 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖*
+*Built by 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰*
 
 </div>

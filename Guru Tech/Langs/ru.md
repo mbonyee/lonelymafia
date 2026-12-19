@@ -1,8 +1,8 @@
-# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 — Russian (Русский)
+# 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 — Russian (Русский)
 
 [⬅ Back to main README](../README.md)
 
-**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖** — современный WhatsApp-бот на базе Baileys Multi-Device. Помогает управлять группами, автоматизировать задачи, защищать чаты и использовать полезные команды.
+**🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰** — современный WhatsApp-бот на базе Baileys Multi-Device. Помогает управлять группами, автоматизировать задачи, защищать чаты и использовать полезные команды.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

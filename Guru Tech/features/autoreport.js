@@ -285,7 +285,7 @@ import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
       ctx.beginPath(); ctx.moveTo(PAD, curY); ctx.lineTo(W - PAD, curY); ctx.stroke();
       ctx.font = '12px SFRegular'; ctx.fillStyle = '#334155'; ctx.textAlign = 'center';
       ctx.fillText(
-          `${botName}  ·  ${moment(timestamp).tz('Africa/Nairobi').format('DD MMM YYYY, HH:mm')} EAT  ·  𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 Auto Report`,
+          `${botName}  ·  ${moment(timestamp).tz('Africa/Nairobi').format('DD MMM YYYY, HH:mm')} EAT  ·  🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 Auto Report`,
           W / 2, curY + 28
       );
 
@@ -349,7 +349,7 @@ import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
           const totalMsg = gcUsers.reduce((s, u) => s + u.count, 0);
           const activeUsers = gcUsers.length;
 
-          const caption = `*[ 📊 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 DAILY REPORT ]*\n\nGroup: ${groupName}\nMembers: ${members}\nTotal Messages: ${totalMsg.toLocaleString('en-US')}\nActive Users: ${activeUsers}\n\n`;
+          const caption = `*[ 📊 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 DAILY REPORT ]*\n\nGroup: ${groupName}\nMembers: ${members}\nTotal Messages: ${totalMsg.toLocaleString('en-US')}\nActive Users: ${activeUsers}\n\n`;
 
           let topYappers;
           let activityData;
@@ -387,7 +387,7 @@ import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
               groupName, members, totalMsg, activeUsers,
               topYappers,
               activityData,
-              botName: global.botname || client.user?.name || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖',
+              botName: global.botname || client.user?.name || '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰',
               timestamp: Date.now()
           });
 

@@ -1,5 +1,6 @@
 import { generateWAMessageFromContent } from '@whiskeysockets/baileys';
 import { sendInteractive } from '../../lib/sendInteractive.js';
+import { CHANNEL_URL } from '../../config/settings.js';
 
 export default {
   name: 'dev',
@@ -10,8 +11,8 @@ export default {
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
     const devPhone = String(process.env.OWNER_NUMBER || '').replace(/\D/g, '');
-    const devName = '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖';
-    const devOrg = '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 Bot';
+    const devName = '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰';
+    const devOrg = '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 Bot';
     const githubUrl = 'https://github.com/GuruhTech/ULTRA-GURU';
     const waUrl = `https://wa.me/${devPhone}`;
 
@@ -28,7 +29,7 @@ export default {
             text: `*乂  𝗢 𝗪 𝗡 𝗘 𝗥     ◦     𝗜 𝗡 𝗙 𝗢*\n✧ Tag : \n      ◦ @${devPhone} 🇰🇪\n\n✧ Rules : \n      ◦ _Don't call owner's number_\n      ◦ _Don't talk shit_\n      ◦ _Don't spam_\n      ◦ _Don't goon😡_`
           },
           footer: {
-            text: "𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖"
+            text: "🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰"
           },
           nativeFlowMessage: {
             buttons: [
@@ -41,8 +42,8 @@ export default {
                   location: "𝐱𝐃",
                   booking_url: `https://wa.me/${devPhone}`,
                   phone_number: `+${devPhone}`,
-                  booking_management_url: "https://whatsapp.com/channel/0029VbCWYqLL2ATzi4QP901q",
-                  description: `*◦ 👤 Name  :*  𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖\n*◦ 📞 Number  :*  +${devPhone}\n*◦ 💭 Bio  :*  𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 bot\n*◦ ⚡ Status  :*  _Developer_\n*◦ Country  :*  Kenya\n`,
+                  booking_management_url: CHANNEL_URL,
+                  description: `*◦ 👤 Name  :*  🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰\n*◦ 📞 Number  :*  +${devPhone}\n*◦ 💭 Bio  :*  🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 bot\n*◦ ⚡ Status  :*  _Developer_\n*◦ Country  :*  Kenya\n`,
                   email: "",
                   display_text: "𝐌𝐨𝐫𝐞 𝐎𝐰𝐧𝐞𝐫𝐈𝐧𝐟𝐨",
                   display_content: {

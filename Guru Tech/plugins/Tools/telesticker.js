@@ -43,7 +43,7 @@ export default async (context) => {
         const stickers = data.result.sticker;
         const packTitle = data.result.title || packName;
         const stickerPack = packname || 'Telegram Sticker';
-        const stickerAuthor = author || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖';
+        const stickerAuthor = author || '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰';
 
         await client.sendMessage(m.chat, { react: { text: '🔃', key: m.reactKey } });
         await sendInteractive(client, m, `╭─❏ 「 Tᴇʟᴇɢʀᴀᴍ Sᴛɪᴄᴋᴇʀ」

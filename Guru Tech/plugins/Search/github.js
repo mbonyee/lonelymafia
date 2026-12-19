@@ -2,7 +2,7 @@ import fetch from 'node-fetch';
   import { sendInteractive } from '../../lib/sendInteractive.js';
 
   const HEADERS = {
-      'User-Agent': 'Lonelymafia Bot/2.0',
+      'User-Agent': 'WhatsApp-Bot/2.0',
       'Accept': 'application/vnd.github.v3+json',
   };
 
@@ -82,7 +82,7 @@ import fetch from 'node-fetch';
           // Send profile picture if available
           if (u.avatar_url) {
               try {
-                  const imgRes = await fetch(u.avatar_url, { headers: { 'User-Agent': 'Lonelymafia Bot/2.0' } });
+                  const imgRes = await fetch(u.avatar_url, { headers: { 'User-Agent': 'WhatsApp-Bot/2.0' } });
                   if (imgRes.ok) {
                       const imgBuf = Buffer.from(await imgRes.arrayBuffer());
                       return client.sendMessage(m.chat, {

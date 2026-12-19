@@ -8,9 +8,9 @@ import { getDeviceMode } from '../lib/deviceMode.js';
 import { isToxicHosting } from '../lib/hostPlatform.js';
 import { getBotThumbnail } from '../lib/avatarThumbnail.js';
 import { buildMenuProductHeader } from '../lib/menuNavigation.js';
-import { CHANNEL_JID, OFFICIAL_WEBSITE, REPOSITORY_URL } from '../config/settings.js';
+import { CHANNEL_URL, OFFICIAL_WEBSITE, REPOSITORY_URL } from '../config/settings.js';
 
-const botName = "𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖";
+const botName = "🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰";
 let hasSentStartMessage = false;
 
 const RECHECK_INTERVAL_MS = 20 * 60 * 1000;
@@ -66,7 +66,7 @@ async function runTrialCheck(socket, userId, botJid) {
             '',
             '💳 Renew at *hosting.nyxtech.web.id* to keep using the bot.',
             '',
-            '_𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 Hosting_'
+            '_🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 Hosting_'
           ].join('\n')
         });
     } catch {}
@@ -139,13 +139,13 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
             text: [
               '*Bot Subscription Expired*',
               '',
-              'Your 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 bot subscription has expired!',
+              'Your 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 bot subscription has expired!',
               '',
               'This bot will be permanently deleted in 24 hours unless you renew.',
               '',
               'Renew now at: hosting.nyxtech.web.id',
               '',
-              '- 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 Hosting'
+              '- 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 Hosting'
             ].join('\n')
           });
         } catch {}
@@ -163,14 +163,14 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
       }
 
       const firstMessage = [
-        `╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · CONNECTED* ⛓─•╮`,
+        `╭•─⛓ *🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · CONNECTED* ⛓─•╮`,
         `⛓ ▣ 👋 ${isNewUser ? `Welcome to *${botName}*!` : `Welcome back to *${botName}*!`}`,
         `⛓ ▣ ✨ Status · *Connected*`,
         `⛓ ▣ 🔧 Mode · *${settings.mode || 'public'}*`,
         `⛓ ▣ 🔑 Prefix · *${settings.prefix || '.'}*`,
         `⛓ ▣ 📦 Commands · *${totalCommands}*`,
         `⛓ ▣ 🕒 Time · *${getCurrentTime()}*`,
-        `⛓ ▣ 📡 Channel · *${CHANNEL_JID}*`,
+        `⛓ ▣ 📡 Channel · *${CHANNEL_URL}*`,
         `╰•─⛓━━━━━━━━━━⛓─•╯`
       ].join("\n");
 

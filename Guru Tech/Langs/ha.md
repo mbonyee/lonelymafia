@@ -1,8 +1,8 @@
-# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 — Hausa
+# 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 — Hausa
 
 [⬅ Back to main README](../README.md)
 
-**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖** shine sabon bot na WhatsApp wanda aka gina akan Baileys Multi-Device. Yana taimakawa wajen sarrafa kungiyoyi, aiki ta atomatik, kare tattaunawa da amfani da umarni masu amfani.
+**🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰** shine sabon bot na WhatsApp wanda aka gina akan Baileys Multi-Device. Yana taimakawa wajen sarrafa kungiyoyi, aiki ta atomatik, kare tattaunawa da amfani da umarni masu amfani.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

@@ -1,8 +1,8 @@
-# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 — Swahili (Kiswahili)
+# 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 — Swahili (Kiswahili)
 
 [⬅ Back to main README](../README.md)
 
-**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖** ni bot ya WhatsApp iliyojengwa kwa kutumia Baileys Multi-Device. Inasaidia kudhibiti vikundi, kufanya kazi kiotomatiki, kulinda mazungumzo, na kufurahia amri mbalimbali za burudani na zana.
+**🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰** ni bot ya WhatsApp iliyojengwa kwa kutumia Baileys Multi-Device. Inasaidia kudhibiti vikundi, kufanya kazi kiotomatiki, kulinda mazungumzo, na kufurahia amri mbalimbali za burudani na zana.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

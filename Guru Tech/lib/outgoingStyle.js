@@ -20,7 +20,7 @@ const MODE_WORD_REPLACEMENTS = [
     [/\b(?:stupid|stupidity|dumb|pathetic|forgetful|blind|cringe|savage|roast|sarcastic(?:ally)?|grumpy|smug|incompetent|dense|illiterate|twit|weakling|shocker|badass|disaster|menace|foolish|ridiculous)\b/giu, ''],
     [/\byou broke it\b/giu, 'the operation failed'],
     [/\b(?:what am i, a mind reader|typical)\b/giu, 'Please provide the requested details'],
-    [/\bTOXIC(?:-AI|AGENT)\b/giu, '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 AI'],
+    [/\bTOXIC(?:-AI|AGENT)\b/giu, '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 AI'],
     [/Manyoya wewe[^\n]*/giu, ''],
     [/usikue nyan'ganya mkuu[^\n]*/giu, '']
 ];
@@ -30,7 +30,7 @@ function stripPoweredBy(text) {
         .split(/\r?\n/u)
         .filter((line) => !OLD_FOOTER.test(line.trim()) || (line.includes('꧂꧂') && /powered\s+by/iu.test(line)))
         .join('\n')
-        .replace(/>\s*(?:powered\s+by|©).*?𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖/giu, '')
+        .replace(/>\s*(?:powered\s+by|©).*?🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰/giu, '')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 }
@@ -49,8 +49,8 @@ function neutralize(text) {
 }
 
 function isBrandFooter(line) {
-    const normalized = String(line || '').replace(/^⛓(?:\s*▣)?\s*/u, '').replace(/^>\s*/u, '').replace(/[*_~`©]/gu, '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/gu, ' ').trim().toLowerCase();
-    return /^(?:(?:powered\s+by)\s+)?lonelymafia(?:\s+(?:bot|auto\s+report|poll\s+vote))?$/u.test(normalized);
+    const visible = String(line || '').replace(/^⛓(?:\s*▣)?\s*/u, '').replace(/^>\s*/u, '').replace(/[*_~`©]/gu, '').trim();
+    return visible === '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰' || visible === 'Powered by 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰';
 }
 
 function getResponseLines(text) {
@@ -95,7 +95,7 @@ export function formatResponseTable(value, commandName = '') {
     const lines = getResponseLines(raw).filter((line) => line.trim() && line.trim().toLowerCase() !== titleRow);
     const rows = lines.map((line) => `│➽ ${line.trim()}`);
     return [
-        `┏▣ ◈ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · ${label}* ◈`,
+        `┏▣ ◈ *🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · ${label}* ◈`,
         `┃ *✨ ${label}*`,
         ...rows,
         '┗▣'
@@ -106,7 +106,7 @@ export function formatOutgoingText(value, commandName = '') {
     const raw = String(value ?? '');
     const isFullMenu = CYPHER_STYLE_FRAME.test(raw)
         && /(?:^|\n)┏▣\s*◈\s*\*[^*\n]+\s+MENU\*\s*◈/u.test(raw)
-        && raw.includes('Powered by ꧂꧂');
+        && raw.includes('Powered by 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰');
     if (isFullMenu) return raw;
     const cleaned = neutralize(raw);
     if (!cleaned) return cleaned;
@@ -187,7 +187,7 @@ export function attachChannelButtonToRelayPayload(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value) || Buffer.isBuffer(value)) return value;
     if (value.interactiveMessage?.nativeFlowMessage?.buttons) {
         const bodyText = value.interactiveMessage?.body?.text || '';
-        if (bodyText.includes('𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · CONNECTED')) return value;
+        if (bodyText.includes('🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · CONNECTED')) return value;
         const buttons = [...value.interactiveMessage.nativeFlowMessage.buttons];
         if (!buttons.some((button) => buttonUrl(button) === CHANNEL_URL)) {
             buttons.push(createChannelButton());

@@ -12,7 +12,7 @@ export default {
       await client.sendMessage(m.chat, {
         text: `╭─❏ 「 Mᴇɴᴜ」
 │ Choose an option from the list:\n╰───────────────\n> `,
-        footer: '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 Bot',
+        footer: '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 Bot',
         sections: [
           {
             title: 'General Commands',

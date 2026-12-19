@@ -43,7 +43,7 @@ function baileysInfo(root) {
 async function fetchLatestVersion(repo, branch) {
     const res = await axios.get('https://raw.githubusercontent.com/' + repo + '/' + branch + '/package.json', {
         timeout: 20000,
-        headers: { 'User-Agent': 'Lonelymafia Bot' }
+        headers: { 'User-Agent': 'WhatsApp-Bot' }
     });
     return res.data?.version || null;
 }
@@ -93,7 +93,7 @@ async function performZipUpdate(client, m, opts, root) {
     const exRoot  = path.join(root, '.toxic_update');
     const res = await axios.get('https://github.com/' + REPO + '/archive/refs/heads/main.zip', {
         responseType: 'arraybuffer', timeout: 120000, maxContentLength: Infinity, maxBodyLength: Infinity,
-        headers: { 'User-Agent': 'Lonelymafia Bot' }
+        headers: { 'User-Agent': 'WhatsApp-Bot' }
     });
     fs.writeFileSync(zipPath, Buffer.from(res.data));
     fs.rmSync(exRoot, { recursive: true, force: true });
@@ -126,7 +126,7 @@ async function performZipUpdate(client, m, opts, root) {
 export default {
     name: 'update',
     aliases: ['botupdate', 'selfupdate', 'checkupdate', 'upd'],
-    description: 'Update 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 and Baileys — checks versions first and only updates what is outdated (.update check / .update force)',
+    description: 'Update 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 and Baileys — checks versions first and only updates what is outdated (.update check / .update force)',
     run: async (context) => {
         await ownerMiddleware(context, async () => {
             const { client, m, args } = context;
@@ -150,7 +150,7 @@ export default {
                 const bailsOutdated = !bailsLocal || (bailsLatest ? cmpVer(bailsLatest, bailsLocal) > 0 : false);
 
                 const statusLines = [
-                    '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖: ' + (botLocal || 'unknown') + ' → ' + (botLatest || 'unknown') + (botOutdated ? ' ⬆️' : ' ✅'),
+                    '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰: ' + (botLocal || 'unknown') + ' → ' + (botLatest || 'unknown') + (botOutdated ? ' ⬆️' : ' ✅'),
                     'Baileys: ' + (bailsLocal || 'not installed') + ' → ' + (bailsLatest || 'unknown') + (bailsOutdated ? ' ⬆️' : ' ✅')
                 ];
 
@@ -191,10 +191,10 @@ export default {
                     try { await execAsync('git rev-parse --is-inside-work-tree', opts); isGit = true; } catch {}
                     if (isGit) {
                         const r = await performGitUpdate(client, m, opts);
-                        notes.push('𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 updated to ' + r.head + ' (' + r.depNote + ')');
+                        notes.push('🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 updated to ' + r.head + ' (' + r.depNote + ')');
                     } else {
                         const r = await performZipUpdate(client, m, opts, root);
-                        notes.push('𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 updated from zip (' + r.depNote + ')');
+                        notes.push('🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 updated from zip (' + r.depNote + ')');
                     }
                 }
 

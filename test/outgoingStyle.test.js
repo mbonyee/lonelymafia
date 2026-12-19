@@ -25,7 +25,7 @@ test('text responses receive the configured channel button without raw attributi
 
 test('formatted response tables use the requested brand', () => {
   const result = formatOutgoingText('Ready');
-  assert.match(result, /𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · RESPONSE/u);
+  assert.match(result, /🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · RESPONSE/u);
 });
 
 test('media responses preserve media and receive one channel button', () => {
@@ -68,7 +68,7 @@ test('branded connected native-flow table keeps its existing buttons', () => {
   const existing = { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: 'Menu', id: '.menu' }) };
   const payload = {
     interactiveMessage: {
-      body: { text: '╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · CONNECTED* ⛓─•╮' },
+      body: { text: '╭•─⛓ *🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · CONNECTED* ⛓─•╮' },
       nativeFlowMessage: { buttons: [existing] }
     }
   };
@@ -94,13 +94,13 @@ test('insulting response wording is neutralized', () => {
 });
 
 test('brand-only lines do not duplicate the response heading', () => {
-  const result = formatOutgoingText('𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖\nReady');
-  assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · RESPONSE/gu) || []).length, 1);
+  const result = formatOutgoingText('🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰\nReady');
+  assert.equal((result.match(/🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · RESPONSE/gu) || []).length, 1);
 });
 
 test('text replies and captions use the Cypher-style box-and-arrow frame', () => {
   const text = formatOutgoingContent({ text: 'First line\nSecond line' }).text;
-  assert.match(text, /^┏▣ ◈ \*𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · RESPONSE\* ◈/u);
+  assert.match(text, /^┏▣ ◈ \*🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · RESPONSE\* ◈/u);
   assert.match(text, /│➽ First line\n│➽ Second line/u);
   assert.ok(text.endsWith('┗▣'));
   assert.ok(!text.split('\n').some((line) => line.startsWith('>')));
@@ -110,17 +110,17 @@ test('text replies and captions use the Cypher-style box-and-arrow frame', () =>
 });
 
 test('legacy chain responses convert to one Cypher-style frame', () => {
-  const table = '> ╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · DASHBOARD* ⛓─•╮\n> ⛓ ▣ Status · *Ready*\n> ╰•─⛓━━━━━━━━━━⛓─•╯';
+  const table = '> ╭•─⛓ *🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · DASHBOARD* ⛓─•╮\n> ⛓ ▣ Status · *Ready*\n> ╰•─⛓━━━━━━━━━━⛓─•╯';
   const result = formatOutgoingText(table);
-  assert.match(result, /^┏▣ ◈ \*𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · DASHBOARD\* ◈/u);
-  assert.equal((result.match(/𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · DASHBOARD/gu) || []).length, 1);
+  assert.match(result, /^┏▣ ◈ \*🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · DASHBOARD\* ◈/u);
+  assert.equal((result.match(/🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · DASHBOARD/gu) || []).length, 1);
   assert.match(result, /│➽ Status · \*Ready\*/u);
   assert.ok(result.endsWith('┗▣'));
   assert.doesNotMatch(result, /╭•─⛓|╰•─⛓/u);
 });
 
 test('legacy chain separators disappear while their reply content remains', () => {
-  const result = formatOutgoingText('> ╭•─⛓ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 · STATUS* ⛓─•╮\n> ⛓ _⛓_\n> ⛓ ▣ Status · *Ready*\n> ╰•─⛓━━━━━━━━━━⛓─•╯');
+  const result = formatOutgoingText('> ╭•─⛓ *🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · STATUS* ⛓─•╮\n> ⛓ _⛓_\n> ⛓ ▣ Status · *Ready*\n> ╰•─⛓━━━━━━━━━━⛓─•╯');
   assert.doesNotMatch(result, /_⛓_/u);
   assert.ok(result.endsWith('┗▣'));
   assert.doesNotMatch(result, /╰•─⛓/u);
@@ -128,6 +128,6 @@ test('legacy chain separators disappear while their reply content remains', () =
 });
 
 test('already formatted Cypher-style menus preserve command names and the powered-by footer', () => {
-  const menu = '┏▣ ◈ *𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖* ◈\n┏▣ ◈ *TOOLS MENU* ◈\n│➽ ping\n│➽ ass\n│➽ fuck\n│➽ shit\n┗▣\n┏▣ ◈ *Powered by ꧂꧂𝓛𝓸𝓷𝓮𝓵𝔂𝓶𝓪𝓯𝓲𝓪 ꧁* ◈\n┗▣';
+  const menu = '┏▣ ◈ *🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰* ◈\n┏▣ ◈ *TOOLS MENU* ◈\n│➽ ping\n│➽ ass\n│➽ fuck\n│➽ shit\n┗▣\n┏▣ ◈ *Powered by 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰* ◈\n┗▣';
   assert.equal(formatOutgoingText(menu), menu);
 });

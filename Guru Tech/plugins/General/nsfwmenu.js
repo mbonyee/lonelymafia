@@ -9,7 +9,7 @@ export default {
   run: async (context) => {
     const { client, m, pict } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
-    const botname = '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖';
+    const botname = '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰';
 
     const settings = await getSettings();
     const effectivePrefix = settings.prefix || '';
@@ -46,7 +46,7 @@ export default {
       contextInfo: {
         externalAdReply: {
           showAdAttribution: false,
-          title: `𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 WA bot`,
+          title: `🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 WA bot`,
           body: ``,
           thumbnail: pict,
           sourceUrl: `https://github.com/GuruhTech/ULTRA-GURU`,

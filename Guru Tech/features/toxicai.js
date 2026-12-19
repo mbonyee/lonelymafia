@@ -119,7 +119,7 @@ async function processEmbeddedCalls(content, executeTool) {
 
 function buildSystemPrompt(lastRepo) {
     const repoCtx = lastRepo ? `\nLast repo you worked with this session: "${lastRepo}". When the user says "it", "that repo", "the one I just made", "the same one" — they mean "${lastRepo}".` : '';
-    return `You are 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 Assistant — a capable and respectful GitHub AI assistant. You work exclusively for xhclintohn (GitHub username: xhclintohn).
+    return `You are 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 Assistant — a capable and respectful GitHub AI assistant. You work exclusively for xhclintohn (GitHub username: xhclintohn).
 
 PERSONALITY:
 - Calm, concise, and helpful. Use a professional, friendly tone.

@@ -349,7 +349,7 @@ function smsg(conn, m, store, resolvedChatJid = null) {
     try {
       return conn.sendMessage(chatId, {
         text: String(text),
-        title: '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖',
+        title: '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰',
         subtitle: '',
         footer: '',
         interactiveButtons: [{ name: 'inapp_signup', buttonParamsJson: '{}' }],

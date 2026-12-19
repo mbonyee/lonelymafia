@@ -7,7 +7,7 @@ export async function sendInteractive(client, m, text) {
     }
     return client.sendMessage(m.chat, {
         text,
-        title: "𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖",
+        title: "🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰",
         subtitle: "Q",
         footer: "In-app signup",
         interactiveButtons: [

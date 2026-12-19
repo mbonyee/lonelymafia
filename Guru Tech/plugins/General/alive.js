@@ -26,7 +26,7 @@ export default {
     const { client, m, prefix, pict } = context;
     client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
 
-    const bName = botname || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖';
+    const bName = botname || '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰';
     const greeting = getTimeGreeting();
 
     try {

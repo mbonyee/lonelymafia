@@ -48,7 +48,7 @@ export default {
 
             const sticker = new Sticker(tempFile, {
                 pack: packname || 'p',
-                author: author || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 [dev]',
+                author: author || '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 [dev]',
                 type: StickerTypes.FULL,
                 categories: ['🤩', '🎉'],
                 id: '12345',

@@ -100,7 +100,7 @@ export default async (context) => {
                 const keepWhole = /\b(full|whole|fit|contain)\b/.test(opt);
 
                 const sticker = new Sticker(buffer, {
-                    pack: packname || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖',
+                    pack: packname || '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰',
                     author: '',
                     type: keepWhole ? StickerTypes.FULL : StickerTypes.CROPPED,
                     categories: ['🤩', '🎉'],

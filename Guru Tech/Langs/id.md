@@ -1,8 +1,8 @@
-# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 — Indonesian (Bahasa Indonesia)
+# 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 — Indonesian (Bahasa Indonesia)
 
 [⬅ Back to main README](../README.md)
 
-**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖** adalah bot WhatsApp modern yang dibangun di atas Baileys Multi-Device. Membantu mengelola grup, otomatisasi, melindungi chat, dan menikmati perintah menyenangkan/berguna.
+**🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰** adalah bot WhatsApp modern yang dibangun di atas Baileys Multi-Device. Membantu mengelola grup, otomatisasi, melindungi chat, dan menikmati perintah menyenangkan/berguna.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

@@ -6,7 +6,7 @@ import { MENU_POWERED_BY } from '../../lib/menuNavigation.js';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { CHANNEL_JID, CHANNEL_URL } from '../../config/settings.js';
+import { CHANNEL_URL } from '../../config/settings.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_MENU_IMAGE = (() => {
@@ -39,7 +39,7 @@ export default {
         const greeting = hour >= 5 && hour < 12 ? 'Good Morning' : hour >= 12 && hour < 18 ? 'Good Afternoon' : hour >= 18 && hour < 22 ? 'Good Evening' : 'Good Night';
         const time = DateTime.now().setZone('Africa/Nairobi').toLocaleString(DateTime.TIME_SIMPLE);
 
-        let menuText = `┏▣ ◈ *${botname || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖'} · FULL MENU* ◈\n` +
+        let menuText = `┏▣ ◈ *${botname || '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰'} · FULL MENU* ◈\n` +
             `┃ *ɢʀᴇᴇᴛɪɴɢ* : ${greeting}, @${m.sender.split('@')[0].split(':')[0]}\n` +
             `┃ *ʙᴏᴛ* : ${botname}\n` +
             `┃ *ᴛᴏᴛᴀʟ ᴄᴏᴍᴍᴀɴᴅs* : ${total}\n` +
@@ -47,7 +47,7 @@ export default {
             `┃ *ᴘʀᴇғɪx* : [ ${prefix || 'None'} ]\n` +
             `┃ *ᴍᴏᴅᴇ* : ${mode}\n` +
             `┃ *ʟɪʙʀᴀʀʏ* : Baileys\n` +
-            `┃ *ᴄʜᴀɴɴᴇʟ* : ${CHANNEL_JID}\n` +
+            `┃ *ᴄʜᴀɴɴᴇʟ* : ${CHANNEL_URL}\n` +
             `┗▣\n\n`;
 
         categories.forEach(cat => {

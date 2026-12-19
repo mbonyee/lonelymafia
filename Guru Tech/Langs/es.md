@@ -1,8 +1,8 @@
-# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 — Spanish (Español)
+# 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 — Spanish (Español)
 
 [⬅ Back to main README](../README.md)
 
-**𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖** es un bot de WhatsApp moderno construido sobre Baileys Multi-Device. Ayuda a gestionar grupos, automatizar tareas, proteger chats y disfrutar de comandos divertidos y útiles.
+**🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰** es un bot de WhatsApp moderno construido sobre Baileys Multi-Device. Ayuda a gestionar grupos, automatizar tareas, proteger chats y disfrutar de comandos divertidos y útiles.
 
 ### What's New in v1.1.1
 - 🌐 **Language System** — Change language with `.language`. 17 languages supported.

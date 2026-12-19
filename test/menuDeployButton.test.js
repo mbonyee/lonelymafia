@@ -27,19 +27,20 @@ test('category menu keeps only its existing Main menu control', () => {
 
 test('main menu image product card opens the configured official website', () => {
   const imageMessage = { jpegThumbnail: Buffer.from('menu-image') };
-  const header = buildMenuProductHeader(imageMessage, '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖');
+  const header = buildMenuProductHeader(imageMessage, '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰');
 
   assert.equal(header.hasMediaAttachment, true);
   assert.equal(header.productMessage.product.productImage, imageMessage);
-  assert.equal(header.productMessage.product.title, '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖');
-  assert.equal(header.productMessage.product.description, 'Open the official 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 website');
+  assert.equal(header.productMessage.product.title, '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰');
+  assert.equal(header.productMessage.product.description, 'Open the official 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 website');
   assert.equal(header.productMessage.product.url, 'https://official.gurutechlab.co.ke');
   assert.equal(header.productMessage.product.url, MENU_LINKS.website);
+  assert.equal(MENU_LINKS.channel, 'https://whatsapp.com/channel/0029VbACU0r3WHTb8fpxil1X');
 });
 
 test('main menu header uses the Cypher-style metadata box with no selection prompt', () => {
   const text = renderMainMenu({ m: { pushName: 'BEN 10' }, prefix: '.', mode: 'private', host: 'Heroku' }, new Date('2026-12-19T10:03:00Z'), 42);
-  assert.match(text, /^┏▣ ◈ \*𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖\* ◈/);
+  assert.match(text, /^┏▣ ◈ \*🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰\* ◈/);
   assert.match(text, /┃ \*ᴘʀᴇғɪx\* : \[ \. \]/);
   assert.match(text, /┃ \*ʜᴏsᴛ\* : \*Heroku\*/);
   assert.match(text, /┃ \*ᴘʟᴜɢɪɴs\* : \*42\*/);
@@ -60,7 +61,7 @@ test('full menu lists plain commands under Cypher-style category headings', () =
   );
   assert.match(text, /┏▣ ◈ \*AI MENU\* ◈\n│➽ gpt\n│➽ gemini\n┗▣/);
   assert.match(text, /┏▣ ◈ \*TOOLS MENU\* ◈\n│➽ hash\n┗▣/);
-  assert.match(text, /Powered by ꧂꧂𝓛𝓸𝓷𝓮𝓵𝔂𝓶𝓪𝓯𝓲𝓪 ꧁/);
+  assert.match(text, /Powered by 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰/);
   assert.doesNotMatch(text, /Chat with AI|\.all menu|reply with a number|\b01\./i);
 });
 

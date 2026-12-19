@@ -44,7 +44,7 @@ export default {
 
             const uptime = formatUptime(process.uptime());
             const platform = await detectHostingPlatform(detectPlatform());
-            const bName = botname || '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖';
+            const bName = botname || '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰';
 
             const cmdCount = Object.keys(commands).length;
             const groupCount = global._toxicGroupMetaCache?.size ?? '?';

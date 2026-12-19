@@ -45,7 +45,7 @@ export default {
       } else {
         console.error('❌ Audio file not found at any of the following paths:', possibleAudioPaths);
         await sendInteractive(client, m, `╭─❏ 「 Fᴀɪʟᴇᴅ」
-│ Shit, couldn't find test.mp3 in\n│ 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖/. Fix your files.\n╰───────────────\n> `);
+│ Shit, couldn't find test.mp3 in\n│ 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰/. Fix your files.\n╰───────────────\n> `);
       }
     } catch (error) {
     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});

@@ -6,7 +6,7 @@ export default async (context) => {
         const { client, m } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
         await sendInteractive(client, m, `╭─❏ 「 RESTART」
-│ Restarting 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖...
+│ Restarting 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰...
 ╰───────────────
 > `);
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});

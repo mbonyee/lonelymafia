@@ -69,7 +69,7 @@ export default {
       const example = 'Toxic';
       let preview = `╭─❏ 「 Fᴀɴᴄʏ Tᴇxᴛ」
 │
-│ Usage: ${prefix}fancy <number> <text>\n│ Example: ${prefix}fancy 1 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖\n│
+│ Usage: ${prefix}fancy <number> <text>\n│ Example: ${prefix}fancy 1 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰\n│
 │ Available styles (1-${totalStyles}):\n`;
       for (let i = 0; i < totalStyles; i++) {
         const styled = applyStyle(example, i);
@@ -86,7 +86,7 @@ export default {
     if (isNaN(styleNum) || styleNum < 1 || styleNum > totalStyles) {
       return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
 │
-│ Invalid style number!\n│ Use 1-${totalStyles}\n│ Example: ${prefix}fancy 1 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖\n╰───────────────`);
+│ Invalid style number!\n│ Use 1-${totalStyles}\n│ Example: ${prefix}fancy 1 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰\n╰───────────────`);
     }
 
     const inputText = args.slice(1).join(' ');

@@ -1,8 +1,8 @@
-# 𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 MD
+# 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 MD
 
-𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 is a WhatsApp multi-device bot with group administration, automation, AI chat, media tools, and utility commands.
+🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 is a WhatsApp multi-device bot with group administration, automation, AI chat, media tools, and utility commands.
 
-![𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖 bot logo](Guru%20Tech/lonelymafia.jpg)
+![🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 bot logo](Guru%20Tech/lonelymafia.jpg)
 
 ## Project layout
 
