@@ -7,7 +7,7 @@ import { commands, totalCommands } from '../handlers/commandHandler.js';
 import { getDeviceMode } from '../lib/deviceMode.js';
 import { isToxicHosting } from '../lib/hostPlatform.js';
 import { getBotThumbnail } from '../lib/avatarThumbnail.js';
-import { CHANNEL_URL } from '../config/settings.js';
+import { buildConnectionNotice, CONNECTION_CHANNEL_URL, CONNECTION_GITHUB_URL, CONNECTION_LINK_BUTTONS } from '../lib/connectionNotice.js';
 
 const botName = "🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰";
 let hasSentStartMessage = false;
@@ -161,17 +161,20 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
         }
       }
 
-      const firstMessage = [
-        `╭•─⛓ *🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · CONNECTED* ⛓─•╮`,
-        `⛓ ▣ 👋 ${isNewUser ? `Welcome to *${botName}*!` : `Welcome back to *${botName}*!`}`,
-        `⛓ ▣ ✨ Status · *Connected*`,
-        `⛓ ▣ 🔧 Mode · *${settings.mode || 'public'}*`,
-        `⛓ ▣ 🔑 Prefix · *${settings.prefix || '.'}*`,
-        `⛓ ▣ 📦 Commands · *${totalCommands}*`,
-        `⛓ ▣ 🕒 Time · *${getCurrentTime()}*`,
-        `⛓ ▣ 📡 Channel · *${CHANNEL_URL}*`,
-        `╰•─⛓━━━━━━━━━━⛓─•╯`
-      ].join("\n");
+      const firstMessage = buildConnectionNotice({
+        botName,
+        isNewUser,
+        mode: settings.mode || 'public',
+        prefix: settings.prefix || '.',
+        commandCount: totalCommands,
+        time: getCurrentTime()
+      });
+      const plainLinkMessage = [
+        firstMessage,
+        '',
+        `GitHub: ${CONNECTION_GITHUB_URL}`,
+        `WhatsApp Channel: ${CONNECTION_CHANNEL_URL}`
+      ].join('\n');
 
       try {
         const device = await getDeviceMode();
@@ -179,9 +182,9 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
         if (device === 'ios') {
           const artwork = await getBotThumbnail(socket).catch(() => null);
           if (artwork?.buffer?.length) {
-            await socket.sendMessage(botJid, { image: artwork.buffer, caption: firstMessage });
+            await socket.sendMessage(botJid, { image: artwork.buffer, caption: plainLinkMessage });
           } else {
-            await socket.sendMessage(botJid, { text: firstMessage });
+            await socket.sendMessage(botJid, { text: plainLinkMessage });
           }
         } else {
             try {
@@ -202,13 +205,14 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
               interactiveMessage: {
                 ...(header ? { header } : {}),
                 body: { text: firstMessage },
+                nativeFlowMessage: { buttons: CONNECTION_LINK_BUTTONS }
               }
             }), { userJid: socket.user?.id || '' });
             await socket.relayMessage(botJid, message.message, { messageId: message.key.id });
           } catch {
             await socket.sendMessage(botJid, artworkBuffer?.length
-              ? { image: artworkBuffer, caption: firstMessage }
-              : { text: firstMessage });
+              ? { image: artworkBuffer, caption: plainLinkMessage }
+              : { text: plainLinkMessage });
           }
         }
       } catch (error) {}
