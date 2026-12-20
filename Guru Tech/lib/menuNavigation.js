@@ -165,11 +165,15 @@ function getMemoryLimitBytes() {
 function formatRamUsage() {
   const used = process.memoryUsage().rss;
   const total = getMemoryLimitBytes();
-  if (!Number.isFinite(used) || !Number.isFinite(total) || total <= 0) return 'Unknown';
+  if (!Number.isFinite(used) || !Number.isFinite(total) || total <= 0) {
+    return { usedMb: 'Unknown', totalMb: 'Unknown', percent: 0, bar: '░'.repeat(14) };
+  }
   const usedMb = (used / (1024 * 1024)).toFixed(1);
   const totalMb = (total / (1024 * 1024)).toFixed(1);
-  const percent = ((used / total) * 100).toFixed(1);
-  return `${usedMb} MB / ${totalMb} MB (${percent}%)`;
+  const percent = Math.min(100, Math.max(0, (used / total) * 100));
+  const filled = Math.round((percent / 100) * 14);
+  const bar = `${'█'.repeat(filled)}${'░'.repeat(14 - filled)}`;
+  return { usedMb, totalMb, percent: percent.toFixed(1), bar };
 }
 
 async function getMenuThumbnails(client, m = {}) {
@@ -346,7 +350,7 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
   const botName = String(context.botname || '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰').replace(/[\r\n]/g, ' ').trim();
   const commandCount = Number.isFinite(Number(totalCommands)) ? Math.max(0, Number(totalCommands)) : 0;
   const { timeText } = getTimeParts(now);
-  let ramUsage = 'Unknown';
+  let ramUsage = { usedMb: 'Unknown', totalMb: 'Unknown', percent: 0, bar: '░'.repeat(14) };
   try { ramUsage = formatRamUsage(); } catch {}
   let uptimeText = 'Unknown';
   try { uptimeText = formatUptime(process.uptime()); } catch {}
@@ -366,7 +370,8 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
     `┃ *ʜᴏsᴛ* : *${host}*`,
     `┃ *ᴛɪᴍᴇ* : *${timeText}*`,
     `┃ *ᴛɪᴍᴇᴢᴏɴᴇ* : *${MENU_TIME_ZONE_LABEL}*`,
-    `┃ *ʀᴀᴍ* : *${ramUsage}*`,
+    `┃ *ʀᴀᴍ* : *${ramUsage.bar} ${ramUsage.percent}%*`,
+    `┃ *ᴍᴇᴍᴏʀʏ* : *${ramUsage.usedMb} MB / ${ramUsage.totalMb} MB*`,
     `┃ *ᴜᴘᴛɪᴍᴇ* : *${uptimeText}*`,
     `┃ *ᴘʟᴜɢɪɴs* : *${commandCount}*`,
     `┃ *ᴍᴏᴅᴇ* : *${modeLabel}*`,
