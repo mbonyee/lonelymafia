@@ -49,19 +49,19 @@ test('main menu image product card opens the configured official website', () =>
 
 test('main menu header uses the screenshot-style metadata box with embedded RAM details', () => {
   const text = renderMainMenu({ m: { pushName: 'BEN 10' }, prefix: '.', mode: 'private', host: 'Heroku' }, new Date('2026-12-19T10:03:00Z'), 42);
-  assert.match(text, /^╭────────────────────\n│ \[ 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 \]/);
-  assert.match(text, /│ User: BEN 10/);
-  assert.match(text, /│ Owner: GuruhTech/);
-  assert.match(text, /│ Prefix: \[ \. \]/);
-  assert.match(text, /│ Platform: Heroku/);
-  assert.match(text, /│ Time: 1:03 PM/);
-  assert.match(text, /│ Timezone: Africa\/Nairobi \(EAT, UTC\+3\)/);
-  assert.match(text, /│ RAM: [█░]+ [\d.]+%/);
-  assert.match(text, /│ Memory: [\d.]+ MB \/ [\d.]+ MB/);
-  assert.match(text, /│ Uptime: \d+d \d+h \d+m/);
-  assert.match(text, /│ Commands: 42/);
-  assert.match(text, /│ Mode: Private/);
-  assert.match(text, /│ Version: [^\n]+/);
+  assert.match(text, /^╭────────────────────\n│ \*\[ 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 \]\*/);
+  assert.match(text, /│ \*User:\* \*BEN 10\*/);
+  assert.match(text, /│ \*Owner:\* \*𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖\*/);
+  assert.match(text, /│ \*Prefix:\* \*\[ \. \]\*/);
+  assert.match(text, /│ \*Platform:\* \*Heroku\*/);
+  assert.match(text, /│ \*Time:\* \*1:03 PM\*/);
+  assert.match(text, /│ \*Timezone:\* \*Africa\/Nairobi \(EAT, UTC\+3\)\*/);
+  assert.match(text, /│ \*RAM:\* \*[█░]+ [\d.]+%\*/);
+  assert.match(text, /│ \*Memory:\* \*[\d.]+ MB \/ [\d.]+ MB\*/);
+  assert.match(text, /│ \*Uptime:\* \*\d+d \d+h \d+m\*/);
+  assert.match(text, /│ \*Commands:\* \*42\*/);
+  assert.match(text, /│ \*Mode:\* \*Private\*/);
+  assert.match(text, /│ \*Version:\* \*[^\n]+\*/);
   assert.match(text, /╰────────────────────$/);
   assert.doesNotMatch(text, /LINKS|GitHub|WhatsApp Channel|github\.com|whatsapp\.com/i);
   assert.doesNotMatch(text, /DASHBOARD|\.all menu|reply with a number|01 GENERAL|GREETING|ᴅᴀᴛᴇ/i);
@@ -76,8 +76,8 @@ test('full menu puts commands inside screenshot-style category boxes', () => {
     ],
     new Date('2026-12-19T10:03:00Z')
   );
-  assert.match(text, /╭────────────────────\n│ \[ AI \]\n│ gpt\n│ gemini\n╰────────────────────/);
-  assert.match(text, /╭────────────────────\n│ \[ TOOLS \]\n│ hash\n╰────────────────────/);
+  assert.match(text, /╭────────────────────\n│ \*\[ AI \]\*\n│ \*gpt\*\n│ \*gemini\*\n╰────────────────────/);
+  assert.match(text, /╭────────────────────\n│ \*\[ TOOLS \]\*\n│ \*hash\*\n╰────────────────────/);
   assert.match(text, /Powered by 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰/);
   assert.doesNotMatch(text, /Chat with AI|\.all menu|reply with a number|\b01\./i);
   assert.doesNotMatch(text, /WhatsApp Channel|whatsapp\.com/i);

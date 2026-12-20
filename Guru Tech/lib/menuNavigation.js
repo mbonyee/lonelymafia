@@ -9,6 +9,7 @@ import { getBotThumbnail, getUserOrBotThumbnail } from './avatarThumbnail.js';
 const LIB_DIR = path.dirname(fileURLToPath(import.meta.url));
 const BOT_ROOT = path.resolve(LIB_DIR, '..');
 const PLUGINS_DIR = path.join(BOT_ROOT, 'plugins');
+const DEFAULT_OWNER_NAME = '𝙇𝙤𝙣𝙚𝙡𝙮𝙢𝙖𝙛𝙞𝙖';
 const MENU_TIME_ZONE = 'Africa/Nairobi';
 const MENU_TIME_ZONE_LABEL = 'Africa/Nairobi (EAT, UTC+3)';
 const MAIN_MENU_IMAGE = (() => {
@@ -71,7 +72,7 @@ function formatRepositoryDate(value) {
 export function buildRepositoryInfoText(repoInfo = {}) {
   const stars = Number.isFinite(Number(repoInfo.stars)) ? Number(repoInfo.stars) : 0;
   const forks = Number.isFinite(Number(repoInfo.forks)) ? Number(repoInfo.forks) : 0;
-  const owner = String(repoInfo.owner || 'GuruhTech').replace(/[\r\n]/g, ' ').trim() || 'GuruhTech';
+  const owner = String(repoInfo.owner || DEFAULT_OWNER_NAME).replace(/[\r\n]/g, ' ').trim() || DEFAULT_OWNER_NAME;
   return [
     '╭─⛓ *🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 · 𝗿𝗲𝗽𝗼* ⛓─╮',
     '⛓ ▣ ✨ *Repository*',
@@ -348,7 +349,7 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
   const displayName = String(m.pushName || 'there').replace(/[\r\n]/g, ' ').trim() || 'there';
   const cleanPrefix = String(prefix || 'None').replace(/[\r\n]/g, ' ').trim() || 'None';
   const botName = String(context.botname || '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰').replace(/[\r\n]/g, ' ').trim();
-  const ownerName = String(context.owner || process.env.OWNER_NAME || 'GuruhTech').replace(/[\r\n]/g, ' ').trim() || 'GuruhTech';
+  const ownerName = String(context.owner || process.env.OWNER_NAME || DEFAULT_OWNER_NAME).replace(/[\r\n]/g, ' ').trim() || DEFAULT_OWNER_NAME;
   const commandCount = Number.isFinite(Number(totalCommands)) ? Math.max(0, Number(totalCommands)) : 0;
   const { timeText } = getTimeParts(now);
   let ramUsage = { usedMb: 'Unknown', totalMb: 'Unknown', percent: 0, bar: '░'.repeat(14) };
@@ -366,19 +367,19 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
   } catch {}
   return [
     '╭────────────────────',
-    `│ [ ${botName} ]`,
-    `│ User: ${displayName}`,
-    `│ Owner: ${ownerName}`,
-    `│ Mode: ${modeLabel}`,
-    `│ Prefix: [ ${cleanPrefix} ]`,
-    `│ Version: ${version}`,
-    `│ Platform: ${host}`,
-    `│ Timezone: ${MENU_TIME_ZONE_LABEL}`,
-    `│ Time: ${timeText}`,
-    `│ Uptime: ${uptimeText}`,
-    `│ RAM: ${ramUsage.bar} ${ramUsage.percent}%`,
-    `│ Memory: ${ramUsage.usedMb} MB / ${ramUsage.totalMb} MB`,
-    `│ Commands: ${commandCount}`,
+    `│ *[ ${botName} ]*`,
+    `│ *User:* *${displayName}*`,
+    `│ *Owner:* *${ownerName}*`,
+    `│ *Mode:* *${modeLabel}*`,
+    `│ *Prefix:* *[ ${cleanPrefix} ]*`,
+    `│ *Version:* *${version}*`,
+    `│ *Platform:* *${host}*`,
+    `│ *Timezone:* *${MENU_TIME_ZONE_LABEL}*`,
+    `│ *Time:* *${timeText}*`,
+    `│ *Uptime:* *${uptimeText}*`,
+    `│ *RAM:* *${ramUsage.bar} ${ramUsage.percent}%*`,
+    `│ *Memory:* *${ramUsage.usedMb} MB / ${ramUsage.totalMb} MB*`,
+    `│ *Commands:* *${commandCount}*`,
     '╰────────────────────'
   ].join('\n');
 }
@@ -395,8 +396,8 @@ export function renderAllCategorizedMenu(context = {}, categoryEntries = [], now
     return [
       '',
       '╭────────────────────',
-      `│ [ ${label} ]`,
-      ...commands.map((command) => `│ ${command}`),
+      `│ *[ ${label} ]*`,
+      ...commands.map((command) => `│ *${command}*`),
       '╰────────────────────'
     ];
   });
