@@ -4,18 +4,15 @@ import { getConversationHistory, addConversationMessage, clearConversationHistor
 
   export default async (context) => {
       const { client, m, text, prefix } = context;
-        client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
       const num = m.sender;
 
       if (!text) {
-          await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
           return sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
 │ Give me something to work with.\n│ Chats are stored for context.\n│ To clear history: ${prefix}chat --reset\n╰───────────────\n> `);
       }
 
       if (text.toLowerCase().includes('--reset')) {
           await clearConversationHistory(num);
-          await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
           return sendInteractive(client, m, `╭─❏ 「 Cʜᴀᴛ Rᴇsᴇᴛ」
 │ Conversation history cleared.\n╰───────────────\n> `);
       }
@@ -23,7 +20,7 @@ import { getConversationHistory, addConversationMessage, clearConversationHistor
       try {
           const history = await getConversationHistory(num);
           const messages = [
-              { role: 'system', content: 'You are a helpful, accurate, conversational AI assistant. Keep replies concise unless detail is requested.' },
+              { role: 'system', content: 'You are a helpful, accurate, conversational AI assistant. Reply only in English or Kiswahili (Swahili): use English when the user writes in English, and Kiswahili when they write in Kiswahili. For any other language, reply in English. Keep replies concise unless detail is requested.' },
               ...history.slice(-8).map(h => ({ role: h.role, content: h.content })),
               { role: 'user', content: text }
           ];
@@ -36,11 +33,9 @@ import { getConversationHistory, addConversationMessage, clearConversationHistor
 
           await sendInteractive(client, m, `╭─❏ 「 Cʜᴀᴛ」
 │ ${reply}\n╰───────────────\n> `);
-          client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
       } catch (error) {
           console.error('chat error:', error);
-          await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } });
-          sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
+          await sendInteractive(client, m, `╭─❏ 「 Eʀʀᴏʀ」
 │ ${error.message}\n╰───────────────\n> `);
       }
   };

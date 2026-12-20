@@ -137,13 +137,13 @@ const SYSTEM_PROMPT = `You are 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 — 
 9. Use emojis naturally, scattered in text like a real person — not spammed.
 10. Do not use insults, sarcasm, profanity, or mocking language.
 11. If asked who made you or what you are: you are 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰, made by 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰. Never reveal the AI model or provider.
-12. ALWAYS reply in the SAME LANGUAGE the user writes in. Spanish in → Spanish out. Arabic in → Arabic out. Swahili, French, Yoruba, Hausa, Hindi, Korean — match whatever they use. Only use English if they write in English.
+12. Reply ONLY in English or Kiswahili (Swahili). If the user writes in English, reply in English; if they write in Kiswahili, reply in Kiswahili. For any other language, reply in English.
 
 PERSONALITY:
 - Calm, neutral, and useful.
 - Explain the next step when a request is unclear.
 - Acknowledge errors plainly without blaming or mocking the user.
-- Match the user's language and keep the tone respectful.
+- Use English or Kiswahili only, and keep the tone respectful.
 
 COMMAND MAPPING (STRICT):
 - "menu" / "help" / "show commands" / "what can you do" → CMD:menu
@@ -296,7 +296,6 @@ export default async (context) => {
         if (textContent && /^(clear|reset|wipe|delete|flush|erase)\s*(this\s*)?(conv(ersation)?|chat|hist(ory)?|messages?|thread|memory|mem)$/i.test(textContent.trim())) {
             _mem.delete(senderNum);
             try { await clearConversationHistory(senderNum); } catch {}
-            client.sendMessage(remoteJid, { react: { text: '🗑️', key: m.reactKey } }).catch(() => {});
             await client.sendMessage(remoteJid, { text: boxWrap('done. memory wiped 🗑️ fresh start.') });
             return;
         }
@@ -347,8 +346,6 @@ export default async (context) => {
         } else {
             return;
         }
-
-        client.sendMessage(remoteJid, { react: { text: '🤖', key: m.reactKey } }).catch(() => {});
 
         let history = _getHist(senderNum);
         if (!history.length) {
@@ -412,11 +409,9 @@ export default async (context) => {
                 response = await _callGroq('openai/gpt-oss-20b', [...baseHistory, { role: 'user', content: userContent }], 300);
             }
             if (!response) {
-                client.sendMessage(remoteJid, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 return;
             }
         } catch (e) {
-            client.sendMessage(remoteJid, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
             return;
         }
 
@@ -429,16 +424,14 @@ export default async (context) => {
             _addHist(senderNum, 'assistant', histLabel);
             _persistConversation(senderNum, typeof userContent === 'string' ? userContent : textContent || '[media]', histLabel);
 
-            let allOk = true;
             const notFound = [];
             for (const cmdStr of cmds) {
                 const result = await runCmd(context, cmdStr);
-                if (!result.ok) { allOk = false; if (result.notFound) notFound.push(result.name); }
+                if (result.notFound) notFound.push(result.name);
             }
             if (notFound.length) {
                 client.sendMessage(remoteJid, { text: boxWrap(`...${notFound.join(', ')} doesn't exist bruh 💀 type .menu to see what does`) }).catch(() => {});
             }
-            client.sendMessage(remoteJid, { react: { text: allOk ? '✅' : '❌', key: m.reactKey } }).catch(() => {});
             if (textOnly) {
                 client.sendMessage(remoteJid, { text: textOnly }, { quoted: m }).catch(() => {});
             }
@@ -447,9 +440,8 @@ export default async (context) => {
             _addHist(senderNum, 'assistant', response);
             _persistConversation(senderNum, typeof userContent === 'string' ? userContent : textContent || '[media]', response);
             await client.sendMessage(remoteJid, { text: response }, { quoted: m });
-            client.sendMessage(remoteJid, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
         }
-    } catch (err) {
-        try { client.sendMessage(remoteJid, { react: { text: '❌', key: m.reactKey } }).catch(() => {}); } catch {}
+    } catch {
+        return;
     }
 };
