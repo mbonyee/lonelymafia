@@ -10,34 +10,37 @@ export default {
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
     try {
-      const repoUrl = 'https://api.github.com/repos/mbonyee/lonelymafia';
-      const response = await fetch(repoUrl);
-      const repoData = await response.json();
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch repository data');
+      const githubRepo = 'https://github.com/mbonyee/lonelymafia';
+      let repoInfo = null;
+      try {
+        const response = await fetch(`${githubRepo.replace('github.com', 'api.github.com/repos')}`, {
+          headers: { accept: 'application/vnd.github+json', 'user-agent': 'lonelymafia-bot' },
+          signal: AbortSignal.timeout(8000)
+        });
+        if (response.ok) {
+          const repoData = await response.json();
+          repoInfo = {
+            stars: repoData.stargazers_count,
+            forks: repoData.forks_count,
+            lastUpdate: repoData.updated_at,
+            owner: repoData.owner?.login || 'mbonyee',
+            createdAt: repoData.created_at
+          };
+        }
+      } catch {
+        // The repository link remains useful when GitHub stats are unavailable.
       }
 
-      const repoInfo = {
-        stars: repoData.stargazers_count,
-        forks: repoData.forks_count,
-        lastUpdate: repoData.updated_at,
-        owner: repoData.owner.login,
-        createdAt: repoData.created_at
-      };
-
-      const createdDate = new Date(repoInfo.createdAt).toLocaleDateString('en-GB');
-      const lastUpdateDate = new Date(repoInfo.lastUpdate).toLocaleDateString('en-GB');
-
       const replyText = `╭─❏ 「 Repository」
-│ 🌐 MainBot Site:
-│ https://hosting.nyxtech.web.id
+│ 🔗 GitHub Repository:
+│ ${githubRepo}
 │
-│ ⭐ Stars : ${repoInfo.stars}
+${repoInfo ? `│ ⭐ Stars : ${repoInfo.stars}
 │ 🍴 Forks : ${repoInfo.forks}
-│ 📅 Created : ${createdDate}
-│ 🔄 Last Update : ${lastUpdateDate}
+│ 📅 Created : ${new Date(repoInfo.createdAt).toLocaleDateString('en-GB')}
+│ 🔄 Last Update : ${new Date(repoInfo.lastUpdate).toLocaleDateString('en-GB')}
 │ 👤 Owner : ${repoInfo.owner}
+` : '│ ℹ️ Live repository stats are temporarily unavailable.\n'}│
 ╰───────────────
 > xD`;
 
@@ -54,7 +57,7 @@ export default {
                 showAdAttribution: false,
                 title: `${botname}`,
                 body: `🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 Hosting🟩`,
-                sourceUrl: 'https://hosting.nyxtech.web.id',
+                sourceUrl: githubRepo,
                 mediaType: 1,
                 renderLargerThumbnail: true
               }
@@ -65,8 +68,8 @@ export default {
                   name: 'cta_url',
                   buttonParamsJson: JSON.stringify({
                     display_text: 'Open-🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 Hosting',
-                    url: 'https://hosting.nyxtech.web.id',
-                    merchant_url: 'https://hosting.nyxtech.web.id'
+                    url: githubRepo,
+                    merchant_url: githubRepo
                   })
                 }
               ]
@@ -83,7 +86,7 @@ export default {
               showAdAttribution: false,
               title: `${botname}`,
               body: `🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰 Hosting`,
-              sourceUrl: 'https://hosting.nyxtech.web.id',
+              sourceUrl: githubRepo,
               mediaType: 1,
               renderLargerThumbnail: true
             }
