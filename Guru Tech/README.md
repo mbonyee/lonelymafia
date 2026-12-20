@@ -73,7 +73,7 @@ Change the bot's reply language anytime with: `.language <code>` (owner only)
 
 **Step 1 — Fork the repository**
 
-[![Fork Repo](https://img.shields.io/badge/FORK%20REPOSITORY-brightgreen?style=for-the-badge&logo=github)](https://github.com/xhclintohn/ULTRA GURU/fork)
+[![Fork Repo](https://img.shields.io/badge/FORK%20REPOSITORY-brightgreen?style=for-the-badge&logo=github)](https://github.com/mbonyee/lonelymafia/fork)
 
 **Step 2 — Pair your WhatsApp**
 
@@ -100,7 +100,7 @@ SESSION=YOUR_SESSION_ID
 
 <div align="center">
 
-[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/mbonyee/ultra-guru-md)
+[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/mbonyee/lonelymafia)
 
 </div>
 

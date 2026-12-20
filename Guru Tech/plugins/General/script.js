@@ -10,7 +10,7 @@ export default {
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
     try {
-      const repoUrl = 'https://api.github.com/repos/GuruhTech/ULTRA-GURU';
+      const repoUrl = 'https://api.github.com/repos/mbonyee/lonelymafia';
       const response = await fetch(repoUrl);
       const repoData = await response.json();
 

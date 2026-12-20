@@ -26,7 +26,7 @@ test('connection notice uses the requested brand and omits GitHub and Website li
 });
 
 test('Connected message has GitHub and WhatsApp Channel CTAs and no Website CTA', () => {
-  assert.equal(CONNECTION_GITHUB_URL, 'https://github.com/GuruhTech/ULTRA-GURU');
+  assert.equal(CONNECTION_GITHUB_URL, 'https://github.com/mbonyee/lonelymafia');
   assert.equal(CONNECTION_GITHUB_BUTTON.name, 'cta_url');
   assert.deepEqual(JSON.parse(CONNECTION_GITHUB_BUTTON.buttonParamsJson), {
     display_text: 'GitHub Repository',

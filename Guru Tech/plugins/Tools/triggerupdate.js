@@ -9,7 +9,7 @@ import path from 'path';
 
 const execAsync = promisify(exec);
 const fmt = (msg) => `╭─❏ 「 UPDATE」\n│ ${msg}\n╰───────────────\n> `;
-const REPO = (process.env.GITHUB_REPO || 'GuruhTech/ULTRA-GURU').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
+const REPO = (process.env.GITHUB_REPO || 'mbonyee/lonelymafia').replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
 const SKIP = new Set(['.git','node_modules','.env','config.env','session.json','creds.json','auth','Session','session']);
 const doRestart = (root) => { setTimeout(() => exec('pm2 restart toxic-v2 || pm2 restart all', { cwd: root }, () => process.exit(0)), 1500); };
 
