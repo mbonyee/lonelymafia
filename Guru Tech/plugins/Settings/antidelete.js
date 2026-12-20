@@ -2,6 +2,7 @@ import { getSettings, getGroupSettings, getGroupSettingsFresh, updateSetting, up
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import {
   canManageAntiDeleteScope,
+  getAntiDeleteGlobalMode,
   getAntiDeletePrivateRecipients,
   getAntiDeleteRoute,
   parseAntiDeleteCommand
@@ -28,13 +29,17 @@ export default async (context) => {
     const settings = await getSettings();
     const groupSettings = isGroup ? await getGroupSettings(chatJid) : null;
     const recipients = getAntiDeletePrivateRecipients(settings, chatJid);
+    const globalMode = getAntiDeleteGlobalMode(settings);
     const route = getAntiDeleteRoute(chatJid, settings, groupSettings);
 
     if (command.type === 'status') {
       const lines = [
         `│ Delivery mode: ${route === 'private' ? 'PRIVATE DM copies' : route === 'public' ? 'PUBLIC in original chat' : 'OFF'}`
       ];
-      if (isGroup) {
+      if (globalMode) {
+        lines.push(`│ Scope: ALL CHATS (owner global mode: ${globalMode.toUpperCase()})`);
+        if (globalMode === 'private') lines.push('│ Recovery copies go to the configured bot owner DM.');
+      } else if (isGroup) {
         const privateCopyEnabled = route === 'private' && recipients.includes(senderJid);
         lines.push(`│ Your private DM copy: ${privateCopyEnabled ? 'ON ✅' : 'OFF ❌'}`);
         lines.push('│ Public delivery can be changed by this group’s admins.');
@@ -53,6 +58,30 @@ export default async (context) => {
     }
 
     const { scope, enabled } = command;
+    const isOwner = Boolean(context.Owner);
+
+    if (isOwner && enabled) {
+      await updateSetting('antidelete_global_mode', scope);
+      return sendInteractive(client, m, formatReply(
+        scope === 'private'
+          ? 'Global PRIVATE mode is ON for all supported chats. Deleted messages and media will be forwarded to the configured bot owner DM.'
+          : 'Global PUBLIC mode is ON for all supported chats. Deleted messages and media will be forwarded back to the chat where they were deleted.'
+      ));
+    }
+
+    if (isOwner && !enabled && globalMode === scope) {
+      await updateSetting('antidelete_global_mode', null);
+      return sendInteractive(client, m, formatReply(`Global ${scope.toUpperCase()} mode is OFF. Existing per-chat Anti-Delete settings now apply.`));
+    }
+
+    if (isOwner && !enabled && globalMode && globalMode !== scope) {
+      return sendInteractive(client, m, formatReply(`Global ${globalMode.toUpperCase()} mode is still active. Use ${prefix}antidelete ${globalMode} off to clear it.`));
+    }
+
+    if (!isOwner && globalMode) {
+      return sendInteractive(client, m, formatReply(`The bot owner’s global ${globalMode.toUpperCase()} mode applies to all chats and overrides per-chat settings.`));
+    }
+
     if (scope === 'private') {
       if (!senderJid || senderJid.endsWith('@g.us')) {
         return sendInteractive(client, m, formatReply('Could not identify your personal WhatsApp account.'));

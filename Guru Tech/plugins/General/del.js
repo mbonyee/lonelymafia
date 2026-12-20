@@ -1,45 +1,58 @@
 export default {
   name: 'del',
   aliases: ['delete', 'd'],
-  description: 'Deletes the replied-to or quoted message, you lazy fuck',
+  description: 'Delete a replied-to message for everyone when WhatsApp permits it.',
   run: async (context) => {
-    const { client, m, botname } = context;
-    await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
+    const { client, m } = context;
+    const react = async (text) => {
+      if (m?.reactKey) await client.sendMessage(m.chat, { react: { text, key: m.reactKey } }).catch(() => {});
+    };
+    const reply = (text) => client.sendMessage(m.chat, { text });
+
+    await react('⌛');
+    if (!m?.key || !m?.chat || !m.quoted) {
+      await react('❌');
+      if (m?.chat) await reply('Reply to the message you want to delete for everyone.');
+      return false;
+    }
+
+    const quoted = m.quoted;
+    const targetId = quoted.key?.id || quoted.id;
+    const targetChat = quoted.key?.remoteJid || quoted.chat || m.chat;
+    if (!targetId || !targetChat) {
+      await react('❌');
+      await reply('I could not identify the replied-to message. Try replying to it again.');
+      return false;
+    }
+
+    const fromMe = quoted.key?.fromMe ?? quoted.fromMe ?? false;
+    const participant = quoted.key?.participant || quoted.participant || quoted.sender;
+    const deleteKey = {
+      ...(quoted.key || {}),
+      remoteJid: targetChat,
+      id: targetId,
+      fromMe: Boolean(fromMe),
+      ...(targetChat.endsWith('@g.us') && !fromMe && participant ? { participant } : {})
+    };
 
     try {
-      if (!m || !m.key) {
-        return;
-      }
-
-      if (!m.quoted) {
-        return;
-      }
-
-      const isGroup = m.chat?.endsWith('@g.us');
-      const userNumber = m.sender.split('@')[0];
-
-      const deleteKey = {
-        remoteJid: m.chat,
-        fromMe: m.quoted.fromMe || false,
-        id: m.quoted.id,
-        participant: m.quoted.fromMe ? undefined : m.quoted.sender
-      };
-
-      await client.sendMessage(m.chat, { delete: deleteKey });
-
-      if (m.key && m.key.id) {
-        const selfDeleteKey = {
-          remoteJid: m.chat,
-          fromMe: m.key.fromMe || false,
-          id: m.key.id,
-          ...(isGroup && (m.participant || m.sender) ? { participant: m.participant || m.sender } : {})
-        };
-        await client.sendMessage(m.chat, { delete: selfDeleteKey }).catch(() => {});
-      }
-
+      await client.sendMessage(targetChat, { delete: deleteKey });
     } catch (error) {
-    await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-      console.error(`del command error:`, error);
+      await react('❌');
+      await reply(`Could not delete that message for everyone. WhatsApp may deny the request because of sender permissions, group-admin status, or its deletion time limit. ${String(error?.message || '').slice(0, 100)}`.trim());
+      return false;
     }
+
+    await react('✅');
+    if (m.key.id) {
+      const selfDeleteKey = {
+        remoteJid: m.chat,
+        fromMe: Boolean(m.key.fromMe),
+        id: m.key.id,
+        ...(m.chat.endsWith('@g.us') && (m.participant || m.sender) ? { participant: m.participant || m.sender } : {})
+      };
+      await client.sendMessage(m.chat, { delete: selfDeleteKey }).catch(() => {});
+    }
+    return true;
   }
 };

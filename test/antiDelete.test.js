@@ -4,6 +4,8 @@ import {
   canManageAntiDeleteScope,
   clearAntiDeleteMessageCache,
   getAntiDeleteMessageCacheSize,
+  getAntiDeleteGlobalMode,
+  getAntiDeleteOwnerJid,
   getAntiDeletePrivateRecipients,
   getAntiDeleteRoute,
   isAntiDeleteEnabled,
@@ -27,6 +29,17 @@ test('Anti-Delete resolves explicit private/public/off modes and retains legacy 
   assert.equal(isAntiDeleteEnabled('news@newsletter', { antidelete: true }), false);
 });
 
+test('owner global Anti-Delete mode applies to every supported chat and overrides per-chat routes', () => {
+  const privateSettings = { antidelete_global_mode: 'private', antidelete_routes: { [group]: 'public' } };
+  assert.equal(getAntiDeleteGlobalMode(privateSettings), 'private');
+  assert.equal(getAntiDeleteRoute(group, privateSettings, { antidelete: false }), 'private');
+  assert.equal(getAntiDeleteRoute('254700000000@s.whatsapp.net', privateSettings), 'private');
+  assert.equal(getAntiDeleteRoute(group, { antidelete_global_mode: 'public', antidelete_routes: { [group]: 'private' } }), 'public');
+  assert.equal(getAntiDeleteRoute(group, { antidelete_global_mode: 'off', antidelete_routes: { [group]: 'public' } }), 'off');
+  assert.equal(getAntiDeleteOwnerJid(' +254 700 000 123 '), '254700000123@s.whatsapp.net');
+  assert.equal(getAntiDeleteOwnerJid('not-a-number'), '');
+});
+
 test('private Anti-Delete subscribers enable capture and resolve only private recipient JIDs', () => {
   const settings = { antidelete_private_users: { [group]: [sender, '120@g.us', 'bad'] } };
   assert.deepEqual(getAntiDeletePrivateRecipients(settings, group), [sender]);
@@ -45,10 +58,10 @@ test('anti-delete cache retrieves a message only for its original chat and consu
   assert.equal(getAntiDeleteMessageCacheSize(), 0);
 });
 
-test('anti-delete cache ignores outgoing and expired messages', () => {
+test('anti-delete cache accepts incoming and outgoing messages and expires old entries', () => {
   clearAntiDeleteMessageCache();
   const outgoing = { key: { id: 'outgoing', remoteJid: group, fromMe: true }, message: { conversation: 'bot message' } };
-  assert.equal(rememberAntiDeleteMessage(outgoing, 1000), false);
+  assert.equal(rememberAntiDeleteMessage(outgoing, 1000), true);
   const incoming = { key: { id: 'incoming', remoteJid: group, fromMe: false }, message: { conversation: 'old message' } };
   assert.equal(rememberAntiDeleteMessage(incoming, 1000), true);
   assert.equal(takeAntiDeleteMessage(group, 'incoming', 1000 + 12 * 60 * 60 * 1000 + 1), null);
@@ -65,22 +78,27 @@ test('public recovery forwards deleted text, image, and audio back into the orig
     const original = { key: { remoteJid: chat, id: 'deleted-1', participant: sender }, message };
     const sent = [];
     const client = { sendMessage: async (jid, content) => sent.push({ jid, content }) };
-    assert.equal(await restoreDeletedMessage(client, chat, original), true);
+    assert.equal(await restoreDeletedMessage(client, chat, original, '', 'Test source chat'), true);
     assert.deepEqual(sent.map((entry) => entry.jid), [chat, chat]);
-    assert.match(sent[0].content.text, /recovered in this chat/i);
+    assert.match(sent[0].content.text, /ANTI-DELETE/);
+    assert.match(sent[0].content.text, /Recovered:\* (Text|Image|Audio)/);
+    assert.match(sent[0].content.text, /Chat:\* Test source chat/);
     assert.deepEqual(sent[0].content.mentions, [sender]);
     assert.equal(sent[1].content.forward, original);
   }
 });
 
-test('private recovery sends a forwarded copy and context to the requesting member DM', async () => {
+test('private recovery sends a forwarded copy with source context to the configured owner DM', async () => {
   const original = { key: { remoteJid: group, id: 'deleted-private', participant: sender }, message: { imageMessage: { caption: 'private copy' } } };
+  const ownerJid = getAntiDeleteOwnerJid('254700000123');
   const sent = [];
   const client = { sendMessage: async (jid, content) => sent.push({ jid, content }) };
-  assert.equal(await restoreDeletedMessageToDm(client, sender, group, original), true);
-  assert.deepEqual(sent.map((entry) => entry.jid), [sender, sender]);
-  assert.match(sent[0].content.text, /private copy/i);
-  assert.match(sent[0].content.text, /120@g\.us/);
+  assert.equal(await restoreDeletedMessageToDm(client, ownerJid, group, original, sender, 'Family group', 'Bot owner DM'), true);
+  assert.deepEqual(sent.map((entry) => entry.jid), [ownerJid, ownerJid]);
+  assert.match(sent[0].content.text, /ANTI-DELETE/);
+  assert.match(sent[0].content.text, /Recovered:\* Image/);
+  assert.match(sent[0].content.text, /Chat:\* Family group/);
+  assert.match(sent[0].content.text, /Delivery:\* Bot owner DM/);
   assert.equal(sent[1].content.forward, original);
 });
 

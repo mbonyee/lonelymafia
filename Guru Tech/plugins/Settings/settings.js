@@ -113,8 +113,8 @@ export default {
         ) +
         fmt(
           'Anti-Delete Recovery',
-          'Private mode sends deleted group content to the requesting member’s DM; public mode restores it in the original group.',
-          `${Object.keys(settings.antidelete_routes || {}).length} configured chat route(s)`,
+          'Owner global private mode sends deleted messages from all chats to the configured owner DM; global public mode restores them where deleted. Per-chat routes apply when no owner global mode is active.',
+          `Global: ${settings.antidelete_global_mode || 'off'} · ${Object.keys(settings.antidelete_routes || {}).length} per-chat route(s)`,
           `${prefix}antidelete private [on/off] | ${prefix}antidelete public [on/off]`,
           `${prefix}antidelete private`
         ) +

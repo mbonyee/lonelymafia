@@ -32,8 +32,20 @@ export function getAntiDeletePrivateRecipients(settings = {}, chatJid = '') {
   return [...new Set(recipients.filter(isSupportedPrivateJid))];
 }
 
+export function getAntiDeleteGlobalMode(settings = {}) {
+  const mode = settings?.antidelete_global_mode;
+  return ROUTES.has(mode) ? mode : '';
+}
+
+export function getAntiDeleteOwnerJid(ownerNumber = '') {
+  const digits = String(ownerNumber || '').replace(/\D/g, '');
+  return digits.length >= 7 && digits.length <= 15 ? `${digits}@s.whatsapp.net` : '';
+}
+
 export function getAntiDeleteRoute(chatJid, settings = {}, groupSettings = {}) {
   if (!isSupportedChat(chatJid)) return 'off';
+  const globalMode = getAntiDeleteGlobalMode(settings);
+  if (globalMode) return globalMode;
   const configured = settings?.antidelete_routes?.[chatJid];
   if (ROUTES.has(configured)) return configured;
 
@@ -85,24 +97,47 @@ function senderDetails(senderJid) {
   };
 }
 
-export async function restoreDeletedMessage(client, chatJid, original, senderJid = '') {
-  if (!isSupportedChat(chatJid) || !original?.message || typeof client?.sendMessage !== 'function') return false;
+function messageType(original) {
+  let content = original?.message || {};
+  for (let depth = 0; depth < 4; depth++) {
+    const wrapper = ['ephemeralMessage', 'viewOnceMessage', 'viewOnceMessageV2', 'viewOnceMessageV2Extension', 'documentWithCaptionMessage']
+      .find((key) => content?.[key]?.message);
+    if (!wrapper) break;
+    content = content[wrapper].message;
+  }
+  const type = Object.keys(content || {}).find((key) => key !== 'messageContextInfo') || '';
+  const labels = {
+    conversation: 'Text', extendedTextMessage: 'Text', imageMessage: 'Image', videoMessage: 'Video',
+    audioMessage: 'Audio', documentMessage: 'Document', stickerMessage: 'Sticker',
+    contactMessage: 'Contact', locationMessage: 'Location'
+  };
+  return labels[type] || 'Message';
+}
+
+function safeLabel(value, fallback) {
+  return String(value || fallback || 'Unknown chat').replace(/[\r\n]+/g, ' ').slice(0, 80);
+}
+
+function recoveryNotice(delivery, sourceLabel, original, senderJid, privateDeliveryLabel = 'Private DM') {
   const { senderLabel, mentions } = senderDetails(recoverySender(original, senderJid));
-  await client.sendMessage(chatJid, {
-    text: `🛡️ Deleted message recovered in this chat (forwarded copy).\nSender: ${senderLabel}`,
+  const chatLabel = safeLabel(sourceLabel, original?.key?.remoteJid || 'Unknown chat');
+  const deliveryLabel = delivery === 'private' ? privateDeliveryLabel : 'Original chat';
+  return {
+    text: `╭━━━〔 *ANTI-DELETE* 〕━━━╮\n┃ *Recovered:* ${messageType(original)}\n┃ *Sender:* ${senderLabel}\n┃ *Chat:* ${chatLabel}\n┃ *Delivery:* ${deliveryLabel}\n╰━━━━━━━━━━━━━━━━━━━━╯`,
     ...(mentions.length ? { mentions } : {})
-  });
+  };
+}
+
+export async function restoreDeletedMessage(client, chatJid, original, senderJid = '', sourceLabel = '') {
+  if (!isSupportedChat(chatJid) || !original?.message || typeof client?.sendMessage !== 'function') return false;
+  await client.sendMessage(chatJid, recoveryNotice('public', sourceLabel || chatJid, original, senderJid));
   await client.sendMessage(chatJid, { forward: original });
   return true;
 }
 
-export async function restoreDeletedMessageToDm(client, recipientJid, sourceChatJid, original, senderJid = '') {
+export async function restoreDeletedMessageToDm(client, recipientJid, sourceChatJid, original, senderJid = '', sourceLabel = '', privateDeliveryLabel = 'Private DM') {
   if (!isSupportedPrivateJid(recipientJid) || !original?.message || typeof client?.sendMessage !== 'function') return false;
-  const { senderLabel, mentions } = senderDetails(recoverySender(original, senderJid));
-  await client.sendMessage(recipientJid, {
-    text: `🛡️ Deleted message recovered from ${sourceChatJid} (private copy).\nSender: ${senderLabel}`,
-    ...(mentions.length ? { mentions } : {})
-  });
+  await client.sendMessage(recipientJid, recoveryNotice('private', sourceLabel || sourceChatJid, original, senderJid, privateDeliveryLabel));
   await client.sendMessage(recipientJid, { forward: original });
   return true;
 }
@@ -117,7 +152,7 @@ export function rememberAntiDeleteMessage(message, now = Date.now()) {
   const key = message?.key;
   const chatJid = key?.remoteJid;
   const messageId = key?.id;
-  if (!message?.message || !messageId || !isSupportedChat(chatJid) || key.fromMe) return false;
+  if (!message?.message || !messageId || !isSupportedChat(chatJid)) return false;
 
   pruneExpired(now);
   const id = cacheKey(chatJid, messageId);

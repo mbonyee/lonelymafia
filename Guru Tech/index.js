@@ -104,7 +104,7 @@ import { mapLidToPhone, getPhoneFromLid, getGroupSettings } from './database/con
 import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
 import { isAntiDeleteEnabled, rememberAntiDeleteMessage, restoreDeletedMessage, takeAntiDeleteMessage } from './lib/antiDelete.js';
-import { getAntiDeletePrivateRecipients, getAntiDeleteRoute, restoreDeletedMessageToDm } from './lib/antiDelete.js';
+import { getAntiDeleteGlobalMode, getAntiDeleteOwnerJid, getAntiDeletePrivateRecipients, getAntiDeleteRoute, restoreDeletedMessageToDm } from './lib/antiDelete.js';
 import { isAutoRecordTypingEnabled, simulateAutoRecordTyping } from './lib/autoRecordTyping.js';
 import { recordWarmupActivity } from './lib/warmupActivity.js';
 import { isSettingEnabled } from './lib/statusAutomation.js';
@@ -995,6 +995,14 @@ async function startToxic() {
             }
           }
 
+          if (mek.message && mek.key.fromMe) {
+            const _antiChat = mek.key.remoteJidAlt || mek.key.remoteJid || '';
+            const _antiGroupSettings = _antiChat.endsWith('@g.us') ? await getGroupSettings(_antiChat) : null;
+            if (isAntiDeleteEnabled(_antiChat, getCachedSettingsSync(), _antiGroupSettings)) {
+              rememberAntiDeleteMessage(mek);
+            }
+          }
+
           if ((mek.key.remoteJid === 'status@broadcast' || mek.key.remoteJidAlt === 'status@broadcast') && !mek.key.fromMe) {
             void autoSaveStatus(client, mek).catch((error) => console.warn('[AUTOSAVESTATUS]:', error?.message || error));
             (async () => {
@@ -1230,9 +1238,14 @@ async function startToxic() {
       Promise.all(updates.map(async (update) => {
         try {
           if (update.key && update.update?.messageStubType === 1 && update.key.remoteJid !== 'status@broadcast') {
-            const _deletedChat = update.key.remoteJidAlt || update.key.remoteJid || '';
+            const _deletedChats = [...new Set([update.key.remoteJidAlt, update.key.remoteJid].filter((jid) => typeof jid === 'string' && jid))];
+            const _deletedChat = _deletedChats[0] || '';
             const _deletedId = update.key.id;
-            const _original = takeAntiDeleteMessage(_deletedChat, _deletedId);
+            let _original = null;
+            for (const _candidateChat of _deletedChats) {
+              _original = takeAntiDeleteMessage(_candidateChat, _deletedId);
+              if (_original) break;
+            }
             if (_original) {
               const _globalSettings = await getCachedSettings();
               const _groupSettings = _deletedChat.endsWith('@g.us') ? await getGroupSettings(_deletedChat) : null;
@@ -1240,11 +1253,30 @@ async function startToxic() {
               if (!isAntiDeleteEnabled(_deletedChat, _globalSettings, _groupSettings)) return;
 
               const _senderJid = update.key.participantAlt || update.key.participant || _deletedChat;
-              if (_deletedChat.endsWith('@g.us') && _route === 'private') {
-                const _recipients = getAntiDeletePrivateRecipients(_globalSettings, _deletedChat);
-                await Promise.all(_recipients.map((recipient) => restoreDeletedMessageToDm(client, recipient, _deletedChat, _original, _senderJid)));
+              let _sourceLabel = _deletedChat;
+              if (_deletedChat.endsWith('@g.us')) {
+                try { _sourceLabel = (await client.groupMetadata(_deletedChat))?.subject || `Group ${_deletedChat.split('@')[0]}`; } catch { _sourceLabel = `Group ${_deletedChat.split('@')[0]}`; }
+              } else if (_deletedChat.endsWith('@s.whatsapp.net') || _deletedChat.endsWith('@c.us')) {
+                const _number = _deletedChat.split('@')[0].split(':')[0].replace(/\D/g, '');
+                _sourceLabel = _number ? `+${_number}` : 'Private chat';
               } else {
-                await restoreDeletedMessage(client, _deletedChat, _original, _senderJid);
+                _sourceLabel = 'WhatsApp private chat';
+              }
+
+              if (_route === 'private') {
+                const _globalMode = getAntiDeleteGlobalMode(_globalSettings);
+                const _ownerJid = _globalMode === 'private' ? getAntiDeleteOwnerJid(OWNER_NUMBER) : '';
+                const _recipients = _globalMode === 'private'
+                  ? (_ownerJid ? [_ownerJid] : [])
+                  : getAntiDeletePrivateRecipients(_globalSettings, _deletedChat);
+                if (_globalMode === 'private' && !_ownerJid) {
+                  console.error('[ANTIDELETE] Global private mode is enabled but OWNER_NUMBER is not configured.');
+                } else {
+                  const _deliveryLabel = _globalMode === 'private' ? 'Bot owner DM' : 'Private DM';
+                  await Promise.all(_recipients.map((recipient) => restoreDeletedMessageToDm(client, recipient, _deletedChat, _original, _senderJid, _sourceLabel, _deliveryLabel)));
+                }
+              } else if (_route === 'public') {
+                await restoreDeletedMessage(client, _deletedChat, _original, _senderJid, _sourceLabel);
               }
             }
           }
