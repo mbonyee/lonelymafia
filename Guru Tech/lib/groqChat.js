@@ -1,8 +1,8 @@
 const fetch = globalThis.fetch;
 
 const MODELS = [
-  'openai/gpt-oss-120b',
-  'openai/gpt-oss-20b'
+  'openai/gpt-oss-20b',
+  'openai/gpt-oss-120b'
 ];
 
 export async function loadGroqKeys() {

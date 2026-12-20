@@ -25,6 +25,12 @@ function _addHist(uid, role, content) {
     _mem.set(uid, e);
 }
 
+function _persistConversation(uid, userContent, assistantContent) {
+    void addConversationMessage(uid, 'user', userContent)
+        .then(() => addConversationMessage(uid, 'assistant', assistantContent))
+        .catch(() => {});
+}
+
 setInterval(() => {
     const now = Date.now();
     for (const [k, v] of _mem) if (now - v.ts > MEM_TTL) _mem.delete(k);
@@ -347,9 +353,9 @@ export default async (context) => {
         let history = _getHist(senderNum);
         if (!history.length) {
             try {
-                const raw = await getConversationHistory(senderNum);
+                const raw = await getConversationHistory(senderNum, 8);
                 if (Array.isArray(raw)) {
-                    history = raw.slice(-16).filter(h => h?.role && h?.content).map(h => ({ role: h.role, content: String(h.content) }));
+                    history = raw.slice(-8).filter(h => h?.role && h?.content).map(h => ({ role: h.role, content: String(h.content) }));
                     for (const h of history) _addHist(senderNum, h.role, h.content);
                 }
             } catch {}
@@ -387,7 +393,7 @@ export default async (context) => {
 
         let response = null;
         try {
-            const baseHistory = [{ role: 'system', content: SYSTEM_PROMPT }, ...history.slice(-16)];
+            const baseHistory = [{ role: 'system', content: SYSTEM_PROMPT }, ...history.slice(-8)];
             if (useVision) {
                 const _visionModels = ['qwen/qwen3.8-27b'];
                 for (const _vm of _visionModels) {
@@ -421,8 +427,7 @@ export default async (context) => {
             const histLabel = `[Executed: ${cmds.map(c => c.split(/\s+/)[0]).join(', ')}]`;
             _addHist(senderNum, 'user', typeof userContent === 'string' ? userContent : textContent || '[media]');
             _addHist(senderNum, 'assistant', histLabel);
-            try { await addConversationMessage(senderNum, 'user', typeof userContent === 'string' ? userContent : textContent || '[media]'); } catch {}
-            try { await addConversationMessage(senderNum, 'assistant', histLabel); } catch {}
+            _persistConversation(senderNum, typeof userContent === 'string' ? userContent : textContent || '[media]', histLabel);
 
             let allOk = true;
             const notFound = [];
@@ -440,8 +445,7 @@ export default async (context) => {
         } else {
             _addHist(senderNum, 'user', typeof userContent === 'string' ? userContent : textContent || '[media]');
             _addHist(senderNum, 'assistant', response);
-            try { await addConversationMessage(senderNum, 'user', typeof userContent === 'string' ? userContent : textContent || '[media]'); } catch {}
-            try { await addConversationMessage(senderNum, 'assistant', response); } catch {}
+            _persistConversation(senderNum, typeof userContent === 'string' ? userContent : textContent || '[media]', response);
             await client.sendMessage(remoteJid, { text: response }, { quoted: m });
             client.sendMessage(remoteJid, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
         }
