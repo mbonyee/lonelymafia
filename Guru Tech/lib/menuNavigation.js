@@ -348,6 +348,7 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
   const displayName = String(m.pushName || 'there').replace(/[\r\n]/g, ' ').trim() || 'there';
   const cleanPrefix = String(prefix || 'None').replace(/[\r\n]/g, ' ').trim() || 'None';
   const botName = String(context.botname || '🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰').replace(/[\r\n]/g, ' ').trim();
+  const ownerName = String(context.owner || process.env.OWNER_NAME || 'GuruhTech').replace(/[\r\n]/g, ' ').trim() || 'GuruhTech';
   const commandCount = Number.isFinite(Number(totalCommands)) ? Math.max(0, Number(totalCommands)) : 0;
   const { timeText } = getTimeParts(now);
   let ramUsage = { usedMb: 'Unknown', totalMb: 'Unknown', percent: 0, bar: '░'.repeat(14) };
@@ -364,19 +365,21 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
     version = String(packageJson.version || version).replace(/[\r\n]/g, ' ').trim() || version;
   } catch {}
   return [
-    `┏▣ ◈ *${botName}* ◈`,
-    `┃ *ᴜsᴇʀ* : *${displayName}*`,
-    `┃ *ᴘʀᴇғɪx* : [ ${cleanPrefix} ]`,
-    `┃ *ʜᴏsᴛ* : *${host}*`,
-    `┃ *ᴛɪᴍᴇ* : *${timeText}*`,
-    `┃ *ᴛɪᴍᴇᴢᴏɴᴇ* : *${MENU_TIME_ZONE_LABEL}*`,
-    `┃ *ʀᴀᴍ* : *${ramUsage.bar} ${ramUsage.percent}%*`,
-    `┃ *ᴍᴇᴍᴏʀʏ* : *${ramUsage.usedMb} MB / ${ramUsage.totalMb} MB*`,
-    `┃ *ᴜᴘᴛɪᴍᴇ* : *${uptimeText}*`,
-    `┃ *ᴘʟᴜɢɪɴs* : *${commandCount}*`,
-    `┃ *ᴍᴏᴅᴇ* : *${modeLabel}*`,
-    `┃ *ᴠᴇʀsɪᴏɴ* : *${version}*`,
-    `┗▣`
+    '╭────────────────────',
+    `│ [ ${botName} ]`,
+    `│ User: ${displayName}`,
+    `│ Owner: ${ownerName}`,
+    `│ Mode: ${modeLabel}`,
+    `│ Prefix: [ ${cleanPrefix} ]`,
+    `│ Version: ${version}`,
+    `│ Platform: ${host}`,
+    `│ Timezone: ${MENU_TIME_ZONE_LABEL}`,
+    `│ Time: ${timeText}`,
+    `│ Uptime: ${uptimeText}`,
+    `│ RAM: ${ramUsage.bar} ${ramUsage.percent}%`,
+    `│ Memory: ${ramUsage.usedMb} MB / ${ramUsage.totalMb} MB`,
+    `│ Commands: ${commandCount}`,
+    '╰────────────────────'
   ].join('\n');
 }
 
@@ -391,9 +394,10 @@ export function renderAllCategorizedMenu(context = {}, categoryEntries = [], now
     if (!commands.length) return [];
     return [
       '',
-      `┏▣ ◈ *${label} MENU* ◈`,
-      ...commands.map((command) => `│➽ *${command}*`),
-      '┗▣'
+      '╭────────────────────',
+      `│ [ ${label} ]`,
+      ...commands.map((command) => `│ ${command}`),
+      '╰────────────────────'
     ];
   });
 
