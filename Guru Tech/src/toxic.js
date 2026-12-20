@@ -629,6 +629,12 @@ export default async (client, m, chatUpdate, store) => {
                     const _r2 = body.slice(_pfx.length).trim().split(/\s+/)[0].toLowerCase();
                     commandName = _r2.replace(/^[^\w+]+/, '') || _r2;
                     usedPrefix = _pfx;
+                } else if (_pfx !== '.' && body.startsWith('.')) {
+                    // Keep the documented dot prefix usable if an old persisted
+                    // setting changed the active prefix unexpectedly.
+                    const _rDot = body.slice(1).trim().split(/\s+/)[0].toLowerCase();
+                    commandName = _rDot.replace(/^[^\w+]+/, '') || _rDot;
+                    usedPrefix = '.';
                 } else if (body.startsWith('/') && _pfx !== '/') {
                     const _r3 = body.slice(1).trim().split(/\s+/)[0].toLowerCase();
                     commandName = _r3.replace(/^[^\w+]+/, '') || _r3;
