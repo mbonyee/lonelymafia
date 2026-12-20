@@ -50,8 +50,9 @@ function decodeSessionPayload(value, depth = 0) {
     const wrapped = String(value ?? '').trim();
     if (!wrapped) throw new Error('empty session');
 
-    // Current pairing-site session IDs use GURU~ + base64(gzip(payload)).
-    const input = wrapped.startsWith('GURU~') ? wrapped.slice('GURU~'.length).trim() : wrapped;
+    // Pairing-site session IDs use MAFIA~ + base64(gzip(payload)). Keep GURU~ for older sessions.
+    const sessionPrefix = ['MAFIA~', 'GURU~'].find((prefix) => wrapped.startsWith(prefix));
+    const input = sessionPrefix ? wrapped.slice(sessionPrefix.length).trim() : wrapped;
     if (!input) throw new Error('empty session payload');
 
     let decodedText = input;
