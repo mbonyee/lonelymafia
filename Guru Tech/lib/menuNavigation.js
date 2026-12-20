@@ -380,9 +380,7 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
     `│ *RAM:* *${ramUsage.bar} ${ramUsage.percent}%*`,
     `│ *Memory:* *${ramUsage.usedMb} MB / ${ramUsage.totalMb} MB*`,
     `│ *Commands:* *${commandCount}*`,
-    '╰────────────────────',
-    '',
-    '> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ* 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰'
+    '╰────────────────────'
   ].join('\n');
 }
 
@@ -408,8 +406,7 @@ export function renderAllCategorizedMenu(context = {}, categoryEntries = [], now
     renderMainMenu(context, now, totalCommands),
     ...sections,
     '',
-    `┏▣ ◈ *${MENU_POWERED_BY}* ◈`,
-    '┗▣'
+    `> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ* 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰`
   ].join('\n');
 }
 
