@@ -380,7 +380,9 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
     `│ *RAM:* *${ramUsage.bar} ${ramUsage.percent}%*`,
     `│ *Memory:* *${ramUsage.usedMb} MB / ${ramUsage.totalMb} MB*`,
     `│ *Commands:* *${commandCount}*`,
-    '╰────────────────────'
+    '╰────────────────────',
+    '',
+    '> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ* 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰'
   ].join('\n');
 }
 

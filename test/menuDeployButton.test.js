@@ -62,7 +62,7 @@ test('main menu header uses the screenshot-style metadata box with embedded RAM 
   assert.match(text, /│ \*Commands:\* \*42\*/);
   assert.match(text, /│ \*Mode:\* \*Private\*/);
   assert.match(text, /│ \*Version:\* \*[^\n]+\*/);
-  assert.match(text, /╰────────────────────$/);
+  assert.match(text, /╰────────────────────\n\n> \*ᴘᴏᴡᴇʀᴇᴅ ʙʏ\* 🅻🅾🅽🅴🅻🆈🅼🅰🅵🅸🅰$/);
   assert.doesNotMatch(text, /LINKS|GitHub|WhatsApp Channel|github\.com|whatsapp\.com/i);
   assert.doesNotMatch(text, /DASHBOARD|\.all menu|reply with a number|01 GENERAL|GREETING|ᴅᴀᴛᴇ/i);
 });
