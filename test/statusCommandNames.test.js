@@ -24,7 +24,7 @@ test('renamed status commands preserve owner access control and existing persist
   assert.match(autoreact, /ownerMiddleware\(context/);
   assert.match(autoreact, /getSettings\(\)/);
   assert.match(autoreact, /updateSetting\('autolike', enabled\)/);
-  assert.match(autoreact, /WhatsApp personal statuses/);
+  assert.match(autoreact, /Personal and group statuses/);
   assert.match(autoreact, /Channel posts remain OFF/);
 });
 

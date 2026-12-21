@@ -20,7 +20,7 @@ export default async (context) => {
       const usage = `Usage: ${prefix}autoreactstatus on | ${prefix}autoreactstatus off`;
 
       if (values.length === 0 || values[0] === 'status') {
-        await sendInteractive(client, m, box(`WhatsApp personal statuses: ${current ? 'ON ✅' : 'OFF ❌'}\n│ Channel posts: OFF\n│ ${usage}`));
+        await sendInteractive(client, m, box(`Personal and group statuses: ${current ? 'ON ✅' : 'OFF ❌'}\n│ Channel posts: OFF\n│ ${usage}`));
         return;
       }
       if (values.length !== 1 || (!ON_VALUES.has(values[0]) && !OFF_VALUES.has(values[0]))) {
@@ -38,7 +38,7 @@ export default async (context) => {
       // Clear the old newsletter mode so legacy configuration cannot imply channel reactions.
       await updateSetting('autoreact', false);
       await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
-      await sendInteractive(client, m, box(`WhatsApp personal status reactions are now ${enabled ? 'ON ✅' : 'OFF ❌'}.\n│ Channel posts remain OFF.`));
+      await sendInteractive(client, m, box(`Personal and group status reactions are now ${enabled ? 'ON ✅' : 'OFF ❌'}.\n│ Channel posts remain OFF.`));
     } catch (error) {
       await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
       await sendInteractive(client, m, box(`Could not update the setting: ${error.message || 'try again later'}.`));

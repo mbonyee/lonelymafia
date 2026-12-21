@@ -989,7 +989,7 @@ async function startToxic() {
               if (isSettingEnabled(_activitySettings.autoviewgroupstatus)) {
                 client.readMessages([{ ...mek.key, remoteJid: _groupStatusJid }]).catch(() => {});
               }
-              if (isSettingEnabled(_activitySettings.autoreactgroupstatus)) {
+              if (isSettingEnabled(_activitySettings.autoreactgroupstatus) || isSettingEnabled(_activitySettings.autolike)) {
                 const _reactKey = { ...mek.key, remoteJid: _groupStatusJid };
                 client.sendMessage(_groupStatusJid, { react: { text: getStatusReactionEmoji(_activitySettings.autolikeemoji), key: _reactKey } }).catch(() => {});
               }
