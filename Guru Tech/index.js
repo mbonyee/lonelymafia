@@ -1273,7 +1273,10 @@ async function startToxic() {
                   console.error('[ANTIDELETE] Global private mode is enabled but OWNER_NUMBER is not configured.');
                 } else {
                   const _deliveryLabel = _globalMode === 'private' ? 'Bot owner DM' : 'Private DM';
-                  await Promise.all(_recipients.map((recipient) => restoreDeletedMessageToDm(client, recipient, _deletedChat, _original, _senderJid, _sourceLabel, _deliveryLabel)));
+                  await Promise.all(_recipients.map((recipient) => {
+                    const resolvedRecipient = resolveLidToJid(recipient) || recipient;
+                    return restoreDeletedMessageToDm(client, resolvedRecipient, _deletedChat, _original, _senderJid, _sourceLabel, _deliveryLabel);
+                  }));
                 }
               } else if (_route === 'public') {
                 await restoreDeletedMessage(client, _deletedChat, _original, _senderJid, _sourceLabel);

@@ -150,14 +150,16 @@ function pruneExpired(now) {
 
 export function rememberAntiDeleteMessage(message, now = Date.now()) {
   const key = message?.key;
-  const chatJid = key?.remoteJid;
   const messageId = key?.id;
-  if (!message?.message || !messageId || !isSupportedChat(chatJid)) return false;
+  const chatJids = [...new Set([key?.remoteJid, key?.remoteJidAlt].filter(isSupportedChat))];
+  if (!message?.message || !messageId || !chatJids.length) return false;
 
   pruneExpired(now);
-  const id = cacheKey(chatJid, messageId);
-  cachedMessages.delete(id);
-  cachedMessages.set(id, { message, cachedAt: now });
+  const entry = { message, cachedAt: now, aliases: chatJids.map((chatJid) => cacheKey(chatJid, messageId)) };
+  for (const id of entry.aliases) {
+    cachedMessages.delete(id);
+    cachedMessages.set(id, entry);
+  }
 
   while (cachedMessages.size > MAX_CACHED_MESSAGES) {
     cachedMessages.delete(cachedMessages.keys().next().value);
@@ -170,7 +172,7 @@ export function takeAntiDeleteMessage(chatJid, messageId, now = Date.now()) {
   const id = cacheKey(chatJid, messageId);
   const entry = cachedMessages.get(id);
   if (!entry) return null;
-  cachedMessages.delete(id);
+  for (const alias of entry.aliases || [id]) cachedMessages.delete(alias);
   return entry.message;
 }
 

@@ -304,7 +304,7 @@ async function updateSetting(key, value) {
         [key, v]
     );
     cache.settings.data = null;
-    _notify(_settingsListeners);
+    _notify(_settingsListeners, key, value);
 }
 
 async function getGroupSettingsFresh(jid) {

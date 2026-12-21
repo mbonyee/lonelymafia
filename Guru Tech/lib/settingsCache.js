@@ -68,7 +68,19 @@ async function getCachedBanned() {
   function invalidateAllowed() { _al = null; _alTime = 0; _alP = null; }
 
   // Keep the last known settings while a fresh copy loads, so sync readers never fall back to defaults.
-  function invalidateSettings() { _sTime = 0; _sP = null; getCachedSettings().catch(() => {}); }
+  function invalidateSettings(key, value) {
+      // Keep command changes authoritative immediately; do not expose defaults
+      // during the brief database refresh window after an update.
+      if (key !== undefined) {
+          _s = { ...(_s || _DEFAULTS), [key]: value };
+          _sTime = Date.now();
+          _sP = null;
+          return;
+      }
+      _sTime = 0;
+      _sP = null;
+      getCachedSettings().catch(() => {});
+  }
 function invalidateSudo() { _su = null; _suTime = 0; _suP = null; }
 function invalidateBanned() { _b = null; _bTime = 0; _bP = null; }
 
