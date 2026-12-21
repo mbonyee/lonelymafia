@@ -51,6 +51,8 @@ test('anti-delete status enables immediate capture and labels protected copies',
     assert.equal(getStatusCaptureLabel({ autosavestatus: true }), '📥 WhatsApp status saved');
     assert.equal(getStatusCaptureLabel({ antideletestatus: 'on' }), '🛡️ WhatsApp status copied for Anti-Delete Status protection');
     assert.equal(getStatusCaptureLabel({ autosavestatus: true, antideletestatus: true }), '🛡️ WhatsApp status copied for Anti-Delete Status protection');
+    assert.equal(getStatusCaptureLabel({ antidelete_global_mode: 'private' }), '🛡️ WhatsApp status copied for Anti-Delete protection');
+    assert.equal(getStatusCaptureLabel({ antidelete_global_mode: 'private' }, { groupStatus: true }), '🛡️ Group status copied to the bot owner DM for Anti-Delete protection');
 });
 
 test('group status saving is independent and status delays support requested schedules', () => {

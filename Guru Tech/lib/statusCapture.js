@@ -73,8 +73,13 @@ export function getStatusDedupeKey(statusMessage) {
 
 export function getStatusCaptureLabel(settings = {}, { groupStatus = false } = {}) {
     const enabled = (value) => value === true || value === 1 || (typeof value === 'string' && ['true', '1', 'on', 'yes'].includes(value.toLowerCase().trim()));
+    const explicitStatusProtection = enabled(settings.antideletestatus);
+    const antiDeleteOwnerMode = explicitStatusProtection || settings.antidelete_global_mode === 'private';
+    if (explicitStatusProtection && !groupStatus) return '🛡️ WhatsApp status copied for Anti-Delete Status protection';
+    if (antiDeleteOwnerMode) return groupStatus
+        ? '🛡️ Group status copied to the bot owner DM for Anti-Delete protection'
+        : '🛡️ WhatsApp status copied for Anti-Delete protection';
     if (groupStatus) return enabled(settings.autosavegroupstatus) ? '📥 WhatsApp group status saved' : null;
-    if (enabled(settings.antideletestatus)) return '🛡️ WhatsApp status copied for Anti-Delete Status protection';
     if (enabled(settings.autosavestatus)) return '📥 WhatsApp status saved';
     return null;
 }

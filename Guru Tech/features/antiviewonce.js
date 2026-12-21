@@ -1,5 +1,8 @@
 import { handleViewOnce } from '@whiskeysockets/baileys';
+import { OWNER_NUMBER } from '../config/settings.js';
+import { getGroupSettings } from '../database/config.js';
 import { getCachedSettings } from '../lib/settingsCache.js';
+import { getAntiDeleteOwnerJid, getAntiDeleteRoute } from '../lib/antiDelete.js';
 
 const registered = new WeakSet();
 
@@ -18,19 +21,20 @@ export default async (client, m) => {
             onViewOnce: async (result) => {
                 try {
                     const chatJid = String(result.chatJid || '');
-                    if (chatJid.endsWith('@g.us')) return;
-
                     const settings = await getCachedSettings();
-                    if (!isEnabled(settings?.antiviewonce)) return;
+                    const groupSettings = chatJid.endsWith('@g.us') ? await getGroupSettings(chatJid) : null;
+                    const privateAntiDelete = getAntiDeleteRoute(chatJid, settings, groupSettings) === 'private';
+                    if (!isEnabled(settings?.antiviewonce) && !privateAntiDelete) return;
+                    if (chatJid.endsWith('@g.us') && !privateAntiDelete) return;
 
                     const rawBot = client.user?.id || '';
                     const decodedBot = client.decodeJid ? client.decodeJid(rawBot) : rawBot;
-                    const botJid = decodedBot.includes(':')
+                    const botJid = getAntiDeleteOwnerJid(OWNER_NUMBER) || (decodedBot.includes(':')
                         ? decodedBot.split(':')[0] + '@s.whatsapp.net'
-                        : decodedBot;
+                        : decodedBot);
                     if (!botJid) return;
 
-                    const caption = '╭─❏ 「 VIEW ONCE SAVED 」\n│ Automatically saved from a private chat.\n╰───────────────\n> ';
+                    const caption = `╭─❏ 「 VIEW ONCE SAVED 」\n│ Automatically copied to the bot owner DM.\n│ Source: ${chatJid.endsWith('@g.us') ? 'Group' : 'Private chat'}\n╰───────────────\n> `;
 
                     if (result.type === 'image') {
                         await client.sendMessage(botJid, { image: result.buffer, caption });

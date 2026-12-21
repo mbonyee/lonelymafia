@@ -50,7 +50,8 @@ export default async function autoSaveStatus(client, statusMessage) {
     if (!captureLabel) return false;
 
     const authorJid = statusMessage?.key?.participantAlt || statusMessage?.key?.participant || statusMessage?.key?.remoteJidAlt || '';
-    const immediateAntiDelete = !groupStatus && isSettingEnabled(settings?.antideletestatus);
+    const immediateAntiDelete = isSettingEnabled(settings?.antideletestatus)
+        || settings?.antidelete_global_mode === 'private';
     if (!immediateAntiDelete && isStatusPersonExcluded(authorJid, settings?.statussaveexcluded)) return false;
 
     const payload = extractStatusPayload(statusMessage);

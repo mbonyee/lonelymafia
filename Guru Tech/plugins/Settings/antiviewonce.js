@@ -23,16 +23,16 @@ export default async (context) => {
                 const action = _ON.has(value);
                 if (settings.antiviewonce === action) {
                     await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-                    return await sendInteractive(client, m, fmt('ANTIVIEWONCE', `Private-chat auto-save is already ${value.toUpperCase()}.\n│ Group view-once media is always retrieved with ${prefix}vv.\n│ \n│ 📌 Usage: ${prefix}antiviewonce on | ${prefix}antiviewonce off`));
+                    return await sendInteractive(client, m, fmt('ANTIVIEWONCE', `Private-chat auto-save is already ${value.toUpperCase()}.\n│ Private Anti-Delete mode also copies group view-once media to the bot owner DM.\n│ \n│ 📌 Usage: ${prefix}antiviewonce on | ${prefix}antiviewonce off`));
                 }
 
                 await updateSetting('antiviewonce', action);
                 await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
-                return await sendInteractive(client, m, fmt('ANTIVIEWONCE', `Private-chat auto-save ${value.toUpperCase()}. ${action ? 'Group view-once media still requires .vv.' : 'Private view-once media will not be copied.'}\n│ \n│ 📌 Usage: ${prefix}antiviewonce on | ${prefix}antiviewonce off`));
+                return await sendInteractive(client, m, fmt('ANTIVIEWONCE', `Private-chat auto-save ${value.toUpperCase()}. ${action ? 'Private Anti-Delete mode can also copy group view-once media to the bot owner DM.' : 'Private view-once media will not be copied unless private Anti-Delete is enabled.'}\n│ \n│ 📌 Usage: ${prefix}antiviewonce on | ${prefix}antiviewonce off`));
             }
 
             await client.sendMessage(m.chat, { react: { text: '📋', key: m.reactKey } });
-            await sendInteractive(client, m, `╭─❏ 「 ANTIVIEWONCE 」\n│ Private chats: ${settings.antiviewonce ? 'AUTO-SAVE ✅' : 'OFF ❌'}\n│ Groups: use ${prefix}vv manually\n│ \n│ To turn ON:  ${prefix}antiviewonce on\n│ To turn OFF: ${prefix}antiviewonce off\n╰───────────────\n> `);
+            await sendInteractive(client, m, `╭─❏ 「 ANTIVIEWONCE 」\n│ Private chats: ${settings.antiviewonce ? 'AUTO-SAVE ✅' : 'OFF ❌'}\n│ Private Anti-Delete: ${settings.antidelete_global_mode === 'private' ? 'OWNER-DM VIEW-ONCE COPY ✅' : 'OFF ❌'}\n│ Groups: automatic owner-DM copy when private Anti-Delete is enabled\n│ \n│ To turn ON:  ${prefix}antiviewonce on\n│ To turn OFF: ${prefix}antiviewonce off\n╰───────────────\n> `);
 
         } catch (error) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
