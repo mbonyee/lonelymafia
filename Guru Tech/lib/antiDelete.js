@@ -118,12 +118,43 @@ function safeLabel(value, fallback) {
   return String(value || fallback || 'Unknown chat').replace(/[\r\n]+/g, ' ').slice(0, 80);
 }
 
+function messagePreview(original) {
+  let content = original?.message || {};
+  for (let depth = 0; depth < 4; depth++) {
+    const wrapper = ['ephemeralMessage', 'viewOnceMessage', 'viewOnceMessageV2', 'viewOnceMessageV2Extension', 'documentWithCaptionMessage']
+      .find((key) => content?.[key]?.message);
+    if (!wrapper) break;
+    content = content[wrapper].message;
+  }
+  const media = Object.entries(content || {}).find(([key]) => key.endsWith('Message'));
+  const text = content?.conversation
+    || content?.extendedTextMessage?.text
+    || media?.[1]?.caption
+    || '';
+  return String(text || (media ? `[${messageType(original)}]` : '[Message]'))
+    .replace(/[\r\n]+/g, ' ')
+    .slice(0, 500);
+}
+
+function messageTime(original) {
+  const raw = original?.messageTimestamp || original?.key?.messageTimestamp;
+  const value = typeof raw === 'object' ? Number(raw?.low ?? raw?.value) : Number(raw);
+  if (!Number.isFinite(value) || value <= 0) return 'Unknown time';
+  const millis = value < 1e12 ? value * 1000 : value;
+  return new Date(millis).toLocaleString('en-GB', { timeZone: 'Africa/Nairobi' });
+}
+
 function recoveryNotice(delivery, sourceLabel, original, senderJid, privateDeliveryLabel = 'Private DM') {
-  const { senderLabel, mentions } = senderDetails(recoverySender(original, senderJid));
+  const sender = senderDetails(recoverySender(original, senderJid));
+  const deletedBy = senderDetails(senderJid || recoverySender(original, senderJid));
   const chatLabel = safeLabel(sourceLabel, original?.key?.remoteJid || 'Unknown chat');
   const deliveryLabel = delivery === 'private' ? privateDeliveryLabel : 'Original chat';
+  const chatTitle = String(sourceLabel || '').toLowerCase().startsWith('group') || original?.key?.remoteJid?.endsWith('@g.us')
+    ? 'Group'
+    : 'Chat';
+  const mentions = [...new Set([...deletedBy.mentions, ...sender.mentions])];
   return {
-    text: `╭━━━〔 *ANTI-DELETE* 〕━━━╮\n┃ *Recovered:* ${messageType(original)}\n┃ *Sender:* ${senderLabel}\n┃ *Chat:* ${chatLabel}\n┃ *Delivery:* ${deliveryLabel}\n╰━━━━━━━━━━━━━━━━━━━━╯`,
+    text: `╭━━━〔 🛡️ *ANTIDELETE REPORT* 🛡️ 〕━━━╮\n┃\n┃ 🗑️ *Deleted By:* ${deletedBy.senderLabel}\n┃ 👤 *Sender:* ${sender.senderLabel}\n┃ 🕒 *Time:* ${messageTime(original)}\n┃ 👥 *${chatTitle}:* ${chatLabel}\n┃\n┃ 💬 *Deleted Message:*\n┃ ${messagePreview(original)}\n┃\n┃ 📬 *Delivery:* ${deliveryLabel}\n╰━━━━━━━━━━━━━━━━━━━━╯`,
     ...(mentions.length ? { mentions } : {})
   };
 }

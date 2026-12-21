@@ -80,24 +80,25 @@ test('public recovery forwards deleted text, image, and audio back into the orig
     const client = { sendMessage: async (jid, content) => sent.push({ jid, content }) };
     assert.equal(await restoreDeletedMessage(client, chat, original, '', 'Test source chat'), true);
     assert.deepEqual(sent.map((entry) => entry.jid), [chat, chat]);
-    assert.match(sent[0].content.text, /ANTI-DELETE/);
-    assert.match(sent[0].content.text, /Recovered:\* (Text|Image|Audio)/);
-    assert.match(sent[0].content.text, /Chat:\* Test source chat/);
+    assert.match(sent[0].content.text, /ANTIDELETE REPORT/);
+    assert.match(sent[0].content.text, /Sender:\* @254700000001/);
+    assert.match(sent[0].content.text, new RegExp(`${chat === group ? 'Group' : 'Chat'}:\\* Test source chat`));
     assert.deepEqual(sent[0].content.mentions, [sender]);
     assert.equal(sent[1].content.forward, original);
   }
 });
 
 test('private recovery sends a forwarded copy with source context to the configured owner DM', async () => {
-  const original = { key: { remoteJid: group, id: 'deleted-private', participant: sender }, message: { imageMessage: { caption: 'private copy' } } };
+  const original = { key: { remoteJid: group, id: 'deleted-private', participant: sender }, messageTimestamp: 1766315460, message: { imageMessage: { caption: 'private copy' } } };
   const ownerJid = getAntiDeleteOwnerJid('254700000123');
   const sent = [];
   const client = { sendMessage: async (jid, content) => sent.push({ jid, content }) };
   assert.equal(await restoreDeletedMessageToDm(client, ownerJid, group, original, sender, 'Family group', 'Bot owner DM'), true);
   assert.deepEqual(sent.map((entry) => entry.jid), [ownerJid, ownerJid]);
-  assert.match(sent[0].content.text, /ANTI-DELETE/);
-  assert.match(sent[0].content.text, /Recovered:\* Image/);
-  assert.match(sent[0].content.text, /Chat:\* Family group/);
+  assert.match(sent[0].content.text, /ANTIDELETE REPORT/);
+  assert.match(sent[0].content.text, /Deleted Message:/);
+  assert.match(sent[0].content.text, /private copy/);
+  assert.match(sent[0].content.text, /Group:\* Family group/);
   assert.match(sent[0].content.text, /Delivery:\* Bot owner DM/);
   assert.equal(sent[1].content.forward, original);
 });
