@@ -120,6 +120,7 @@ import toxic from './src/toxic.js';
 import antiviewonce from './features/antiviewonce.js';
 import autoSaveStatus from './features/autosavestatus.js';
 import { isNewsletterJid } from './lib/channelAutoReact.js';
+import { startOwnerGreetingScheduler, stopOwnerGreetingScheduler } from './lib/ownerGreetings.js';
 import antibot from './features/antibot.js';
 import './features/cleanup.js';
 import ffmpegInstaller from '@ffmpeg-installer/ffmpeg';
@@ -1388,6 +1389,7 @@ async function startToxic() {
         console.log(chalk.green(`> `) + chalk.white(`\`々\` 𝐌𝐨𝐝𝐞 : `) + chalk.cyan(`${settingss.mode || 'public'}`));
         console.log(chalk.green(`╰───────────────\n`));
         global._toxicConnectTime = Date.now();
+        startOwnerGreetingScheduler(client, OWNER_NUMBER);
         if (global._toxicDrainTimer) clearTimeout(global._toxicDrainTimer);
         if (global._toxicDrainInterval) clearInterval(global._toxicDrainInterval);
         const _drainBuf = () => { try { if (typeof client.ev.flush === 'function') client.ev.flush(true); } catch {} };
@@ -1436,6 +1438,7 @@ async function startToxic() {
       }
 
       if (connection === "close") {
+        stopOwnerGreetingScheduler();
         if (global._toxicShuttingDown) return;
         if (client._ultraReconnectHandled) return;
         client._ultraReconnectHandled = true;
