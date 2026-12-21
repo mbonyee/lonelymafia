@@ -379,6 +379,7 @@ export function renderMainMenu(context = {}, now = new Date(), totalCommands = 0
     `│ *Uptime:* *${uptimeText}*`,
     `│ *RAM:* *${ramUsage.bar} ${ramUsage.percent}%*`,
     `│ *Memory:* *${ramUsage.usedMb} MB / ${ramUsage.totalMb} MB*`,
+    '│ *Season:* *🎄 Merry Christmas*',
     `│ *Commands:* *${commandCount}*`,
     '╰────────────────────'
   ].join('\n');

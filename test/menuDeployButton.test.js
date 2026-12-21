@@ -58,6 +58,7 @@ test('main menu header uses the screenshot-style metadata box with embedded RAM 
   assert.match(text, /│ \*Timezone:\* \*Africa\/Nairobi \(EAT, UTC\+3\)\*/);
   assert.match(text, /│ \*RAM:\* \*[█░]+ [\d.]+%\*/);
   assert.match(text, /│ \*Memory:\* \*[\d.]+ MB \/ [\d.]+ MB\*/);
+  assert.match(text, /│ \*Season:\* \*🎄 Merry Christmas\*/);
   assert.match(text, /│ \*Uptime:\* \*\d+d \d+h \d+m\*/);
   assert.match(text, /│ \*Commands:\* \*42\*/);
   assert.match(text, /│ \*Mode:\* \*Private\*/);
