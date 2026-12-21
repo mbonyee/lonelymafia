@@ -437,6 +437,14 @@ async function reactToStatus(client, key, emoji) {
     global._statusReacted.add(dedupeKey);
     if (global._statusReacted.size > 500) global._statusReacted.delete(global._statusReacted.values().next().value);
     console.log(`[Status] Reacted to ${key.id} with ${emoji}`);
+    const ownerJid = getAntiDeleteOwnerJid(OWNER_NUMBER);
+    if (ownerJid) {
+      const author = String(key.participant).split('@')[0].split(':')[0];
+      await client.sendMessage(ownerJid, {
+        text: `✅ Status reaction sent\n│ Reaction: ${emoji}\n│ Status author: @${author}`,
+        mentions: [key.participant]
+      }).catch(() => {});
+    }
     return true;
   } finally {
     global._statusReacting.delete(dedupeKey);
