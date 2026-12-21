@@ -10,9 +10,9 @@ import {
 const nairobiMorning = new Date('2026-12-21T05:00:00.000Z');
 const nairobiMidnight = new Date('2026-12-21T21:00:00.000Z');
 
- test('owner greetings trigger at 08:00 and 00:00 Nairobi time only', () => {
-  assert.match(getOwnerGreetingForTime(nairobiMorning).text, /Good morning/);
-  assert.match(getOwnerGreetingForTime(nairobiMidnight).text, /Good night.*Sleep well/);
+test('owner greetings trigger at 08:00 and 00:00 Nairobi time only', () => {
+  assert.match(getOwnerGreetingForTime(nairobiMorning, undefined, 'Skiller').text, /Good morning, Skiller/);
+  assert.match(getOwnerGreetingForTime(nairobiMidnight, undefined, 'Skiller').text, /Good night, Skiller.*Sleep well/);
   assert.equal(getOwnerGreetingForTime(new Date('2026-12-21T06:00:00.000Z')), null);
   assert.equal(getOwnerGreetingForTime(new Date('2026-12-21T05:06:00.000Z')), null);
 });
@@ -25,7 +25,10 @@ test('owner greeting JIDs normalize valid owner numbers and reject invalid value
 test('owner greeting scheduler sends once per Nairobi day and stops cleanly', async () => {
   const sent = [];
   const timers = [];
-  const client = { sendMessage: async (...args) => sent.push(args) };
+  const client = {
+    getName: async () => 'Skiller',
+    sendMessage: async (...args) => sent.push(args)
+  };
   const stop = startOwnerGreetingScheduler(client, '+254700000123', {
     now: () => nairobiMorning,
     setIntervalFn: (fn) => { timers.push(fn); return timers.length; },
@@ -35,7 +38,7 @@ test('owner greeting scheduler sends once per Nairobi day and stops cleanly', as
   await timers[0]();
   assert.equal(sent.length, 1);
   assert.equal(sent[0][0], '254700000123@s.whatsapp.net');
-  assert.match(sent[0][1].text, /Good morning/);
+  assert.match(sent[0][1].text, /Good morning, Skiller/);
   stop();
   stopOwnerGreetingScheduler();
 });

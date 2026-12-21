@@ -20,11 +20,12 @@ function getLocalParts(date, timeZone = TIME_ZONE) {
   };
 }
 
-export function getOwnerGreetingForTime(date = new Date(), timeZone = TIME_ZONE) {
+export function getOwnerGreetingForTime(date = new Date(), timeZone = TIME_ZONE, displayName = 'there') {
   const { dateKey, hour, minute } = getLocalParts(date, timeZone);
+  const name = String(displayName || 'there').replace(/[\r\n]+/g, ' ').trim().slice(0, 80) || 'there';
   if (minute < 0 || minute >= MORNING_WINDOW_MINUTES) return null;
-  if (hour === 8) return { key: `morning:${dateKey}`, text: '☀️ Good morning, owner. Have a productive and wonderful day!' };
-  if (hour === 0) return { key: `night:${dateKey}`, text: '🌙 Good night, owner. Sleep well and have peaceful dreams.' };
+  if (hour === 8) return { key: `morning:${dateKey}`, text: `☀️ Good morning, ${name}. Have a productive and wonderful day!` };
+  if (hour === 0) return { key: `night:${dateKey}`, text: `🌙 Good night, ${name}. Sleep well and have peaceful dreams.` };
   return null;
 }
 
@@ -49,12 +50,16 @@ export function startOwnerGreetingScheduler(client, ownerNumber, options = {}) {
 
   const check = async () => {
     if (stopped) return false;
-    const greeting = getOwnerGreetingForTime(now(), options.timeZone || TIME_ZONE);
+    let displayName = options.displayName || '';
+    if (!displayName && typeof client.getName === 'function') {
+      try { displayName = await client.getName(ownerJid, false); } catch {}
+    }
+    const greeting = getOwnerGreetingForTime(now(), options.timeZone || TIME_ZONE, displayName);
     if (!greeting || sentKeys.has(greeting.key)) return false;
     sentKeys.add(greeting.key);
     try {
       await client.sendMessage(ownerJid, { text: greeting.text });
-      console.log(`[OwnerGreeting] Sent ${greeting.key} greeting to owner.`);
+      console.log(`[OwnerGreeting] Sent ${greeting.key} greeting to ${ownerJid}.`);
       return true;
     } catch (error) {
       sentKeys.delete(greeting.key);
