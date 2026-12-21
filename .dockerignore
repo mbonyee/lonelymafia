@@ -1,0 +1,15 @@
+node_modules
+npm-debug.log*
+*.log
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+Guru Tech/Session
+Guru Tech/sessions
+Guru Tech/creds
+Guru Tech/credentials
+Guru Tech/whatsasena.json
+session.json
+creds.json

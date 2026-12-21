@@ -21,11 +21,15 @@
 
 1. Pair your WhatsApp first (see [Pair your WhatsApp](Guru%20Tech/README.md#deploy-the-bot)) to get your `SESSION` ID.
 2. Tap the **Deploy to Heroku** button above.
-3. Sign in to Heroku and, when asked, authorize access to the private GitHub repository `mbonyee/lonelymafia`.
+3. Sign in to Heroku and allow it to access the public GitHub repository `mbonyee/lonelymafia` when prompted.
 4. Enter your `SESSION` ID. `DEVICE` is optional and defaults to `default`.
 5. Tap **Deploy app** and wait for the build to finish.
 
 The app settings are defined in [`app.json`](app.json). Never share your `SESSION` ID or commit it to the repository.
+
+## Deploy in a panel
+
+For Pterodactyl-style panels and Docker hosts, follow the [panel deployment guide](docs/PANEL_DEPLOYMENT.md). The short version is: use Node.js 22, install with `npm ci`, start with `npm start`, configure `SESSION` and `OWNER_NUMBER`, and persist `Guru Tech/Session`.
 
 ## Requirements and startup
 
@@ -36,4 +40,4 @@ npm install
 npm start
 ```
 
-Configure deployment and WhatsApp session values as described in [`Guru Tech/README.md`](Guru%20Tech/README.md). The image-editing commands that call FGSI require `FGSI_API_KEY`; set it in your deployment environment (see [`.env.example`](.env.example)). Do not commit real credentials, WhatsApp sessions, or `.env` files.
+Configure deployment and WhatsApp session values as described in [`Guru Tech/README.md`](Guru%20Tech/README.md) and [`docs/PANEL_DEPLOYMENT.md`](docs/PANEL_DEPLOYMENT.md). The image-editing commands that call FGSI require `FGSI_API_KEY`; set it in your deployment environment (see [`.env.example`](.env.example)). Do not commit real credentials, WhatsApp sessions, or `.env` files.
