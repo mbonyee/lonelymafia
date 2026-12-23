@@ -12,6 +12,11 @@ function isEnabled(val) {
     return false;
 }
 
+export function shouldSaveViewOnce(chatJid, settings, groupSettings = null) {
+    const privateAntiDelete = getAntiDeleteRoute(chatJid, settings, groupSettings) === 'private';
+    return isEnabled(settings?.antiviewonce) || privateAntiDelete;
+}
+
 export default async (client, m) => {
     try {
         if (!client?.ev || registered.has(client)) return;
@@ -23,9 +28,10 @@ export default async (client, m) => {
                     const chatJid = String(result.chatJid || '');
                     const settings = await getCachedSettings();
                     const groupSettings = chatJid.endsWith('@g.us') ? await getGroupSettings(chatJid) : null;
-                    const privateAntiDelete = getAntiDeleteRoute(chatJid, settings, groupSettings) === 'private';
-                    if (!isEnabled(settings?.antiviewonce) && !privateAntiDelete) return;
-                    if (chatJid.endsWith('@g.us') && !privateAntiDelete) return;
+                    // Do not filter group messages based on group posting permissions.
+                    // WhatsApp still delivers view-once media from admin-only groups;
+                    // when this feature is enabled, copy it to the owner's DM.
+                    if (!shouldSaveViewOnce(chatJid, settings, groupSettings)) return;
 
                     const rawBot = client.user?.id || '';
                     const decodedBot = client.decodeJid ? client.decodeJid(rawBot) : rawBot;
