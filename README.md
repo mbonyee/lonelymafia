@@ -29,7 +29,7 @@ The app settings are defined in [`app.json`](app.json). Never share your `SESSIO
 
 ## Deploy in a panel
 
-For Pterodactyl-style panels and Docker hosts, follow the [panel deployment guide](docs/PANEL_DEPLOYMENT.md). The short version is: use Node.js 22, install with `npm ci`, start with `npm start`, configure `SESSION` and `OWNER_NUMBER`, and persist `Guru Tech/Session`.
+For Pterodactyl-style panels and Docker hosts, follow the [panel deployment guide](docs/PANEL_DEPLOYMENT.md). The short version is: use Node.js 22, install with `npm ci`, start with `npm start`, configure `SESSION` and `OWNER_NUMBER`, and persist both `Guru Tech/Session` and the settings database. Updating the code from GitHub will not turn off user settings when those runtime paths remain attached.
 
 ## Requirements and startup
 

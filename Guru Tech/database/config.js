@@ -16,10 +16,17 @@ const _jsonDefaults = () => ({
 
 let _jsonData = null;
 let _jsonSaveTimer = null;
-const _jsonPath = path.resolve('./whatsasena.json');
+// Keep the historical root-file default for compatibility. Deployments can
+// point this at a persistent volume with WHATSASENA_PATH.
+const _jsonPath = path.resolve(process.env.WHATSASENA_PATH || './whatsasena.json');
 
 function _jsonFlush() {
-    try { fs.writeFileSync(_jsonPath, JSON.stringify(_jsonData, null, 2)); } catch {}
+    try {
+        fs.mkdirSync(path.dirname(_jsonPath), { recursive: true });
+        const tempPath = `${_jsonPath}.tmp`;
+        fs.writeFileSync(tempPath, JSON.stringify(_jsonData, null, 2));
+        fs.renameSync(tempPath, _jsonPath);
+    } catch {}
 }
 
 function _jsonSave() {
