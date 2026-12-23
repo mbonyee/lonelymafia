@@ -6,6 +6,7 @@ const __dirname = dirname(__filename);
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
+import crypto from 'crypto';
 
 function isSafeAuthFileName(name) {
     return typeof name === 'string' && name.length > 0 && name.length <= 128 && !name.includes('/') && !name.includes('\\') && !name.includes('..');
@@ -45,6 +46,25 @@ function decodeBase64(value) {
     return Buffer.from(encoded, 'base64');
 }
 
+function validateSessionExpiry(payload) {
+    if (!Object.prototype.hasOwnProperty.call(payload, 'expiresAt')) return;
+    const issuedAt = Number(payload.issuedAt);
+    const expiresAt = Number(payload.expiresAt);
+    if (!Number.isFinite(issuedAt) || !Number.isFinite(expiresAt) || expiresAt <= issuedAt) {
+        throw new Error('session expiry metadata is malformed');
+    }
+    if (payload.signature) {
+        const secret = process.env.SESSION_SECRET || '';
+        if (!secret) throw new Error('signed session requires SESSION_SECRET');
+        const expected = crypto.createHmac('sha256', secret).update(`${issuedAt}.${expiresAt}`).digest('hex');
+        const actual = String(payload.signature);
+        if (actual.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(actual), Buffer.from(expected))) {
+            throw new Error('session expiry signature is invalid');
+        }
+    }
+    if (Date.now() >= expiresAt) throw new Error('session ID expired; generate a fresh session');
+}
+
 function decodeSessionPayload(value, depth = 0) {
     if (depth > 4) throw new Error('session wrapper nesting is too deep');
     const wrapped = String(value ?? '').trim();
@@ -68,6 +88,7 @@ function decodeSessionPayload(value, depth = 0) {
     const parsed = JSON.parse(decodedText);
     if (typeof parsed === 'string') return decodeSessionPayload(parsed, depth + 1);
     if (!parsed || typeof parsed !== 'object') throw new Error('session payload is not an object');
+    validateSessionExpiry(parsed);
 
     if (parsed.files || looksLikeCreds(parsed)) return parsed;
 

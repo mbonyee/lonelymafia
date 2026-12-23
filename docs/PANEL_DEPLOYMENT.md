@@ -9,6 +9,7 @@ Set these as panel environment variables. Never commit them to GitHub.
 | Variable | Required | Description |
 | --- | --- | --- |
 | `SESSION` or `SESSION_ID` | Yes | WhatsApp session ID from the pairing website. |
+| `SESSION_SECRET` | Optional | Set this to the same pairing-site secret when the pairing site signs session expiry metadata. |
 | `OWNER_NUMBER` | Recommended | Owner number with country code, digits only. Required for owner-DM automation and owner-only features. |
 | `PORT` | Panel-provided | The panel's allocated port. The bot defaults to `10000` when no port is supplied. |
 | `DATABASE_URL` | Recommended | PostgreSQL connection string for persistent settings on hosts with ephemeral filesystems. |
@@ -25,6 +26,7 @@ The bot stores WhatsApp session files in `Guru Tech/Session`. Attach a persisten
 3. Set the working directory to `/home/container` and install command to `npm ci`.
 4. Set the startup command to `npm start`.
 5. Add the environment variables above. Paste the session as a panel variable; do not upload `session.json` or `creds.json`.
+   Deploy a newly generated session within two hours. If the console reports `session ID expired`, pair again and replace the panel variable with a fresh session.
 6. Allocate a server port and set `PORT` to that allocated port if the panel does not inject it automatically.
 7. Mount persistent storage at `Guru Tech/Session`. If PostgreSQL is available, set `DATABASE_URL` as well.
 8. Start the server and watch the console. A healthy process starts the HTTP listener and WhatsApp connection. Check `http://SERVER_HOST:PORT/health`; it should return JSON containing `{"status":"ok"}`.
