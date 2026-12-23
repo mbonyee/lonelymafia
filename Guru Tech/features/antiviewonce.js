@@ -17,6 +17,21 @@ export function shouldSaveViewOnce(chatJid, settings, groupSettings = null) {
     return isEnabled(settings?.antiviewonce) || privateAntiDelete;
 }
 
+export function formatViewOnceCaption({ sourceType, sourceName, retrievedAt }) {
+    return `╭─❏ 「 VIEW ONCE SAVED 」\n│ Automatically copied to the bot owner DM.\n│ Retrieved: ${retrievedAt}\n│ From: ${sourceType}\n│ Source: ${sourceName}\n╰───────────────\n> `;
+}
+
+function formatJidAsNumber(jid) {
+    const number = String(jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
+    return number ? `+${number}` : 'Unknown WhatsApp contact';
+}
+
+function retrievalTime() {
+    return new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Africa/Nairobi', dateStyle: 'medium', timeStyle: 'medium'
+    }).format(new Date());
+}
+
 export default async (client, m) => {
     try {
         if (!client?.ev || registered.has(client)) return;
@@ -40,7 +55,25 @@ export default async (client, m) => {
                         : decodedBot);
                     if (!botJid) return;
 
-                    const caption = `╭─❏ 「 VIEW ONCE SAVED 」\n│ Automatically copied to the bot owner DM.\n│ Source: ${chatJid.endsWith('@g.us') ? 'Group' : 'Private chat'}\n╰───────────────\n> `;
+                    const isGroup = chatJid.endsWith('@g.us');
+                    let sourceName = '';
+                    if (isGroup) {
+                        sourceName = result.groupName || '';
+                        if (!sourceName && typeof client.groupMetadata === 'function') {
+                            try { sourceName = (await client.groupMetadata(chatJid))?.subject || ''; } catch {}
+                        }
+                    } else {
+                        const sourceJid = result.senderJid || result.sender || result.participant || chatJid;
+                        if (typeof client.getName === 'function') {
+                            try { sourceName = await client.getName(sourceJid, false) || ''; } catch {}
+                        }
+                        if (!sourceName) sourceName = formatJidAsNumber(sourceJid);
+                    }
+                    const caption = formatViewOnceCaption({
+                        sourceType: isGroup ? 'Group' : 'Private chat',
+                        sourceName: sourceName || (isGroup ? chatJid : formatJidAsNumber(chatJid)),
+                        retrievedAt: retrievalTime()
+                    });
 
                     if (result.type === 'image') {
                         await client.sendMessage(botJid, { image: result.buffer, caption });
