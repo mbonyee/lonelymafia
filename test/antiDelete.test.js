@@ -81,6 +81,7 @@ test('public recovery forwards deleted text, image, and audio back into the orig
     assert.equal(await restoreDeletedMessage(client, chat, original, '', 'Test source chat'), true);
     assert.deepEqual(sent.map((entry) => entry.jid), [chat, chat]);
     assert.match(sent[0].content.text, /ANTIDELETE REPORT/);
+    assert.match(sent[0].content.text, /🚨🚨‼️‼️/);
     assert.match(sent[0].content.text, /Sender:\* @254700000001/);
     assert.match(sent[0].content.text, new RegExp(`${chat === group ? 'Group' : 'Chat'}:\\* Test source chat`));
     assert.deepEqual(sent[0].content.mentions, [sender]);
@@ -96,6 +97,7 @@ test('private recovery sends a forwarded copy with source context to the configu
   assert.equal(await restoreDeletedMessageToDm(client, ownerJid, group, original, sender, 'Family group', 'Bot owner DM'), true);
   assert.deepEqual(sent.map((entry) => entry.jid), [ownerJid, ownerJid]);
   assert.match(sent[0].content.text, /ANTIDELETE REPORT/);
+  assert.match(sent[0].content.text, /🚨🚨‼️‼️/);
   assert.match(sent[0].content.text, /Deleted Message:/);
   assert.match(sent[0].content.text, /private copy/);
   assert.match(sent[0].content.text, /Group:\* Family group/);

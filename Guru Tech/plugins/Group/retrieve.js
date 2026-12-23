@@ -26,7 +26,7 @@ const hasKeys = (mm) => !!(mm && (mm.url || mm.directPath || mm.mediaKey));
 
 async function sendRetrieved(client, m, dest, buffer, kind, mediaMsg) {
     const senderNum = (m.quoted?.sender || '').split('@')[0].split(':')[0] || 'Unknown';
-    const caption = box('VIEW ONCE RETRIEVED', `👁 Sender: @${senderNum}\n│ 📍 Chat: ${m.isGroup ? 'Group' : 'DM'}\n│ \n│ You sneaky little thing. 😈`);
+    const caption = box('🚨🚨‼️‼️ VIEW ONCE RETRIEVED ‼️‼️🚨🚨', `🚨 Sender: @${senderNum}\n│ 📍 Chat: ${m.isGroup ? 'Group' : 'DM'}\n│ ‼️ View-once media retrieved successfully\n│ \n│ You sneaky little thing. 😈`);
     const mentions = m.quoted?.sender ? [m.quoted.sender] : [];
     if (kind === 'image') {
         await client.sendMessage(dest, { image: buffer, caption, mentions });

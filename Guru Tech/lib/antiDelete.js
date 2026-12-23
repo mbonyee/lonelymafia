@@ -154,7 +154,7 @@ function recoveryNotice(delivery, sourceLabel, original, senderJid, privateDeliv
     : 'Chat';
   const mentions = [...new Set([...deletedBy.mentions, ...sender.mentions])];
   return {
-    text: `╭━━━〔 🛡️ *ANTIDELETE REPORT* 🛡️ 〕━━━╮\n┃\n┃ 🗑️ *Deleted By:* ${deletedBy.senderLabel}\n┃ 👤 *Sender:* ${sender.senderLabel}\n┃ 🕒 *Time:* ${messageTime(original)}\n┃ 👥 *${chatTitle}:* ${chatLabel}\n┃\n┃ 💬 *Deleted Message:*\n┃ ${messagePreview(original)}\n┃\n┃ 📬 *Delivery:* ${deliveryLabel}\n╰━━━━━━━━━━━━━━━━━━━━╯`,
+    text: `╭━━━〔 🚨🚨‼️‼️ *ANTIDELETE REPORT* ‼️‼️🚨🚨 〕━━━╮\n┃\n┃ 🚨 *Deleted By:* ${deletedBy.senderLabel}\n┃ 👤 *Sender:* ${sender.senderLabel}\n┃ 🕒 *Time:* ${messageTime(original)}\n┃ 👥 *${chatTitle}:* ${chatLabel}\n┃\n┃ 🚨 *Deleted Message:*\n┃ ${messagePreview(original)}\n┃\n┃ 📬 *Delivery:* ${deliveryLabel}\n╰━━━━━━━━━━━━━━━━━━━━╯`,
     ...(mentions.length ? { mentions } : {})
   };
 }
