@@ -425,25 +425,26 @@ async function resolveLidForStatus(sock, rawLidJid) {
   return rawLidJid;
 }
 
-async function reactToStatus(client, key, emoji) {
-  if (!key || (key.remoteJid !== 'status@broadcast' && key.remoteJidAlt !== 'status@broadcast') || !key.id || !key.participant || key.fromMe) return false;
+async function reactToStatus(client, key, emoji, participantOverride = '') {
+  const reactionKey = participantOverride ? { ...key, participant: participantOverride } : key;
+  if (!reactionKey || (reactionKey.remoteJid !== 'status@broadcast' && reactionKey.remoteJidAlt !== 'status@broadcast') || !reactionKey.id || !reactionKey.participant || reactionKey.fromMe) return false;
   if (!global._statusReacted) global._statusReacted = new Set();
   if (!global._statusReacting) global._statusReacting = new Set();
-  const dedupeKey = `${key.id}|${key.participant}`;
+  const dedupeKey = `${reactionKey.id}|${reactionKey.participant}`;
   if (global._statusReacted.has(dedupeKey) || global._statusReacting.has(dedupeKey)) return false;
   global._statusReacting.add(dedupeKey);
   try {
-    const sent = await sendStatusReaction(client, key, emoji);
+    const sent = await sendStatusReaction(client, key, emoji, participantOverride);
     if (!sent) return false;
     global._statusReacted.add(dedupeKey);
     if (global._statusReacted.size > 500) global._statusReacted.delete(global._statusReacted.values().next().value);
-    console.log(`[Status] Reacted to ${key.id} with ${emoji}`);
+    console.log(`[Status] Reacted to ${reactionKey.id} with ${emoji}`);
     const ownerJid = getAntiDeleteOwnerJid(OWNER_NUMBER);
     if (ownerJid) {
-      const author = String(key.participant).split('@')[0].split(':')[0];
+      const author = String(reactionKey.participant).split('@')[0].split(':')[0];
       await client.sendMessage(ownerJid, {
         text: `✅ Status reaction sent\n│ Reaction: ${emoji}\n│ Status author: @${author}`,
-        mentions: [key.participant]
+        mentions: [reactionKey.participant]
       }).catch(() => {});
     }
     return true;
@@ -775,15 +776,15 @@ async function startToxic() {
         const _autoviewOn = client.sessionConfig?.autoViewStatus === true || _st.autoview === true || _st.autoview === 'true' || _st.autoview === 1;
         const _autolikeOn = _st.autolike === true || _st.autolike === 'true' || _st.autolike === 1;
         if (!_autoviewOn && !_autolikeOn) return;
-        const _likeStatus = () => {
+        const _likeStatus = (participant = _participant) => {
           const _emoji = getStatusReactionEmoji(_st?.autolikeemoji);
-          const _reactKey = { remoteJid: 'status@broadcast', id: _id, participant: _participant };
-          void reactToStatus(client, _reactKey, _emoji);
+          const _reactKey = { remoteJid: 'status@broadcast', id: _id, participant };
+          void reactToStatus(client, _reactKey, _emoji, participant);
         };
         const _viewAndLike = (_jid) => {
           const _key = { remoteJid: 'status@broadcast', id: _id, participant: _jid };
           if (_autoviewOn) client.readMessages([_key]).catch((error) => console.warn('Status view failed:', error?.message || error));
-          if (_autolikeOn) _likeStatus();
+          if (_autolikeOn && !_jid.endsWith('@lid')) _likeStatus(_jid);
         };
         let _posterJid = _participant;
         let _needsResolve = false;
@@ -801,7 +802,8 @@ async function startToxic() {
         if (_needsResolve) {
           resolveLidForStatus(client, _participant).then((_r) => {
             if (_r && _r !== _participant) _viewAndLike(_r);
-          }).catch(() => {});
+            else if (_autolikeOn) _likeStatus(_participant);
+          }).catch(() => { if (_autolikeOn) _likeStatus(_participant); });
         }
       } catch {}
     });
@@ -1037,9 +1039,9 @@ async function startToxic() {
               if (_autoviewOn) {
                 client.readMessages([_resolvedKey]).catch((error) => console.warn('Status view failed:', error?.message || error));
               }
-              const _likeStatus = () => {
+              const _likeStatus = (participant = _posterJid || _rawP) => {
                 const _emoji = getStatusReactionEmoji(_svSettings?.autolikeemoji);
-                void reactToStatus(client, mek.key, _emoji);
+                void reactToStatus(client, mek.key, _emoji, participant);
               };
               if (_needsResolve) {
                 resolveLidForStatus(client, _rawP).then(_r => {

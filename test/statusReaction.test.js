@@ -52,6 +52,15 @@ test('the sender passes the unchanged Guru Mini-compatible arguments to Baileys'
   assert.deepEqual(call[2], { statusJidList: [key.participant] });
 });
 
+test('the sender can react with a resolved status author identity', async () => {
+  const key = statusKey({ participant: '12345@lid' });
+  let call;
+  const client = { sendMessage: async (...args) => { call = args; } };
+  assert.equal(await sendStatusReaction(client, key, '🖤', '254700000000@s.whatsapp.net'), true);
+  assert.equal(call[1].react.key.participant, '254700000000@s.whatsapp.net');
+  assert.deepEqual(call[2], { statusJidList: ['254700000000@s.whatsapp.net'] });
+});
+
 test('a failed status send returns false for diagnostics/retry handling', async () => {
   const originalWarn = console.warn;
   console.warn = () => {};

@@ -7,20 +7,21 @@ function getStatusReactionEmoji(configuredEmoji, random = Math.random) {
   return DEFAULT_STATUS_EMOJIS[Math.floor(random() * DEFAULT_STATUS_EMOJIS.length)];
 }
 
-function buildStatusReactionArgs(key, emoji) {
-  if (!key || (key.remoteJid !== 'status@broadcast' && key.remoteJidAlt !== 'status@broadcast') || !key.id || !key.participant || key.fromMe) {
+function buildStatusReactionArgs(key, emoji, participantOverride = '') {
+  const reactionKey = participantOverride ? { ...key, participant: participantOverride } : key;
+  if (!reactionKey || (reactionKey.remoteJid !== 'status@broadcast' && reactionKey.remoteJidAlt !== 'status@broadcast') || !reactionKey.id || !reactionKey.participant || reactionKey.fromMe) {
     return null;
   }
-  const statusJid = key.remoteJid === 'status@broadcast' ? key.remoteJid : key.remoteJidAlt;
+  const statusJid = reactionKey.remoteJid === 'status@broadcast' ? reactionKey.remoteJid : reactionKey.remoteJidAlt;
   return [
     statusJid,
-    { react: { text: emoji, key } },
-    { statusJidList: [key.participant] }
+    { react: { text: emoji, key: reactionKey } },
+    { statusJidList: [reactionKey.participant] }
   ];
 }
 
-async function sendStatusReaction(client, key, emoji) {
-  const args = buildStatusReactionArgs(key, emoji);
+async function sendStatusReaction(client, key, emoji, participantOverride = '') {
+  const args = buildStatusReactionArgs(key, emoji, participantOverride);
   if (!args || typeof client?.sendMessage !== 'function') return false;
   try {
     await client.sendMessage(...args);
