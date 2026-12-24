@@ -42,6 +42,15 @@ export function getAntiDeleteOwnerJid(ownerNumber = '') {
   return digits.length >= 7 && digits.length <= 15 ? `${digits}@s.whatsapp.net` : '';
 }
 
+export function getAntiDeleteSourceChat(candidates = [], original = null) {
+  const values = [...new Set([
+    ...(Array.isArray(candidates) ? candidates : [candidates]),
+    original?.key?.remoteJid,
+    original?.key?.remoteJidAlt
+  ].filter((jid) => typeof jid === 'string' && jid))];
+  return values.find((jid) => jid.endsWith('@g.us')) || values[0] || '';
+}
+
 export function getAntiDeleteRoute(chatJid, settings = {}, groupSettings = {}) {
   if (!isSupportedChat(chatJid)) return 'off';
   const globalMode = getAntiDeleteGlobalMode(settings);

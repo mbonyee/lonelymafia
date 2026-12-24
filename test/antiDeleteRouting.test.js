@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   clearAntiDeleteMessageCache,
+  getAntiDeleteSourceChat,
   getAntiDeleteRoute,
   rememberAntiDeleteMessage,
   takeAntiDeleteMessage
@@ -38,4 +39,13 @@ test('anti-delete routes private and public delivery until explicitly changed', 
     antidelete_routes: {}
   };
   assert.equal(getAntiDeleteRoute(group, publicSettings, { antidelete: false }), 'public');
+});
+
+test('anti-delete prefers the group source when WhatsApp supplies an alternate JID', () => {
+  const group = '120363000000000000@g.us';
+  const participant = '254700000001@s.whatsapp.net';
+  const original = { key: { remoteJid: group, remoteJidAlt: participant } };
+
+  assert.equal(getAntiDeleteSourceChat([participant, group], original), group);
+  assert.equal(getAntiDeleteSourceChat([participant], original), group);
 });

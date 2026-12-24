@@ -104,7 +104,7 @@ import { mapLidToPhone, getPhoneFromLid, getGroupSettings } from './database/con
 import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
 import { isAntiDeleteEnabled, rememberAntiDeleteMessage, restoreDeletedMessage, takeAntiDeleteMessage } from './lib/antiDelete.js';
-import { getAntiDeleteGlobalMode, getAntiDeleteOwnerJid, getAntiDeletePrivateRecipients, getAntiDeleteRoute, restoreDeletedMessageToDm } from './lib/antiDelete.js';
+import { getAntiDeleteGlobalMode, getAntiDeleteOwnerJid, getAntiDeletePrivateRecipients, getAntiDeleteRoute, getAntiDeleteSourceChat, restoreDeletedMessageToDm } from './lib/antiDelete.js';
 import { isAutoRecordTypingEnabled, simulateAutoRecordTyping } from './lib/autoRecordTyping.js';
 import { recordWarmupActivity } from './lib/warmupActivity.js';
 import { isSettingEnabled } from './lib/statusAutomation.js';
@@ -1248,14 +1248,14 @@ async function startToxic() {
         try {
           if (update.key && update.update?.messageStubType === 1 && update.key.remoteJid !== 'status@broadcast') {
             const _deletedChats = [...new Set([update.key.remoteJidAlt, update.key.remoteJid].filter((jid) => typeof jid === 'string' && jid))];
-            const _deletedChat = _deletedChats[0] || '';
             const _deletedId = update.key.id;
             let _original = null;
-            for (const _candidateChat of _deletedChats) {
+            for (const _candidateChat of [..._deletedChats].sort((a, b) => Number(b.endsWith('@g.us')) - Number(a.endsWith('@g.us')))) {
               _original = takeAntiDeleteMessage(_candidateChat, _deletedId);
               if (_original) break;
             }
             if (_original) {
+              const _deletedChat = getAntiDeleteSourceChat(_deletedChats, _original);
               const _globalSettings = await getCachedSettings();
               const _groupSettings = _deletedChat.endsWith('@g.us') ? await getGroupSettings(_deletedChat) : null;
               const _route = getAntiDeleteRoute(_deletedChat, _globalSettings, _groupSettings);
