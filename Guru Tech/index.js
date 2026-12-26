@@ -513,7 +513,6 @@ if (global._toxicCurrentClient === undefined) global._toxicCurrentClient = null;
 if (global._toxicIsStarting === undefined) global._toxicIsStarting = false;
 if (global._toxicReconnectTimer === undefined) global._toxicReconnectTimer = null;
 if (global._toxicShuttingDown === undefined) global._toxicShuttingDown = false;
-const AUTO_RESTART_MS = 2 * 24 * 60 * 60 * 1000;
 
 const shutdownApplication = () => {
   if (global._toxicShuttingDown) return;
@@ -532,14 +531,6 @@ const shutdownApplication = () => {
 
 process.once('SIGTERM', shutdownApplication);
 process.once('SIGINT', shutdownApplication);
-
-function scheduleAutomaticRestart() {
-  if (global._ultraAutoRestartTimer) clearTimeout(global._ultraAutoRestartTimer);
-  global._ultraAutoRestartTimer = setTimeout(() => {
-    console.log('[SYSTEM] 48-hour automatic restart — saved settings will be reloaded.');
-    shutdownApplication();
-  }, AUTO_RESTART_MS);
-}
 
 async function startToxic() {
   if (global._toxicIsStarting || global._toxicShuttingDown) return;
@@ -1558,7 +1549,6 @@ app.get("/health", (req, res) => res.json({ status: "ok", uptime: process.uptime
 app.listen(port, () => console.log(`Server running on port ${port}`));
 
 startBackupInterval();
-scheduleAutomaticRestart();
 startToxic();
 
 export { startToxic, invalidateSettingsCache, cacheLidPhone, lidPhoneCache, phoneLidCache, getCleanNumber, getDisplayNumber, resolvePhoneFromLid, resolvePhoneFromLidAsync, resolveSenderFromGroup, autoScanGroupsForSudo };

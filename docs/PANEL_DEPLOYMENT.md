@@ -61,6 +61,8 @@ Use Node.js 22, build with `npm ci`, and start with `npm start`. Configure `SESS
 
 Updating the code from GitHub does not reset user settings: settings are stored in PostgreSQL or in the ignored runtime JSON file, not in tracked source files. For a panel update, pull or redeploy the code, run `npm ci`, and restart the bot without deleting the persistent `Guru Tech/Session` and settings-storage paths. Do not run a cleanup command that removes those paths, and do not replace the database with a fresh empty file.
 
+The bot does not intentionally shut down after two days. Leave the panel process running with its normal `autorestart` or `restart: unless-stopped` policy. A GitHub push updates the repository; it does not update an already-running panel unless that panel is configured with a GitHub pull/redeploy hook or scheduled redeploy.
+
 ## Troubleshooting
 
 - **No session detected:** confirm `SESSION` or `SESSION_ID` is set without surrounding quotes or line breaks.
@@ -68,4 +70,4 @@ Updating the code from GitHub does not reset user settings: settings are stored 
 - **Panel says the server is offline:** confirm the panel's allocated port is passed as `PORT`, then request `/health`.
 - **Settings reset after restart:** verify the persistent `DATABASE_URL` or `WHATSASENA_PATH` storage is still attached; do not delete `whatsasena.json` during an update.
 - **Native module or media errors:** use Node.js 22 and an image with `ffmpeg`; the included Dockerfile installs both.
-- **WhatsApp disconnects:** generate a fresh session only if the console says the session was logged out; otherwise allow the built-in reconnect logic to work.
+- **WhatsApp disconnects:** the bot no longer performs a fixed 48-hour shutdown. Generate a fresh session only if the console says the session was logged out; otherwise allow the built-in reconnect logic to work and verify that the panel's persistent `Guru Tech/Session` volume is still attached.
